@@ -442,6 +442,7 @@ function PricingPanel() {
 function R2ImageField({ value, onChange }) {
   const inputRef = useRef(null)
   const [busy, setBusy] = useState(false)
+  const [watermark, setWatermark] = useState(true)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [stats, setStats] = useState(null)
@@ -455,6 +456,7 @@ function R2ImageField({ value, onChange }) {
     try {
       const result = await uploadImageToR2(file, {
         folder: 'portfolio',
+        watermark,
         onStatus: (msg) => setStatus(msg),
       })
       onChange(result.url)
@@ -526,8 +528,17 @@ function R2ImageField({ value, onChange }) {
               </button>
             )}
           </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-akv-navy/80">
+            <input
+              type="checkbox"
+              checked={watermark}
+              onChange={(e) => setWatermark(e.target.checked)}
+              className="h-3.5 w-3.5 accent-akv-blue"
+            />
+            Tempel watermark logo AKV otomatis (pojok kiri-atas)
+          </label>
           <p className="text-[11px] leading-snug text-akv-navy/55">
-            PNG/JPG/WebP otomatis di-resize (maks 1400px), dikompres target ≤ 250 KB, dan dikonversi ke WebP sebelum diunggah ke Cloudflare R2.
+            PNG/JPG/WebP otomatis di-resize (maks 1000px), dikompres super-ringan target ≤ 90 KB, dan dikonversi ke WebP sebelum diunggah ke Cloudflare R2.
           </p>
         </div>
       </div>
@@ -546,7 +557,7 @@ function R2ImageField({ value, onChange }) {
         </p>
       )}
 
-      <Field label="URL gambar (terisi otomatis dari R2 atau tempel manual)">
+      <Field label="URL gambar thumbnail (terisi otomatis dari R2 atau tempel manual)">
         <input
           className={inputCls}
           value={value ?? ''}
@@ -560,6 +571,13 @@ function R2ImageField({ value, onChange }) {
 
 /* ---------- panel portofolio ---------- */
 
+const MEDIA_TYPE_OPTIONS = [
+  { value: 'image', label: 'Desain / Foto (Gambar)' },
+  { value: 'video', label: 'Video / Bumper (YouTube)' },
+  { value: 'document', label: 'Dokumen / PPT (Google Drive)' },
+  { value: 'website', label: 'Website / UI Sistem' },
+]
+
 function PortfolioPanel() {
   const { portfolioItems } = useContent()
   const [items, setItems, markClean] = useSyncedDraft(portfolioItems, (list) => list.map((p) => ({ ...p })))
@@ -569,7 +587,7 @@ function PortfolioPanel() {
   return (
     <PanelShell
       title="Portofolio"
-      hint="Upload gambar langsung ke Cloudflare R2 (otomatis kompres & ubah ke WebP), lalu klik Simpan."
+      hint="Upload thumbnail WebP super-kompres ke Cloudflare R2, lalu tempel link YouTube (video) atau Google Drive (dokumen/foto HD)."
       saved={saved}
       warning={warning}
       onSave={() =>
@@ -578,6 +596,8 @@ function PortfolioPanel() {
             tone: 'from-akv-blue to-akv-royal',
             ...it,
             id: i + 1,
+            mediaType: it.mediaType || 'image',
+            proofUrl: it.proofUrl?.trim() || '',
             image: it.image?.trim() ? it.image.trim() : null,
             description: it.description?.trim() || '',
           })),
@@ -591,26 +611,51 @@ function PortfolioPanel() {
         makeNew={() => ({
           title: '',
           category: categories[0],
+          mediaType: 'image',
+          proofUrl: '',
           image: '',
           description: '',
           tone: 'from-akv-blue to-akv-royal',
         })}
         renderFields={(item, patch) => (
-          <div className="grid gap-3 sm:grid-cols-[1fr_190px]">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Judul project">
               <input className={inputCls} value={item.title} onChange={(e) => patch({ title: e.target.value })} />
             </Field>
-            <Field label="Kategori">
-              <select
-                className={inputCls}
-                value={item.category}
-                onChange={(e) => patch({ category: e.target.value })}
-              >
-                {categories.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </Field>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Field label="Kategori">
+                <select
+                  className={inputCls}
+                  value={item.category}
+                  onChange={(e) => patch({ category: e.target.value })}
+                >
+                  {categories.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Tipe Media">
+                <select
+                  className={inputCls}
+                  value={item.mediaType || 'image'}
+                  onChange={(e) => patch({ mediaType: e.target.value })}
+                >
+                  {MEDIA_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Field label="Link Bukti Karya (YouTube / Google Drive / URL Live)">
+                <input
+                  className={inputCls}
+                  value={item.proofUrl || ''}
+                  placeholder="https://youtu.be/... atau https://drive.google.com/file/d/.../view"
+                  onChange={(e) => patch({ proofUrl: e.target.value })}
+                />
+              </Field>
+            </div>
             <div className="sm:col-span-2">
               <Field label="Deskripsi singkat (tampil di modal detail)">
                 <textarea

@@ -45,12 +45,21 @@ function mergeServiceDefaults(items) {
   })
 }
 
+function hasRealPortfolioMedia(items) {
+  return (
+    Array.isArray(items) &&
+    items.some((it) => Boolean(it?.image?.trim()) || Boolean((it?.proof_url ?? it?.proofUrl)?.trim()))
+  )
+}
+
 function mergePortfolioDefaults(items) {
   return items.map((item, idx) => {
     const fallback = defaultPortfolio[idx]
     return {
       ...item,
       description: item.description ?? fallback?.description ?? '',
+      mediaType: item.media_type ?? item.mediaType ?? fallback?.mediaType ?? 'image',
+      proofUrl: item.proof_url ?? item.proofUrl ?? fallback?.proofUrl ?? '',
     }
   })
 }
@@ -83,9 +92,10 @@ function loadLocal() {
       ...base,
       ...saved,
       services: Array.isArray(saved.services) ? mergeServiceDefaults(saved.services) : base.services,
-      portfolioItems: Array.isArray(saved.portfolioItems)
-        ? mergePortfolioDefaults(saved.portfolioItems)
-        : base.portfolioItems,
+      portfolioItems:
+        Array.isArray(saved.portfolioItems) && hasRealPortfolioMedia(saved.portfolioItems)
+          ? mergePortfolioDefaults(saved.portfolioItems)
+          : base.portfolioItems,
       pricingPackages:
         Array.isArray(saved.pricingPackages) && saved.pricingPackages.length > 0
           ? normalizePackages(saved.pricingPackages)
@@ -168,7 +178,7 @@ export async function hydrate() {
     next.services = mergeServiceDefaults(services)
     changed = true
   }
-  if (portfolioItems) {
+  if (portfolioItems && hasRealPortfolioMedia(portfolioItems)) {
     next.portfolioItems = mergePortfolioDefaults(portfolioItems)
     changed = true
   }
@@ -281,6 +291,8 @@ export async function saveContent(partial) {
         image: p.image || null,
         tone: p.tone || 'from-akv-blue to-akv-royal',
         description: p.description || '',
+        media_type: p.mediaType || 'image',
+        proof_url: p.proofUrl || '',
       }))
       const baseRows = partial.portfolioItems.map((p, i) => ({
         id: i + 1,

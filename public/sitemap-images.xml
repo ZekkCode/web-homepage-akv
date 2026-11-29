@@ -4,7 +4,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://akv.zakariamp.id/</loc>
-    <lastmod>2026-11-24T00:59:30.964Z</lastmod>
+    <lastmod>2026-11-29T17:07:03.405Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -41,6 +41,66 @@
       <image:loc>https://akv.zakariamp.id/assets/pegi-point.webp</image:loc>
       <image:title>Pegi Menunjuk - Maskot AKV</image:title>
       <image:caption>Ilustrasi resmi Pegi maskot AKV (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/bumper-pt-smelting.webp</image:loc>
+      <image:title>Portofolio Bumper Korporat PT Smelting &amp; Kussan - AKV</image:title>
+      <image:caption>Holding screen dan bumper panggung acara resmi hasil pengerjaan Arah Karya Visual (AKV)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/bumper-biosync-udayana.webp</image:loc>
+      <image:title>Portofolio Bumper Seminar Nasional BIOSYNC 2026 Udayana - AKV</image:title>
+      <image:caption>Motion dan key visual acara seminar nasional Universitas Udayana oleh AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/animasi-ai-kerajaan-gigi.webp</image:loc>
+      <image:title>Portofolio Animasi Edukasi AI Kerajaan Gigi - AKV</image:title>
+      <image:caption>Produksi film animasi cerita edukasi anak berbasis AI berdurasi 4 menit oleh AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/video-reel-skincare.webp</image:loc>
+      <image:title>Portofolio Video Reel Promosi Produk 9:16 - AKV</image:title>
+      <image:caption>Editing video reels iklan skincare vertikal dengan motion typography oleh AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/peta-3d-botani.webp</image:loc>
+      <image:title>Portofolio Peta 3D Isometrik Kawasan Wisata - AKV</image:title>
+      <image:caption>Ilustrasi peta 3D isometrik Taman Botani Sukorambi hasil pengerjaan AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/poster-infografis-edukasi.webp</image:loc>
+      <image:title>Portofolio Infografis Riset &amp; Poster Kampanye - AKV</image:title>
+      <image:caption>Desain infografis ilmiah dan poster edukasi publik dengan tata letak jelas oleh AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/desain-kemasan-dieline.webp</image:loc>
+      <image:title>Portofolio Desain Kemasan &amp; Dieline Produk FMCG - AKV</image:title>
+      <image:caption>Layout kemasan cetak siap produksi lengkap dengan dieline dan informasi produk oleh AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/uiux-dashboard-kasir.webp</image:loc>
+      <image:title>Portofolio UI/UX Sistem Kasir POS &amp; Dashboard - AKV</image:title>
+      <image:caption>Desain antarmuka sistem kasir multi-role dan dashboard pemilik usaha F&amp;B oleh AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/dokumen-laporan-csr.webp</image:loc>
+      <image:title>Portofolio Cover &amp; Proposal CSR Korporat - AKV</image:title>
+      <image:caption>Desain sampul dan penyusunan tata letak dokumen proposal kerja sama CSR perusahaan oleh AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/dokumen-jurnal-akademik.webp</image:loc>
+      <image:title>Portofolio Tata Letak Artikel Riset IMRAD &amp; Laporan - AKV</image:title>
+      <image:caption>Penyusunan dokumen riset terstruktur format IMRAD dan laporan teknis oleh AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/presentasi-slide-deck.webp</image:loc>
+      <image:title>Portofolio Slide Deck Presentasi 16:9 - AKV</image:title>
+      <image:caption>Desain slide presentasi kelembagaan dan studi budaya yang rapi oleh AKV</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/cv-ats-kreatif.webp</image:loc>
+      <image:title>Portofolio Paket Desain CV ATS-Friendly &amp; Kreatif - AKV</image:title>
+      <image:caption>Jasa pembuatan CV ATS lolos sistem HRD dan CV kreatif dua kolom oleh AKV</image:caption>
     </image:image>
   </url>
 </urlset>

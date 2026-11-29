@@ -4,9 +4,9 @@ import { compressToWebP } from './imageWebp.js'
 /**
  * Kompres gambar ke WebP di browser lalu unggah ke Cloudflare R2 lewat endpoint /api/upload-r2.
  */
-export async function uploadImageToR2(rawFile, { folder = 'portfolio', onStatus } = {}) {
-  onStatus?.('Mengompres dan mengubah ke WebP…')
-  const compressed = await compressToWebP(rawFile)
+export async function uploadImageToR2(rawFile, { folder = 'portfolio', watermark = true, onStatus } = {}) {
+  onStatus?.(watermark ? 'Menempel watermark AKV & kompres WebP…' : 'Mengompres dan mengubah ke WebP…')
+  const compressed = await compressToWebP(rawFile, { watermark })
 
   const { data: sessionData } = await supabase.auth.getSession()
   const accessToken = sessionData?.session?.access_token

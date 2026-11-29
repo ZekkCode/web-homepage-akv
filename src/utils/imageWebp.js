@@ -1,6 +1,6 @@
 /**
- * Kompresi & konversi gambar ke format WebP langsung di browser sebelum diunggah ke Cloudflare R2.
- * Mendukung PNG, JPG, JPEG, WebP, GIF statis -> WebP ringan & tajam.
+ * Kompresi & konversi gambar ke format WebP super-ringan langsung di browser
+ * sebelum diunggah ke Cloudflare R2, opsional dengan badge watermark logo AKV resmi.
  */
 
 export function formatBytes(bytes = 0) {
@@ -44,6 +44,51 @@ async function decodeImage(file) {
   })
 }
 
+function loadStaticImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = reject
+    img.src = src
+  })
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
+async function drawAkvWatermark(ctx, width) {
+  try {
+    const logo = await loadStaticImage('/assets/logo-akv.webp')
+    const logoH = Math.max(18, Math.round(width * 0.03))
+    const logoW = Math.round((logo.naturalWidth / Math.max(1, logo.naturalHeight)) * logoH)
+    const padX = Math.max(8, Math.round(logoH * 0.42))
+    const padY = Math.max(5, Math.round(logoH * 0.28))
+    const pillW = logoW + padX * 2
+    const pillH = logoH + padY * 2
+    const margin = Math.max(10, Math.round(width * 0.018))
+
+    ctx.save()
+    drawRoundedRect(ctx, margin, margin, pillW, pillH, Math.round(pillH / 2))
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'
+    ctx.fill()
+    ctx.lineWidth = 1
+    ctx.strokeStyle = 'rgba(13, 27, 61, 0.14)'
+    ctx.stroke()
+    ctx.drawImage(logo, margin + padX, margin + padY, logoW, logoH)
+    ctx.restore()
+  } catch {
+    // Jika gagal memuat logo, tetap lanjutkan kompresi tanpa crash
+  }
+}
+
 function canvasToWebpBlob(canvas, quality) {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
@@ -58,16 +103,17 @@ function canvasToWebpBlob(canvas, quality) {
 }
 
 /**
- * Resize proporsional + konversi ke WebP dengan target ukuran otomatis.
+ * Resize proporsional + kompresi agresif ke WebP + opsional watermark logo AKV resmi.
  */
 export async function compressToWebP(
   file,
   {
-    maxWidth = 1400,
-    maxHeight = 1400,
-    targetMaxKB = 250,
-    initialQuality = 0.84,
-    minQuality = 0.62,
+    maxWidth = 1000,
+    maxHeight = 1000,
+    targetMaxKB = 90,
+    initialQuality = 0.78,
+    minQuality = 0.46,
+    watermark = false,
   } = {}
 ) {
   if (!file || !file.type?.startsWith('image/')) {
@@ -90,15 +136,17 @@ export async function compressToWebP(
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(decoded.source, 0, 0, width, height)
 
+    if (watermark) {
+      await drawAkvWatermark(ctx, width)
+    }
+
     const targetBytes = targetMaxKB * 1024
     let quality = initialQuality
     let blob = await canvasToWebpBlob(canvas, quality)
 
-    // Turunkan kualitas bertahap bila hasil WebP masih di atas targetMaxKB
     while (blob.size > targetBytes && quality > minQuality) {
       quality = Math.max(minQuality, Number((quality - 0.08).toFixed(2)))
-      const nextBlob = await canvasToWebpBlob(canvas, quality)
-      blob = nextBlob
+      blob = await canvasToWebpBlob(canvas, quality)
       if (quality <= minQuality) break
     }
 

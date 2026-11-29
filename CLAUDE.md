@@ -36,7 +36,7 @@ Baca file ini SEBELUM mengubah apa pun. Semua keputusan di bawah sudah final dar
 - GSAP ScrollTrigger: aset pinggir (EdgeAsset khusus >= 1024px), sekuens logo pinned (LogoSequence khusus >= 768px; mobile pakai showcase kompak).
 - Lenis: smooth scroll (di Landing saja, sinkron dengan ScrollTrigger di `useLenis`).
 - Supabase: database konten (7 tabel + RLS whitelist `public.is_akv_admin()`) & autentikasi admin (`Supabase Auth`).
-- Cloudflare R2: penyimpanan gambar portofolio WebP via Vercel Function `api/upload-r2.js` + kompresi WebP otomatis di browser (`src/utils/imageWebp.js`).
+- Cloudflare R2: penyimpanan gambar portofolio WebP via Vercel Function `api/upload-r2.js` + kompresi WebP & watermark opsional di browser (`src/utils/imageWebp.js`) + pratinjau link YouTube & Google Drive (`src/utils/mediaLinks.js`).
 - React Router: `/` landing, `/syarat-ketentuan`, `/privasi`, `/admin-akv` (redirect dari `/admin` & `/login`), `*` = 404.
 
 ```
@@ -53,9 +53,9 @@ src/
     site.js     konten bawaan (kontak, layanan, paket, portofolio, testimoni, FAQ, tim)
     store.js    hydrate publik via fetch REST ringan (tanpa SDK di landing) + save via lazy Supabase SDK
     i18n.js     bilingual id/en (?locale=en)
-  utils/        supabase.js, seo.js, imageWebp.js, r2Upload.js
+  utils/        supabase.js, seo.js, imageWebp.js, r2Upload.js, mediaLinks.js
   hooks/        useLenis, useMouseParallax, useIsTouch, useInfiniteHorizontalScroll
-scripts/        optimize-assets.mjs, build-deco.mjs, generate-seo-assets.mjs, sitemapGenerator.js
+scripts/        optimize-assets.mjs, build-deco.mjs, build-portfolio-showcase.mjs, generate-seo-assets.mjs, sitemapGenerator.js
 supabase/       setup.sql (idempoten: 7 tabel + RLS whitelist + seed data)
 ```
 
@@ -75,6 +75,7 @@ supabase/       setup.sql (idempoten: 7 tabel + RLS whitelist + seed data)
 ```bash
 npm run dev                  # dev server :5173 (termasuk bridge lokal /api/upload-r2 & sitemap)
 npm run build                # build produksi — WAJIB lolos sebelum selesai
+npm run build-portfolio      # regenerasi thumbnail portofolio WebP terkompres dari D:\freelance-zekkstore
 npm run optimize-assets      # regenerasi WebP logo/Pegi
 npm run generate-seo-assets  # regenerasi OG 1200x630 WebP & ikon persegi WebP
 node scripts/build-deco.mjs  # regenerasi WebP dekorasi dari SVG sumber
