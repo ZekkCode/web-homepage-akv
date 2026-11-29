@@ -97,6 +97,7 @@ const strings = {
     'hero.card3.title': 'Dokumen, Web & UI',
     'hero.card3.desc': 'Laporan CSR, riset, CV & website',
     'hero.serviceCount': '8+ layanan kreatif siap dipesan',
+    'hero.viewPortfolio': 'Lihat Portofolio',
     'hero.paletteLabel': 'Palet warna',
     'hero.scrollLabel': 'Scroll website-nya, Cuy!',
     'hero.scrollAriaLabel': 'Gulir ke bagian tentang AKV',
@@ -157,10 +158,27 @@ const strings = {
     'portfolio.modalProofHint': 'Hasil penuh dalam format HD (YouTube / Google Drive) dikirim sesuai paket pemesanan.',
     'portfolio.modalPlaceholderNote': 'Gambar karya sedang disiapkan. Hubungi kami untuk melihat sampel terbaru lewat WhatsApp.',
     'portfolio.showAll': 'Lihat Semua Karya',
-    'portfolio.showLess': 'Tampilkan 12 Karya',
+    'portfolio.openFullPage': 'Buka Halaman Portofolio',
     'portfolio.waMsg': 'Halo AKV! Saya tertarik dengan project',
     'portfolio.filterAriaLabel': 'Filter kategori portofolio',
     'portfolio.filters': ['Semua', 'Video & Bumper', 'Desain & UI/UX', 'Dokumen & PPT'],
+
+    // Dedicated Portfolio Page (/portofolio)
+    'portfolioPage.seoTitle': 'Portofolio Lengkap Karya AKV (2024-2026) | Arah Karya Visual',
+    'portfolioPage.seoDesc':
+      'Kumpulan lengkap portofolio AKV dari 2024 hingga 2026: bumper acara korporat dan seminar, animasi AI, video reels, desain grafis, peta 3D, UI/UX, laporan CSR, riset IMRAD, hingga CV ATS.',
+    'portfolioPage.eyebrow': 'Katalog Karya · 2024-2026',
+    'portfolioPage.title': 'Semua Karya Yang Sudah Kami Arahkan',
+    'portfolioPage.desc':
+      'Telusuri arsip hasil pengerjaan AKV dari 2024 hingga 2026. Klik kartu mana saja untuk melihat deskripsi detail, video YouTube, atau dokumen pratinjau Google Drive.',
+    'portfolioPage.searchLabel': 'Cari portofolio',
+    'portfolioPage.searchPlaceholder': 'Cari karya (mis. bumper, CSR, peta 3D, CV ATS)...',
+    'portfolioPage.emptyTitle': 'Belum ada karya yang cocok',
+    'portfolioPage.emptyDesc': 'Coba kata kunci lain atau tampilkan kembali seluruh kategori portofolio.',
+    'portfolioPage.resetFilter': 'Tampilkan Semua Karya',
+    'portfolioPage.ctaTitle': 'Ingin Hasil Serupa Untuk Brand atau Acaramu?',
+    'portfolioPage.ctaDesc':
+      'Diskusikan brief dan target deadline proyekmu via WhatsApp, kami arahkan konsep hingga file siap tayang.',
     'portfolio.items': [
       { id: 1, title: 'Bumper Korporat & Holding Screen Event', category: 'Video & Bumper' },
       { id: 2, title: 'Bumper & Key Visual Seminar BIOSYNC 2026', category: 'Video & Bumper' },
@@ -299,6 +317,7 @@ const strings = {
     'hero.card3.title': 'Docs, Web & UI',
     'hero.card3.desc': 'CSR decks, papers, CVs & sites',
     'hero.serviceCount': '8+ creative services ready to book',
+    'hero.viewPortfolio': 'View Portfolio',
     'hero.paletteLabel': 'Color palette',
     'hero.scrollLabel': 'Scroll down!',
     'hero.scrollAriaLabel': 'Scroll to about section',
@@ -409,10 +428,27 @@ const strings = {
     'portfolio.modalProofHint': 'Full HD deliverables via YouTube or Google Drive are provided according to your project package.',
     'portfolio.modalPlaceholderNote': 'Project preview image is being prepared. Chat with us on WhatsApp to see recent samples.',
     'portfolio.showAll': 'View All Works',
-    'portfolio.showLess': 'Show Top 12',
+    'portfolio.openFullPage': 'Open Full Portfolio',
     'portfolio.waMsg': 'Hi AKV! I\'m interested in the project',
     'portfolio.filterAriaLabel': 'Filter portfolio categories',
     'portfolio.filters': ['All', 'Video & Bumper', 'Design & UI/UX', 'Documents & Decks'],
+
+    // Dedicated Portfolio Page (/portofolio)
+    'portfolioPage.seoTitle': 'Full Portfolio Archive (2024-2026) | AKV - Arah Karya Visual',
+    'portfolioPage.seoDesc':
+      'Explore AKV full creative archive from 2024 to 2026: corporate & seminar bumpers, AI animation, vertical reels, graphic design, 3D maps, UI/UX, CSR proposals, IMRAD papers, and ATS CVs.',
+    'portfolioPage.eyebrow': 'Archive Catalog · 2024-2026',
+    'portfolioPage.title': 'Every Deliverable We\'ve Directed',
+    'portfolioPage.desc':
+      'Browse AKV projects delivered from 2024 through 2026. Click any card to view project details, YouTube videos, or Google Drive document previews.',
+    'portfolioPage.searchLabel': 'Search portfolio',
+    'portfolioPage.searchPlaceholder': 'Search deliverables (e.g. bumper, CSR, 3D map, CV)...',
+    'portfolioPage.emptyTitle': 'No matching projects found',
+    'portfolioPage.emptyDesc': 'Try another keyword or reset to view all portfolio categories.',
+    'portfolioPage.resetFilter': 'Show All Works',
+    'portfolioPage.ctaTitle': 'Want Something Like This for Your Brand or Event?',
+    'portfolioPage.ctaDesc':
+      'Share your brief and target deadline on WhatsApp, and our team will take it from concept to final launch-ready files.',
     'portfolio.items': [
       { id: 1, title: 'Corporate Event Bumper & Holding Screen', category: 'Video & Bumper', description: 'Seamless 30-second 16:9 opening bumper and loop holding screen produced for PT Smelting Gresik & PT Kussan corporate stage (2026).' },
       { id: 2, title: 'BIOSYNC 2026 National Seminar Bumper', category: 'Video & Bumper', description: 'Stage bumper and motion key visual created for the BIOSYNC 2026 national seminar at Universitas Udayana, Bali (2026).' },

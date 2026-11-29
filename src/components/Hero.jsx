@@ -11,7 +11,6 @@ import useIsTouch from '../hooks/useIsTouch.js'
 import { useContent, waLink } from '../data/store.js'
 import { useLocale, t } from '../data/i18n.js'
 import Icon from './ui/Icon.jsx'
-import ScrollHint from './ui/ScrollHint.jsx'
 
 /**
  * Intro phases:
@@ -235,7 +234,7 @@ export default function Hero({ onPhase }) {
           </svg>
           {/* pen tool & mata pena di pinggir hero */}
           <img src="/assets/deco-pen-tool.webp" alt="" className="absolute right-[3%] top-[24%] w-20 select-none opacity-90 xl:w-24" loading="lazy" width="96" height="87" draggable="false" />
-          <img src="/assets/deco-nib-swash.webp" alt="" className="absolute left-[3%] bottom-[14%] w-16 select-none opacity-90 xl:w-20" loading="lazy" width="80" height="70" draggable="false" />
+          <img src="/assets/deco-nib-swash.webp" alt="" className="hidden xl:block absolute left-2 bottom-[2%] w-16 select-none opacity-75 2xl:left-[2.5%] 2xl:w-20" loading="lazy" width="80" height="70" draggable="false" />
         </motion.div>
       </motion.div>
 
@@ -269,9 +268,9 @@ export default function Hero({ onPhase }) {
       {/* ===== Hero content grid ===== */}
       <motion.div
         style={{ opacity: contentOpacity }}
-        className="container-akv relative z-20 flex flex-1 flex-col justify-center pb-12 pt-20 md:pb-20 md:pt-28"
+        className="container-akv relative z-20 flex flex-1 flex-col justify-center pb-8 pt-20 md:pb-10 md:pt-24"
       >
-        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-4">
+        <div className="grid items-center gap-7 lg:grid-cols-12 lg:gap-4">
           {/* --- Layer 7 (left): headline + copy (+ CTA on desktop) --- */}
           {/* Mobile order: headline → Pegi → CTA (CTA row repeats below Pegi) */}
           <motion.div
@@ -280,16 +279,16 @@ export default function Hero({ onPhase }) {
             animate={contentVisible ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, ease: easeOut }}
           >
-            <p className="eyebrow mb-5">{t(locale, 'hero.eyebrow')}</p>
+            <p className="eyebrow mb-4">{t(locale, 'hero.eyebrow')}</p>
             <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-akv-navy sm:text-[2.6rem] xl:text-[2.85rem]">
               {t(locale, 'hero.headline1')}
               <br />
               <span className="text-akv-blue">{t(locale, 'hero.headline2')}</span>
             </h1>
-            <p className="mx-auto mt-5 max-w-md text-[0.95rem] leading-relaxed text-akv-navy/70 sm:text-base lg:mx-0">
+            <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-akv-navy/70 sm:text-base lg:mx-0">
               {t(locale, 'hero.desc')}
             </p>
-            <div className="mt-8 hidden flex-wrap gap-3 lg:flex lg:justify-start">
+            <div className="mt-7 hidden flex-wrap gap-3 lg:flex lg:justify-start">
               <CtaButtons locale={locale} />
             </div>
             <TrustBar locale={locale} className="mt-5 hidden lg:flex lg:justify-start" />
@@ -328,7 +327,7 @@ export default function Hero({ onPhase }) {
 
             {/* Layer 6 — Pegi mascot */}
             <motion.div
-              className="relative z-10 w-[min(58vw,235px)] sm:w-[250px] lg:w-[240px] xl:w-[255px]"
+              className="relative z-10 w-[min(56vw,225px)] sm:w-[235px] lg:w-[205px] xl:w-[225px]"
               style={reduce ? {} : { x: pegiX, y: pegiScrollY }}
               initial={reduce ? false : { opacity: 0, y: 160 }}
               animate={phase >= 3 ? { opacity: 1, y: 0 } : {}}
@@ -455,20 +454,26 @@ export default function Hero({ onPhase }) {
             </motion.a>
           </motion.div>
         </div>
-      </motion.div>
 
-      {/* scroll hint */}
-      <motion.a
-        href="#tentang"
-        aria-label={t(locale, 'hero.scrollAriaLabel')}
-        className="absolute bottom-5 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-akv-navy/50 transition-colors hover:text-akv-blue md:flex"
-        initial={reduce ? false : { opacity: 0 }}
-        animate={contentVisible ? { opacity: 1 } : {}}
-        transition={{ delay: 0.5 }}
-        style={{ opacity: reduce ? 1 : undefined }}
-      >
-        <ScrollHint label={t(locale, 'hero.scrollLabel')} />
-      </motion.a>
+        {/* Center bottom CTA: Lihat Portofolio -> #portofolio */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          animate={contentVisible ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.5, delay: 0.25, ease: easeOut }}
+          className="relative z-30 mt-5 flex justify-center lg:mt-4"
+        >
+          <motion.a
+            href="#portofolio"
+            whileHover={reduce ? undefined : { y: -2, scale: 1.02 }}
+            whileTap={reduce ? undefined : { scale: 0.98 }}
+            className="btn-secondary !gap-2 !border-akv-blue/30 !bg-white/95 !px-5 !py-2.5 !text-sm shadow-card backdrop-blur hover:!border-akv-blue hover:!text-akv-blue"
+          >
+            <Icon name="layers" size={16} className="text-akv-blue" />
+            <span>{t(locale, 'hero.viewPortfolio')}</span>
+            <Icon name="chevronDown" size={15} />
+          </motion.a>
+        </motion.div>
+      </motion.div>
     </section>
   )
 }

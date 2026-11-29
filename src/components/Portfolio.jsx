@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import SectionHeading from './ui/SectionHeading.jsx'
 import Icon from './ui/Icon.jsx'
@@ -21,7 +22,7 @@ const MEDIA_BADGE_ICONS = {
   image: 'image',
 }
 
-function getMediaBadge(locale, mediaType = 'image') {
+export function getMediaBadge(locale, mediaType = 'image') {
   const type = MEDIA_BADGE_ICONS[mediaType] ? mediaType : 'image'
   const labels = MEDIA_TYPE_LABELS[locale] || MEDIA_TYPE_LABELS.id
   return {
@@ -30,42 +31,12 @@ function getMediaBadge(locale, mediaType = 'image') {
   }
 }
 
-export default function Portfolio() {
+export function useLocalizedPortfolio(locale) {
   const { portfolioItems: adminItems } = useContent()
-  const locale = useLocale()
-  const reduce = useReducedMotion()
-
-  const filters = t(locale, 'portfolio.filters')
-  const filterAll = filters[0]
-  const [active, setActive] = useState(filterAll)
-  const [showAll, setShowAll] = useState(false)
-  const [selectedItem, setSelectedItem] = useState(null)
-  const [embedActive, setEmbedActive] = useState(false)
-
-  useEffect(() => {
-    setActive(filterAll)
-    setShowAll(false)
-  }, [filterAll])
-
-  const handleSelectFilter = (filter) => {
-    setActive(filter)
-    setShowAll(false)
-  }
-
-  useEffect(() => {
-    setEmbedActive(false)
-    if (!selectedItem) return
-    const onKey = (e) => {
-      if (e.key === 'Escape') setSelectedItem(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [selectedItem])
-
-  // Merge admin data (image, mediaType, proofUrl, tone, description) with i18n labels for EN
   const i18nItems = t(locale, 'portfolio.items')
   const i18nById = new Map(i18nItems.map((item) => [item.id, item]))
-  const portfolioItems = adminItems.map((adminItem, idx) => {
+
+  return adminItems.map((adminItem, idx) => {
     const tr = i18nById.get(adminItem.id) || i18nItems[idx]
     return {
       ...adminItem,
@@ -82,6 +53,206 @@ export default function Portfolio() {
           : (adminItem.description ?? ''),
     }
   })
+}
+
+export function PortfolioModal({ item, locale, onClose }) {
+  const reduce = useReducedMotion()
+  const [embedActive, setEmbedActive] = useState(false)
+
+  useEffect(() => {
+    setEmbedActive(false)
+    if (!item) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [item, onClose])
+
+  const waMsgPrefix = t(locale, 'portfolio.waMsg')
+  const proof = item ? parseProofMedia(item.proofUrl) : null
+  const badge = item ? getMediaBadge(locale, item.mediaType) : null
+
+  return (
+    <AnimatePresence>
+      {item && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="portfolio-modal-title"
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-akv-navy/70 p-4 backdrop-blur-sm"
+        >
+          <motion.div
+            initial={reduce ? false : { opacity: 0, scale: 0.94, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ duration: 0.22, ease: [0.22, 0.65, 0.3, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-feature border-2 border-akv-navy/15 bg-white shadow-panel"
+          >
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t(locale, 'portfolio.modalClose')}
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-akv-navy shadow-card transition-colors hover:bg-akv-blue hover:text-white"
+            >
+              <Icon name="close" size={18} />
+            </button>
+
+            {embedActive && proof?.embedUrl ? (
+              <div className="aspect-[16/9] w-full bg-akv-navy">
+                <iframe
+                  src={proof.embedUrl}
+                  title={item.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full border-0"
+                />
+              </div>
+            ) : item.image ? (
+              <div className="relative">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  width={800}
+                  height={600}
+                  className="aspect-[4/3] w-full bg-akv-pale object-cover"
+                />
+                {proof?.embedUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setEmbedActive(true)}
+                    className="absolute inset-0 flex items-center justify-center bg-akv-navy/25 transition-colors hover:bg-akv-navy/40"
+                    aria-label={
+                      item.mediaType === 'video'
+                        ? t(locale, 'portfolio.modalPlayVideo')
+                        : t(locale, 'portfolio.modalPreviewDoc')
+                    }
+                  >
+                    <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-xs font-extrabold text-akv-navy shadow-panel">
+                      <Icon name={item.mediaType === 'video' ? 'play' : 'file'} size={16} className="text-akv-blue" />
+                      {item.mediaType === 'video'
+                        ? t(locale, 'portfolio.modalPlayVideo')
+                        : t(locale, 'portfolio.modalPreviewDoc')}
+                    </span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div
+                className={`flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-gradient-to-br ${item.tone} px-6 text-center text-white/85`}
+              >
+                <Icon name="image" size={32} />
+                <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider">
+                  Placeholder
+                </span>
+                <p className="max-w-sm text-xs text-white/80">
+                  {t(locale, 'portfolio.modalPlaceholderNote')}
+                </p>
+              </div>
+            )}
+
+            <div className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[11px] font-extrabold uppercase tracking-widest text-akv-blue">
+                  {item.category}
+                </p>
+                {badge && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-akv-pale px-2.5 py-0.5 text-[10px] font-bold text-akv-navy/75">
+                    <Icon name={badge.icon} size={11} className="text-akv-blue" />
+                    {badge.label}
+                  </span>
+                )}
+              </div>
+              <h3 id="portfolio-modal-title" className="mt-1 text-xl font-extrabold text-akv-navy">
+                {item.title}
+              </h3>
+              {item.description && (
+                <p className="mt-2 text-sm leading-relaxed text-akv-navy/70">
+                  {item.description}
+                </p>
+              )}
+
+              {!proof && (
+                <p className="mt-3 rounded-lg bg-akv-pale/80 px-3 py-2 text-[11px] font-medium text-akv-navy/65">
+                  {t(locale, 'portfolio.modalProofHint')}
+                </p>
+              )}
+
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={waLink(`${waMsgPrefix} "${item.title}" (${item.category}). Boleh lihat detail dan estimasinya?`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary !py-2.5 !text-sm"
+                >
+                  <Icon name="whatsapp" size={16} />
+                  {t(locale, 'portfolio.modalOrder')}
+                </a>
+
+                {proof?.embedUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setEmbedActive((prev) => !prev)}
+                    className="btn-secondary !py-2.5 !text-sm"
+                  >
+                    <Icon name={embedActive ? 'image' : item.mediaType === 'video' ? 'play' : 'file'} size={16} />
+                    {embedActive
+                      ? t(locale, 'portfolio.modalHideEmbed')
+                      : item.mediaType === 'video'
+                        ? t(locale, 'portfolio.modalPlayVideo')
+                        : t(locale, 'portfolio.modalPreviewDoc')}
+                  </button>
+                )}
+
+                {proof?.openUrl && (
+                  <a
+                    href={proof.openUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary !py-2.5 !text-sm"
+                  >
+                    <Icon name="externalLink" size={15} />
+                    {proof.label === 'Live Preview'
+                      ? t(locale, 'portfolio.modalOpenExternal')
+                      : `${t(locale, 'portfolio.modalOpenOn')} ${proof.label}`}
+                  </a>
+                )}
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="btn-secondary !py-2.5 !text-sm"
+                >
+                  {t(locale, 'portfolio.modalClose')}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+export default function Portfolio() {
+  const locale = useLocale()
+  const reduce = useReducedMotion()
+  const portfolioItems = useLocalizedPortfolio(locale)
+
+  const filters = t(locale, 'portfolio.filters')
+  const filterAll = filters[0]
+  const [active, setActive] = useState(filterAll)
+  const [selectedItem, setSelectedItem] = useState(null)
+
+  useEffect(() => {
+    setActive(filterAll)
+  }, [filterAll])
 
   const items =
     active === filterAll
@@ -89,14 +260,10 @@ export default function Portfolio() {
       : portfolioItems.filter((item) => item.category === active)
 
   const MAX_VISIBLE = 12
-  const hasMore = items.length > MAX_VISIBLE
-  const visibleItems = showAll ? items : items.slice(0, MAX_VISIBLE)
-  const mobileItems = showAll ? visibleItems : [...visibleItems, ...visibleItems, ...visibleItems]
-  const scrollRef = useInfiniteHorizontalScroll([active, showAll, visibleItems.length])
-
-  const waMsgPrefix = t(locale, 'portfolio.waMsg')
-  const selectedProof = selectedItem ? parseProofMedia(selectedItem.proofUrl) : null
-  const selectedBadge = selectedItem ? getMediaBadge(locale, selectedItem.mediaType) : null
+  const visibleItems = items.slice(0, MAX_VISIBLE)
+  const tripleItems = [...visibleItems, ...visibleItems, ...visibleItems]
+  const scrollRef = useInfiniteHorizontalScroll([active, visibleItems.length])
+  const portfolioRoute = locale === 'en' ? '/portofolio?locale=en' : '/portofolio'
 
   return (
     <section id="portofolio" className="relative overflow-hidden bg-akv-pale/60 py-14 sm:py-20 md:py-28" aria-labelledby="portofolio-heading">
@@ -124,7 +291,7 @@ export default function Portfolio() {
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                onClick={() => handleSelectFilter(filter)}
+                onClick={() => setActive(filter)}
                 className={`relative shrink-0 overflow-hidden rounded-full border px-3.5 py-2 text-xs font-bold transition-colors duration-200 sm:border-2 sm:px-5 sm:py-2.5 sm:text-sm ${
                   selected
                     ? 'border-akv-blue text-white shadow-card'
@@ -144,17 +311,13 @@ export default function Portfolio() {
           })}
         </div>
 
-        {/* Mobile: Infinite Bi-Directional Horizontal Carousel (or Grid when expanded) */}
+        {/* Mobile: Infinite Bi-Directional Horizontal Carousel (maks 12 item) */}
         <ul
-          ref={showAll ? undefined : scrollRef}
+          ref={scrollRef}
           data-lenis-prevent
-          className={
-            showAll
-              ? 'grid grid-cols-2 gap-3 pb-2 sm:hidden'
-              : 'flex overflow-x-auto snap-x snap-mandatory gap-3 px-5 -mx-5 pb-4 pt-1 no-scrollbar sm:hidden touch-pan-x overscroll-x-contain'
-          }
+          className="flex overflow-x-auto snap-x snap-mandatory gap-3 px-5 -mx-5 pb-4 pt-1 no-scrollbar sm:hidden touch-pan-x overscroll-x-contain"
         >
-          {mobileItems.map((item, i) => {
+          {tripleItems.map((item, i) => {
             const badge = getMediaBadge(locale, item.mediaType)
             return (
               <motion.li
@@ -162,9 +325,7 @@ export default function Portfolio() {
                 initial={reduce ? false : { opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.35, ease: [0.22, 0.65, 0.3, 1] }}
-                className={`group relative overflow-hidden rounded-xl border border-akv-navy/10 bg-white shadow-card ${
-                  showAll ? 'w-full' : 'w-[220px] shrink-0 snap-start'
-                }`}
+                className="group relative overflow-hidden rounded-xl border border-akv-navy/10 bg-white shadow-card w-[220px] shrink-0 snap-start"
               >
                 <button
                   type="button"
@@ -214,7 +375,7 @@ export default function Portfolio() {
           })}
         </ul>
 
-        {/* Desktop: Standard Grid */}
+        {/* Desktop: Standard Grid (maks 12 gambar di halaman beranda) */}
         <motion.ul layout={!reduce} className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
           <AnimatePresence mode="popLayout">
             {visibleItems.map((item) => {
@@ -277,190 +438,21 @@ export default function Portfolio() {
           </AnimatePresence>
         </motion.ul>
 
-        {hasMore && (
-          <div className="mt-8 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowAll((prev) => !prev)}
-              className="btn-secondary !gap-2 !px-6 !py-3 !text-sm"
-            >
-              <Icon
-                name={showAll ? 'chevronDown' : 'layers'}
-                size={16}
-                className={showAll ? 'rotate-180 transition-transform duration-200' : 'transition-transform duration-200'}
-              />
-              {showAll
-                ? t(locale, 'portfolio.showLess')
-                : `${t(locale, 'portfolio.showAll')} (${items.length})`}
-            </button>
-          </div>
-        )}
+        {/* Link ke halaman /portofolio penuh */}
+        <div className="mt-8 flex justify-center">
+          <Link to={portfolioRoute} className="btn-secondary !gap-2 !px-6 !py-3 !text-sm">
+            <Icon name="layers" size={16} className="text-akv-blue" />
+            <span>
+              {portfolioItems.length > MAX_VISIBLE
+                ? `${t(locale, 'portfolio.showAll')} (${portfolioItems.length})`
+                : t(locale, 'portfolio.openFullPage')}
+            </span>
+            <Icon name="arrowRight" size={15} />
+          </Link>
+        </div>
       </div>
 
-      {/* Modal Detail Portofolio */}
-      <AnimatePresence>
-        {selectedItem && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="portfolio-modal-title"
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setSelectedItem(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-akv-navy/70 p-4 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={reduce ? false : { opacity: 0, scale: 0.94, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 12 }}
-              transition={{ duration: 0.22, ease: [0.22, 0.65, 0.3, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-feature border-2 border-akv-navy/15 bg-white shadow-panel"
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedItem(null)}
-                aria-label={t(locale, 'portfolio.modalClose')}
-                className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-akv-navy shadow-card transition-colors hover:bg-akv-blue hover:text-white"
-              >
-                <Icon name="close" size={18} />
-              </button>
-
-              {embedActive && selectedProof?.embedUrl ? (
-                <div className="aspect-[16/9] w-full bg-akv-navy">
-                  <iframe
-                    src={selectedProof.embedUrl}
-                    title={selectedItem.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="h-full w-full border-0"
-                  />
-                </div>
-              ) : selectedItem.image ? (
-                <div className="relative">
-                  <img
-                    src={selectedItem.image}
-                    alt={selectedItem.title}
-                    width={800}
-                    height={600}
-                    className="aspect-[4/3] w-full bg-akv-pale object-cover"
-                  />
-                  {selectedProof?.embedUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setEmbedActive(true)}
-                      className="absolute inset-0 flex items-center justify-center bg-akv-navy/25 transition-colors hover:bg-akv-navy/40"
-                      aria-label={
-                        selectedItem.mediaType === 'video'
-                          ? t(locale, 'portfolio.modalPlayVideo')
-                          : t(locale, 'portfolio.modalPreviewDoc')
-                      }
-                    >
-                      <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-xs font-extrabold text-akv-navy shadow-panel">
-                        <Icon name={selectedItem.mediaType === 'video' ? 'play' : 'file'} size={16} className="text-akv-blue" />
-                        {selectedItem.mediaType === 'video'
-                          ? t(locale, 'portfolio.modalPlayVideo')
-                          : t(locale, 'portfolio.modalPreviewDoc')}
-                      </span>
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div
-                  className={`flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-gradient-to-br ${selectedItem.tone} px-6 text-center text-white/85`}
-                >
-                  <Icon name="image" size={32} />
-                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider">
-                    Placeholder
-                  </span>
-                  <p className="max-w-sm text-xs text-white/80">
-                    {t(locale, 'portfolio.modalPlaceholderNote')}
-                  </p>
-                </div>
-              )}
-
-              <div className="p-5 sm:p-6">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-akv-blue">
-                    {selectedItem.category}
-                  </p>
-                  {selectedBadge && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-akv-pale px-2.5 py-0.5 text-[10px] font-bold text-akv-navy/75">
-                      <Icon name={selectedBadge.icon} size={11} className="text-akv-blue" />
-                      {selectedBadge.label}
-                    </span>
-                  )}
-                </div>
-                <h3 id="portfolio-modal-title" className="mt-1 text-xl font-extrabold text-akv-navy">
-                  {selectedItem.title}
-                </h3>
-                {selectedItem.description && (
-                  <p className="mt-2 text-sm leading-relaxed text-akv-navy/70">
-                    {selectedItem.description}
-                  </p>
-                )}
-
-                {!selectedProof && (
-                  <p className="mt-3 rounded-lg bg-akv-pale/80 px-3 py-2 text-[11px] font-medium text-akv-navy/65">
-                    {t(locale, 'portfolio.modalProofHint')}
-                  </p>
-                )}
-
-                <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                  <a
-                    href={waLink(`${waMsgPrefix} "${selectedItem.title}" (${selectedItem.category}). Boleh lihat detail dan estimasinya?`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary !py-2.5 !text-sm"
-                  >
-                    <Icon name="whatsapp" size={16} />
-                    {t(locale, 'portfolio.modalOrder')}
-                  </a>
-
-                  {selectedProof?.embedUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setEmbedActive((prev) => !prev)}
-                      className="btn-secondary !py-2.5 !text-sm"
-                    >
-                      <Icon name={embedActive ? 'image' : selectedItem.mediaType === 'video' ? 'play' : 'file'} size={16} />
-                      {embedActive
-                        ? t(locale, 'portfolio.modalHideEmbed')
-                        : selectedItem.mediaType === 'video'
-                          ? t(locale, 'portfolio.modalPlayVideo')
-                          : t(locale, 'portfolio.modalPreviewDoc')}
-                    </button>
-                  )}
-
-                  {selectedProof?.openUrl && (
-                    <a
-                      href={selectedProof.openUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-secondary !py-2.5 !text-sm"
-                    >
-                      <Icon name="externalLink" size={15} />
-                      {selectedProof.label === 'Live Preview'
-                        ? t(locale, 'portfolio.modalOpenExternal')
-                        : `${t(locale, 'portfolio.modalOpenOn')} ${selectedProof.label}`}
-                    </a>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedItem(null)}
-                    className="btn-secondary !py-2.5 !text-sm"
-                  >
-                    {t(locale, 'portfolio.modalClose')}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <PortfolioModal item={selectedItem} locale={locale} onClose={() => setSelectedItem(null)} />
     </section>
   )
 }

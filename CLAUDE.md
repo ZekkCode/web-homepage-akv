@@ -37,7 +37,7 @@ Baca file ini SEBELUM mengubah apa pun. Semua keputusan di bawah sudah final dar
 - Lenis: smooth scroll (di Landing saja, sinkron dengan ScrollTrigger di `useLenis`).
 - Supabase: database konten (7 tabel + RLS whitelist `public.is_akv_admin()`) & autentikasi admin (`Supabase Auth`).
 - Cloudflare R2: penyimpanan gambar portofolio WebP via Vercel Function `api/upload-r2.js` + kompresi WebP & watermark opsional di browser (`src/utils/imageWebp.js`) + pratinjau link YouTube & Google Drive (`src/utils/mediaLinks.js`).
-- React Router: `/` landing, `/syarat-ketentuan`, `/privasi`, `/admin-akv` (redirect dari `/admin` & `/login`), `*` = 404.
+- React Router: `/` landing, `/portofolio` katalog karya penuh, `/syarat-ketentuan`, `/privasi`, `/admin-akv` (redirect dari `/admin` & `/login`), `*` = 404.
 
 ```
 api/
