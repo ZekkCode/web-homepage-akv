@@ -151,7 +151,7 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-navy to-akv-blue',
     description:
-      'Bumper pembuka dan holding screen 16:9 30 detik berulang mulus untuk panggung acara resmi PT Smelting Gresik & PT Kussan.',
+      'Bumper pembuka dan holding screen 16:9 30 detik berulang mulus untuk panggung acara resmi PT Smelting Gresik & PT Kussan (2026).',
   },
   {
     id: 2,
@@ -162,7 +162,7 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-royal to-akv-navy',
     description:
-      'Bumper panggung dan identitas gerak untuk seminar nasional BIOSYNC 2026 Universitas Udayana Bali, siap putar di layar LED utama.',
+      'Bumper panggung dan identitas gerak untuk seminar nasional BIOSYNC 2026 Universitas Udayana Bali, siap putar di layar LED utama (2026).',
   },
   {
     id: 3,
@@ -173,7 +173,7 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-blue to-akv-sky',
     description:
-      'Film animasi cerita edukasi kesehatan gigi anak berdurasi penuh 4 menit, menggabungkan generasi visual AI, dubbing, dan subtitle.',
+      'Film animasi cerita edukasi kesehatan gigi anak berdurasi penuh 4 menit, menggabungkan generasi visual AI, dubbing, dan subtitle (2026).',
   },
   {
     id: 4,
@@ -184,7 +184,7 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-royal to-akv-blue',
     description:
-      'Video iklan produk 9:16 untuk Instagram Reels dan TikTok dengan pacing dinamis, motion typography, dan highlight manfaat produk.',
+      'Video iklan produk 9:16 untuk Instagram Reels dan TikTok dengan pacing dinamis, motion typography, dan highlight manfaat produk (2026).',
   },
   {
     id: 5,
@@ -195,7 +195,7 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-blue to-akv-royal',
     description:
-      'Desain peta panduan pengunjung bergaya ilustrasi 3D isometrik beresolusi tinggi untuk kawasan wisata Taman Botani Sukorambi.',
+      'Desain peta panduan pengunjung bergaya ilustrasi 3D isometrik beresolusi tinggi untuk kawasan wisata Taman Botani Sukorambi (2026).',
   },
   {
     id: 6,
@@ -206,18 +206,18 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-sky to-akv-blue',
     description:
-      'Desain infografis ilmiah teknik sampling perairan serta poster kampanye edukasi dengan hierarki visual yang mudah dicerna.',
+      'Desain infografis ilmiah teknik sampling perairan serta poster kampanye edukasi dengan hierarki visual yang mudah dicerna (2025-2026).',
   },
   {
     id: 7,
-    title: 'Desain Kemasan & Dieline Produk FMCG',
+    title: 'Paket Logo Identitas Organisasi & Komunitas',
     category: 'Desain & UI/UX',
     mediaType: 'image',
-    image: '/assets/portfolio/desain-kemasan-dieline.webp',
+    image: '/assets/portfolio/desain-logo-organisasi.webp',
     proofUrl: '',
     tone: 'from-akv-blue to-akv-navy',
     description:
-      'Penyusunan layout kemasan siap cetak lengkap dengan garis lipat (dieline), informasi nutrisi/komposisi, dan penempatan label.',
+      'Perancangan logo resmi beserta konstruksi emblem untuk organisasi kampus dan komunitas seperti SEFIS, FoSSEI, dan FPMP (2025-2026).',
   },
   {
     id: 8,
@@ -228,7 +228,7 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-sky to-akv-royal',
     description:
-      'Perancangan antarmuka sistem transaksi kasir, monitoring dapur, dan laporan penjualan real-time untuk manajemen bisnis F&B.',
+      'Perancangan antarmuka sistem transaksi kasir, monitoring dapur, dan laporan penjualan real-time untuk manajemen bisnis F&B (2025).',
   },
   {
     id: 9,
@@ -239,7 +239,7 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-navy to-akv-royal',
     description:
-      'Desain sampul dan penyusunan dokumen proposal kerja sama CSR korporat berformat multi-halaman yang formal dan meyakinkan.',
+      'Desain sampul dan penyusunan dokumen proposal kerja sama CSR korporat berformat multi-halaman yang formal dan meyakinkan (2025).',
   },
   {
     id: 10,
@@ -250,7 +250,7 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-royal to-akv-blue',
     description:
-      'Penyusunan artikel ilmiah terstruktur (IMRAD), callout temuan, tabel ringkasan riset, dan pemformatan sitasi siap kirim.',
+      'Penyusunan artikel ilmiah terstruktur (IMRAD), callout temuan, tabel ringkasan riset, dan pemformatan sitasi siap kirim (2026).',
   },
   {
     id: 11,
@@ -261,7 +261,7 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-navy to-akv-blue',
     description:
-      'Desain slide presentasi 16:9 bertema kelembagaan dan budaya dengan komposisi visual yang ringkas untuk keperluan seminar atau sidang.',
+      'Desain slide presentasi 16:9 bertema kelembagaan dan budaya dengan komposisi visual yang ringkas untuk keperluan seminar atau sidang (2026).',
   },
   {
     id: 12,
@@ -272,7 +272,95 @@ export const portfolioItems = [
     proofUrl: '',
     tone: 'from-akv-blue to-akv-sky',
     description:
-      'Penyusunan ganda CV ATS yang ramah sistem rekrutmen sekaligus CV Kreatif dua kolom siap dilampirkan saat melamar kerja.',
+      'Penyusunan ganda CV ATS yang ramah sistem rekrutmen sekaligus CV Kreatif dua kolom siap dilampirkan saat melamar kerja (2025).',
+  },
+  {
+    id: 13,
+    title: 'Bumper Kuliah Tamu Poltekkes Tasikmalaya',
+    category: 'Video & Bumper',
+    mediaType: 'video',
+    image: '/assets/portfolio/bumper-kuliah-tamu-poltekkes.webp',
+    proofUrl: '',
+    tone: 'from-akv-royal to-akv-navy',
+    description:
+      'Video bumper pembuka kuliah tamu Program Studi Gizi Poltekkes Kemenkes Tasikmalaya dengan animasi identitas acara (2026).',
+  },
+  {
+    id: 14,
+    title: 'Bumper Visual Pagelaran Seni Budaya Harmony',
+    category: 'Video & Bumper',
+    mediaType: 'video',
+    image: '/assets/portfolio/bumper-pagelaran-harmony.webp',
+    proofUrl: '',
+    tone: 'from-akv-navy to-akv-blue',
+    description:
+      'Bumper visual panggung bertema seni tradisional dan musik untuk acara pagelaran seni budaya Berkarya Mengukir Harmony (2026).',
+  },
+  {
+    id: 15,
+    title: 'Desain Kemasan & Dieline Produk FMCG',
+    category: 'Desain & UI/UX',
+    mediaType: 'image',
+    image: '/assets/portfolio/desain-kemasan-dieline.webp',
+    proofUrl: '',
+    tone: 'from-akv-blue to-akv-royal',
+    description:
+      'Penyusunan layout kemasan siap cetak lengkap dengan garis lipat (dieline), informasi komposisi, dan penempatan label produk (2026).',
+  },
+  {
+    id: 16,
+    title: 'Spanduk & Key Visual Acara BOT 2025 Kampus',
+    category: 'Desain & UI/UX',
+    mediaType: 'image',
+    image: '/assets/portfolio/banner-event-bot.webp',
+    proofUrl: '',
+    tone: 'from-akv-sky to-akv-blue',
+    description:
+      'Desain spanduk utama dan materi promosi cetak untuk rangkaian kegiatan mahasiswa Basic of Training (2025).',
+  },
+  {
+    id: 17,
+    title: 'Poster HAKI Konsep Aplikasi & Analisis Sistem',
+    category: 'Desain & UI/UX',
+    mediaType: 'image',
+    image: '/assets/portfolio/poster-haki-sistem.webp',
+    proofUrl: '',
+    tone: 'from-akv-blue to-akv-navy',
+    description:
+      'Desain poster ukuran besar (A1) untuk pameran Hak Kekayaan Intelektual yang merangkum arsitektur solusi dan hasil riset sistem (2025).',
+  },
+  {
+    id: 18,
+    title: 'Antarmuka Katalog Skincare Mobile UI',
+    category: 'Desain & UI/UX',
+    mediaType: 'website',
+    image: '/assets/portfolio/uiux-katalog-mobile.webp',
+    proofUrl: '',
+    tone: 'from-akv-sky to-akv-royal',
+    description:
+      'Desain antarmuka katalog produk kecantikan versi mobile lengkap dengan penataan variasi harga dan navigasi layar (2024).',
+  },
+  {
+    id: 19,
+    title: 'Naskah Buku Referensi & Diagram Fishbone Riset',
+    category: 'Dokumen & PPT',
+    mediaType: 'document',
+    image: '/assets/portfolio/dokumen-buku-fishbone.webp',
+    proofUrl: '',
+    tone: 'from-akv-royal to-akv-blue',
+    description:
+      'Penyusunan tata letak naskah buku referensi pelatihan manajemen mahasiswa (10 bab) serta diagram fishbone pemetaan literatur ilmiah (2026).',
+  },
+  {
+    id: 20,
+    title: 'Paket CV ATS Bilingual Inggris & Indonesia',
+    category: 'Dokumen & PPT',
+    mediaType: 'document',
+    image: '/assets/portfolio/cv-ats-bilingual.webp',
+    proofUrl: '',
+    tone: 'from-akv-blue to-akv-sky',
+    description:
+      'Penyusunan dua versi CV ATS-friendly dalam bahasa Inggris dan Indonesia yang konsisten untuk melamar ke perusahaan nasional maupun global (2026).',
   },
 ]
 
@@ -330,40 +418,46 @@ export const benefits = [
 /** Testimoni: nama klien disensor sebagian untuk menjaga privasi. */
 export const testimonials = [
   {
-    name: 'Naj***',
-    role: 'Mahasiswa',
+    name: 'Sam***',
+    role: 'Tim Acara Korporat',
+    project: 'Bumper & Holding Screen',
     quote:
-      'CV sama portofolio aku dirapikan sampai enak banget dilihat. Pas interview, desainnya sempat dipuji HRD.',
+      'Bumper pembuka dan holding screen 16:9 mulus saat diputar berulang di panggung acara. Revisi visual cepat ditangani sebelum hari-H.',
   },
   {
-    name: 'Az**',
-    role: 'Pemilik UMKM',
+    name: 'Bi***',
+    role: 'Panitia Seminar Nasional',
+    project: 'Bumper Seminar BIOSYNC',
     quote:
-      'Feed toko jadi konsisten satu gaya. Pelan-pelan makin banyak yang nanya produk lewat Instagram.',
+      'Motion dan key visual seminar tampil seragam dari publikasi sampai layar LED panggung. Alur diskusi brief dari awal jelas.',
   },
   {
-    name: 'Ra***',
-    role: 'Ketua Organisasi',
+    name: 'Ad***',
+    role: 'Peneliti Mahasiswa',
+    project: 'Tata Letak Jurnal IMRAD',
     quote:
-      'Desain buat event kami selalu selesai sebelum deadline. Komunikasinya enak, revisinya juga cepat.',
+      'Artikel IMRAD, tabel ringkasan, hingga slide presentasi disusun terstruktur rapi sehingga lebih siap saat dipresentasikan.',
   },
   {
-    name: 'Di**',
-    role: 'Personal Brand',
+    name: 'Ta***',
+    role: 'Pengelola Kawasan Wisata',
+    project: 'Peta 3D Isometrik',
     quote:
-      'Website portofolioku cepat jadi, rapi di HP maupun laptop, dan gampang aku update sendiri.',
+      'Ilustrasi peta 3D isometrik membantu pengunjung langsung paham rute wahana wisata dengan tampilan yang segar dan bersih.',
   },
   {
-    name: 'Fa***',
-    role: 'Panitia Event Kampus',
+    name: 'Ma***',
+    role: 'Kandidat Fresh Graduate',
+    project: 'Paket CV ATS & Kreatif',
     quote:
-      'Poster dan feed event langsung kelihatan profesional. Diajak diskusi konsep juga nyambung.',
+      'Dapat dua versi sekaligus, CV ATS yang ramah sistem rekrutmen dan CV Kreatif untuk portofolio. Penulisan pengalamannya jauh lebih terarah.',
   },
   {
-    name: 'Sal**',
-    role: 'Content Creator',
+    name: 'Ma***',
+    role: 'Owner Brand Skincare',
+    project: 'Video Reel Produk 9:16',
     quote:
-      'Editing video dan template konten dari AKV bikin jadwal posting aku jauh lebih ringan.',
+      'Video reel produk 9:16 terasa dinamis dengan highlight manfaat yang langsung terbaca tanpa terlihat ramai di layar ponsel.',
   },
 ]
 

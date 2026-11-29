@@ -32,7 +32,37 @@ const defaults = () => ({
   teamMembers: defaultTeam.map((m) => ({ ...m })),
 })
 
+const LEGACY_SERVICE_TITLES = [
+  'Desain Grafis',
+  'Branding dan Logo',
+  'CV dan Portofolio',
+  'Website Portofolio',
+  'AI Visual Branding',
+  'Animasi AI',
+  'Editing Video',
+  'Konten Media Sosial',
+]
+
+const LEGACY_TESTIMONIAL_NAMES = ['Naj***', 'Az**', 'Ra***', 'Di**', 'Fa***', 'Sal**']
+
+function isLegacyDefaultServices(items) {
+  return (
+    Array.isArray(items) &&
+    items.length === LEGACY_SERVICE_TITLES.length &&
+    items.every((it, idx) => String(it?.title || '').trim() === LEGACY_SERVICE_TITLES[idx])
+  )
+}
+
+function isLegacyDefaultTestimonials(items) {
+  return (
+    Array.isArray(items) &&
+    items.length === LEGACY_TESTIMONIAL_NAMES.length &&
+    items.every((it, idx) => String(it?.name || '').trim() === LEGACY_TESTIMONIAL_NAMES[idx])
+  )
+}
+
 function mergeServiceDefaults(items) {
+  if (isLegacyDefaultServices(items)) return defaultServices.map((s) => ({ ...s }))
   return items.map((item, idx) => {
     const fallback =
       defaultServices.find((d) => d.title.toLowerCase() === String(item.title || '').toLowerCase()) ||
@@ -52,14 +82,38 @@ function hasRealPortfolioMedia(items) {
   )
 }
 
+function hasCustomPortfolioData(items) {
+  if (!hasRealPortfolioMedia(items)) return false
+  const isV1TwelveSeed =
+    items.length === 12 &&
+    items[6]?.image === '/assets/portfolio/desain-kemasan-dieline.webp' &&
+    items.every(
+      (it) =>
+        !String(it?.proof_url ?? it?.proofUrl ?? '').trim() &&
+        (!it?.image || it.image.startsWith('/assets/portfolio/'))
+    )
+  return !isV1TwelveSeed
+}
+
 function mergePortfolioDefaults(items) {
   return items.map((item, idx) => {
-    const fallback = defaultPortfolio[idx]
+    const fallback = defaultPortfolio.find((d) => d.id === item.id) || defaultPortfolio[idx]
     return {
       ...item,
       description: item.description ?? fallback?.description ?? '',
       mediaType: item.media_type ?? item.mediaType ?? fallback?.mediaType ?? 'image',
       proofUrl: item.proof_url ?? item.proofUrl ?? fallback?.proofUrl ?? '',
+    }
+  })
+}
+
+function mergeTestimonialDefaults(items) {
+  if (isLegacyDefaultTestimonials(items)) return defaultTestimonials.map((t) => ({ ...t }))
+  return items.map((item, idx) => {
+    const fallback = defaultTestimonials[idx]
+    return {
+      ...item,
+      project: item.project ?? fallback?.project ?? '',
     }
   })
 }
@@ -93,9 +147,12 @@ function loadLocal() {
       ...saved,
       services: Array.isArray(saved.services) ? mergeServiceDefaults(saved.services) : base.services,
       portfolioItems:
-        Array.isArray(saved.portfolioItems) && hasRealPortfolioMedia(saved.portfolioItems)
+        Array.isArray(saved.portfolioItems) && hasCustomPortfolioData(saved.portfolioItems)
           ? mergePortfolioDefaults(saved.portfolioItems)
           : base.portfolioItems,
+      testimonials: Array.isArray(saved.testimonials)
+        ? mergeTestimonialDefaults(saved.testimonials)
+        : base.testimonials,
       pricingPackages:
         Array.isArray(saved.pricingPackages) && saved.pricingPackages.length > 0
           ? normalizePackages(saved.pricingPackages)
@@ -178,12 +235,12 @@ export async function hydrate() {
     next.services = mergeServiceDefaults(services)
     changed = true
   }
-  if (portfolioItems && hasRealPortfolioMedia(portfolioItems)) {
+  if (portfolioItems && hasCustomPortfolioData(portfolioItems)) {
     next.portfolioItems = mergePortfolioDefaults(portfolioItems)
     changed = true
   }
   if (testimonials) {
-    next.testimonials = testimonials
+    next.testimonials = mergeTestimonialDefaults(testimonials)
     changed = true
   }
   if (teamMembers) {
@@ -307,14 +364,22 @@ export async function saveContent(partial) {
     }
 
     if (partial.testimonials) {
-      const rows = partial.testimonials.map((t, i) => ({
+      const fullRows = partial.testimonials.map((t, i) => ({
+        id: i + 1,
+        name: t.name || '',
+        role: t.role || '',
+        project: t.project || '',
+        quote: t.quote || '',
+      }))
+      const baseRows = partial.testimonials.map((t, i) => ({
         id: i + 1,
         name: t.name || '',
         role: t.role || '',
         quote: t.quote || '',
       }))
-      const r = await replaceTable(supabase, 'testimonials', rows)
-      if (!r.ok) warnings.push(r.error)
+      const r = await replaceTable(supabase, 'testimonials', fullRows, baseRows)
+      if (r.warning) warnings.push(r.warning)
+      else if (!r.ok) warnings.push(r.error)
     }
 
     if (partial.teamMembers) {

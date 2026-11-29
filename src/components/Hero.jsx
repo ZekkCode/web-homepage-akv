@@ -177,7 +177,12 @@ export default function Hero({ onPhase }) {
         animate={{ opacity: 1 }}
         transition={{ duration: 1.2, delay: 0.15 }}
       >
-        <motion.div style={{ y: blobY }} className="absolute inset-0">
+        <motion.div
+          style={{ y: blobY }}
+          animate={reduce ? {} : { y: [0, -14, 0], scale: [1, 1.03, 1] }}
+          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute inset-0"
+        >
           <div className="absolute -left-32 top-[8%] h-[440px] w-[440px] rounded-full bg-akv-sky/25 blur-3xl" />
           <div className="absolute -right-40 top-[30%] h-[520px] w-[520px] rounded-full bg-akv-blue/15 blur-3xl" />
           <div className="absolute bottom-[-12%] left-[22%] h-[400px] w-[560px] rounded-[48%] bg-akv-light/70 blur-2xl" />
@@ -415,12 +420,39 @@ export default function Hero({ onPhase }) {
             animate={contentVisible ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.15, ease: easeOut }}
           >
-            <HighlightCard icon="palette" title={t(locale, 'hero.card1.title')} desc={t(locale, 'hero.card1.desc')} />
-            <HighlightCard icon="badge" title={t(locale, 'hero.card2.title')} desc={t(locale, 'hero.card2.desc')} />
-            <HighlightCard icon="globe" title={t(locale, 'hero.card3.title')} desc={t(locale, 'hero.card3.desc')} />
-            <div className="mt-1 rounded-full border-2 border-akv-navy/10 bg-white/80 px-5 py-2.5 text-sm font-bold text-akv-navy/70 shadow-card backdrop-blur">
-              {t(locale, 'hero.serviceCount')}
-            </div>
+            <HighlightCard
+              href="#portofolio"
+              icon="palette"
+              title={t(locale, 'hero.card1.title')}
+              desc={t(locale, 'hero.card1.desc')}
+              delay={0.08}
+              visible={contentVisible}
+            />
+            <HighlightCard
+              href="#layanan"
+              icon="film"
+              title={t(locale, 'hero.card2.title')}
+              desc={t(locale, 'hero.card2.desc')}
+              delay={0.18}
+              visible={contentVisible}
+            />
+            <HighlightCard
+              href="#portofolio"
+              icon="globe"
+              title={t(locale, 'hero.card3.title')}
+              desc={t(locale, 'hero.card3.desc')}
+              delay={0.28}
+              visible={contentVisible}
+            />
+            <motion.a
+              href="#layanan"
+              whileHover={reduce ? undefined : { y: -2, scale: 1.02 }}
+              whileTap={reduce ? undefined : { scale: 0.98 }}
+              className="mt-1 inline-flex items-center gap-2 rounded-full border-2 border-akv-navy/10 bg-white/85 px-5 py-2.5 text-sm font-bold text-akv-navy/75 shadow-card backdrop-blur transition-colors hover:border-akv-blue/40 hover:text-akv-blue"
+            >
+              <span>{t(locale, 'hero.serviceCount')}</span>
+              <Icon name="arrowRight" size={14} />
+            </motion.a>
           </motion.div>
         </div>
       </motion.div>
@@ -506,6 +538,7 @@ function panelBase() {
 }
 
 function BrowserPanel() {
+  const reduce = useReducedMotion()
   return (
     <div className={`${panelBase()} overflow-hidden`}>
       {/* browser chrome */}
@@ -528,12 +561,19 @@ function BrowserPanel() {
         </div>
         <div className="relative h-36 bg-[radial-gradient(circle,rgba(30,60,143,0.08)_1px,transparent_1px)] [background-size:14px_14px] md:h-[10.5rem]">
           {/* artboard with selection */}
-          <div className="absolute left-1/2 top-1/2 h-24 w-40 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-dashed border-akv-blue/70 bg-akv-light/40 md:h-32 md:w-52">
+          <motion.div
+            animate={reduce ? {} : { scale: [1, 1.03, 1] }}
+            transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute left-1/2 top-1/2 h-24 w-40 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-dashed border-akv-blue/70 bg-akv-light/40 md:h-32 md:w-52"
+          >
             <span className="absolute -left-1 -top-1 h-2 w-2 rounded-sm border border-akv-blue bg-white" />
             <span className="absolute -right-1 -top-1 h-2 w-2 rounded-sm border border-akv-blue bg-white" />
             <span className="absolute -bottom-1 -left-1 h-2 w-2 rounded-sm border border-akv-blue bg-white" />
             <span className="absolute -bottom-1 -right-1 h-2 w-2 rounded-sm border border-akv-blue bg-white" />
-          </div>
+            <span className="absolute -top-3 left-2 rounded bg-akv-blue px-1.5 py-0.5 text-[8px] font-extrabold tracking-wider text-white">
+              800×600
+            </span>
+          </motion.div>
         </div>
       </div>
     </div>
@@ -572,10 +612,19 @@ function PaletteCard({ locale }) {
 }
 
 function VectorCard() {
+  const reduce = useReducedMotion()
   return (
     <div className={`${panelBase()} px-3.5 py-3`}>
       <svg width="84" height="45" viewBox="0 0 104 56" fill="none" aria-hidden="true">
-        <path d="M8 44 C 32 8 66 8 96 36" stroke="#0B5CFF" strokeWidth="2.5" strokeLinecap="round" />
+        <motion.path
+          d="M8 44 C 32 8 66 8 96 36"
+          stroke="#0B5CFF"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          initial={reduce ? false : { pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.4, delay: 0.4, ease: easeOut }}
+        />
         <line x1="8" y1="44" x2="30" y2="16" stroke="#7FAEE8" strokeWidth="1.5" strokeDasharray="3 3" />
         <line x1="96" y1="36" x2="70" y2="12" stroke="#7FAEE8" strokeWidth="1.5" strokeDasharray="3 3" />
         <rect x="4" y="40" width="8" height="8" rx="2" fill="white" stroke="#0D1B3D" strokeWidth="1.6" />
@@ -601,16 +650,24 @@ function ImageCard() {
   )
 }
 
-function HighlightCard({ icon, title, desc }) {
+function HighlightCard({ href = '#layanan', icon, title, desc, delay = 0, visible = true }) {
+  const reduce = useReducedMotion()
   return (
-    <div className="flex w-60 items-center gap-3 rounded-card border-2 border-akv-navy/10 bg-white/85 p-3.5 shadow-card backdrop-blur transition-transform duration-200 hover:-translate-y-1">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-akv-light text-akv-blue">
+    <motion.a
+      href={href}
+      initial={reduce ? false : { opacity: 0, x: 24 }}
+      animate={visible ? { opacity: 1, x: 0 } : {}}
+      transition={{ duration: 0.5, delay: reduce ? 0 : delay, ease: easeOut }}
+      whileHover={reduce ? undefined : { x: -4, y: -3 }}
+      className="group flex w-64 items-center gap-3 rounded-card border-2 border-akv-navy/10 bg-white/90 p-3.5 shadow-card backdrop-blur transition-colors duration-200 hover:border-akv-blue/45 hover:shadow-card-hover"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-akv-light text-akv-blue transition-transform duration-200 group-hover:scale-110 group-hover:rotate-[-6deg] group-hover:bg-akv-blue group-hover:text-white">
         <Icon name={icon} size={20} />
       </span>
-      <span>
-        <span className="block text-sm font-extrabold text-akv-navy">{title}</span>
-        <span className="block text-xs font-medium text-akv-navy/60">{desc}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-extrabold text-akv-navy transition-colors group-hover:text-akv-blue">{title}</span>
+        <span className="block truncate text-xs font-medium text-akv-navy/60">{desc}</span>
       </span>
-    </div>
+    </motion.a>
   )
 }

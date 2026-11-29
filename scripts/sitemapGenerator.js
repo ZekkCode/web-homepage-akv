@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { portfolioItems } from '../src/data/site.js'
 
 export function getLastModISO() {
   return new Date().toISOString()
@@ -120,66 +121,13 @@ export function generateImagesSitemap(baseUrl = 'https://akv.zakariamp.id') {
       title: 'Pegi Menunjuk - Maskot AKV',
       caption: 'Ilustrasi resmi Pegi maskot AKV (Arah Karya Visual)',
     },
-    {
-      loc: `${cleanBase}/assets/portfolio/bumper-pt-smelting.webp`,
-      title: 'Portofolio Bumper Korporat PT Smelting & Kussan - AKV',
-      caption: 'Holding screen dan bumper panggung acara resmi hasil pengerjaan Arah Karya Visual (AKV)',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/bumper-biosync-udayana.webp`,
-      title: 'Portofolio Bumper Seminar Nasional BIOSYNC 2026 Udayana - AKV',
-      caption: 'Motion dan key visual acara seminar nasional Universitas Udayana oleh AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/animasi-ai-kerajaan-gigi.webp`,
-      title: 'Portofolio Animasi Edukasi AI Kerajaan Gigi - AKV',
-      caption: 'Produksi film animasi cerita edukasi anak berbasis AI berdurasi 4 menit oleh AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/video-reel-skincare.webp`,
-      title: 'Portofolio Video Reel Promosi Produk 9:16 - AKV',
-      caption: 'Editing video reels iklan skincare vertikal dengan motion typography oleh AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/peta-3d-botani.webp`,
-      title: 'Portofolio Peta 3D Isometrik Kawasan Wisata - AKV',
-      caption: 'Ilustrasi peta 3D isometrik Taman Botani Sukorambi hasil pengerjaan AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/poster-infografis-edukasi.webp`,
-      title: 'Portofolio Infografis Riset & Poster Kampanye - AKV',
-      caption: 'Desain infografis ilmiah dan poster edukasi publik dengan tata letak jelas oleh AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/desain-kemasan-dieline.webp`,
-      title: 'Portofolio Desain Kemasan & Dieline Produk FMCG - AKV',
-      caption: 'Layout kemasan cetak siap produksi lengkap dengan dieline dan informasi produk oleh AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/uiux-dashboard-kasir.webp`,
-      title: 'Portofolio UI/UX Sistem Kasir POS & Dashboard - AKV',
-      caption: 'Desain antarmuka sistem kasir multi-role dan dashboard pemilik usaha F&B oleh AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/dokumen-laporan-csr.webp`,
-      title: 'Portofolio Cover & Proposal CSR Korporat - AKV',
-      caption: 'Desain sampul dan penyusunan tata letak dokumen proposal kerja sama CSR perusahaan oleh AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/dokumen-jurnal-akademik.webp`,
-      title: 'Portofolio Tata Letak Artikel Riset IMRAD & Laporan - AKV',
-      caption: 'Penyusunan dokumen riset terstruktur format IMRAD dan laporan teknis oleh AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/presentasi-slide-deck.webp`,
-      title: 'Portofolio Slide Deck Presentasi 16:9 - AKV',
-      caption: 'Desain slide presentasi kelembagaan dan studi budaya yang rapi oleh AKV',
-    },
-    {
-      loc: `${cleanBase}/assets/portfolio/cv-ats-kreatif.webp`,
-      title: 'Portofolio Paket Desain CV ATS-Friendly & Kreatif - AKV',
-      caption: 'Jasa pembuatan CV ATS lolos sistem HRD dan CV kreatif dua kolom oleh AKV',
-    },
+    ...portfolioItems
+      .filter((item) => item.image && item.image.startsWith('/assets/portfolio/'))
+      .map((item) => ({
+        loc: `${cleanBase}${item.image}`,
+        title: `Portofolio ${item.title} - AKV`,
+        caption: `${item.description || item.category} (Arah Karya Visual)`,
+      })),
   ]
 
   const imageXml = images

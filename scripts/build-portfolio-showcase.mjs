@@ -1,6 +1,6 @@
 /**
- * Ekstrak dan komposisikan 12 karya nyata dari D:\freelance-zekkstore menjadi
- * thumbnail portofolio WebP super-kompres (800x600, rasio 4:3, target <= 65 KB)
+ * Ekstrak dan komposisikan 20 karya nyata dari D:\freelance-zekkstore (2024-2026)
+ * menjadi thumbnail portofolio WebP super-kompres (800x600, rasio 4:3)
  * dengan watermark logo AKV resmi di pojok kiri-atas dan penyamaran PII klien.
  *
  * Run: node scripts/build-portfolio-showcase.mjs
@@ -19,7 +19,6 @@ const TMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'akv-portfolio-'))
 const W = 800
 const H = 600
 
-// Bersihkan folder output agar tidak ada file lama/yatim
 fs.rmSync(OUT_DIR, { recursive: true, force: true })
 fs.mkdirSync(OUT_DIR, { recursive: true })
 
@@ -72,7 +71,7 @@ function extractVideoFrame(mp4Path, ratioOrSec, outPng) {
 function renderPdfPages(pdfPath, firstPage, lastPage, prefix) {
   execFileSync(
     'pdftoppm',
-    ['-png', '-r', '110', '-f', String(firstPage), '-l', String(lastPage), pdfPath, prefix],
+    ['-png', '-r', '105', '-f', String(firstPage), '-l', String(lastPage), pdfPath, prefix],
     { stdio: 'pipe' }
   )
   const dir = path.dirname(prefix)
@@ -84,7 +83,7 @@ function renderPdfPages(pdfPath, firstPage, lastPage, prefix) {
     .map((f) => path.join(dir, f))
 }
 
-/** Samarkan area sensitif (HP/email/NIM) dan/atau potong footer identitas klien. */
+/** Samarkan area sensitif (HP/email/NIM/alamat) dan/atau potong footer identitas klien. */
 async function preparePrivacySafeSource(srcPath, { cropBottomRatio = 0, redactBoxes = [] } = {}) {
   const meta = await sharp(srcPath, { limitInputPixels: false }).metadata()
   const origW = meta.width || 800
@@ -117,23 +116,57 @@ async function preparePrivacySafeSource(srcPath, { cropBottomRatio = 0, redactBo
 
 async function saveSuperCompressedWebp(bufferOrSharp, outName, targetKB = 45) {
   const outPath = path.join(OUT_DIR, outName)
-  let quality = 74
+  let quality = 72
   let bestBuf = null
   let bestQ = quality
 
   while (quality >= 40) {
     const buf = await sharp(bufferOrSharp)
-      .webp({ quality, effort: 6, smartSubsample: true })
+      .webp({ quality, effort: 5, smartSubsample: true })
       .toBuffer()
     bestBuf = buf
     bestQ = quality
     if (buf.length <= targetKB * 1024) break
-    quality -= 5
+    quality -= 6
   }
 
   fs.writeFileSync(outPath, bestBuf)
   const kb = (bestBuf.length / 1024).toFixed(1)
   console.log(`ok ${outName.padEnd(36)} ${kb.padStart(5)} KB (q=${bestQ})`)
+}
+
+function buildBackgroundSvg(dark) {
+  return Buffer.from(
+    dark
+      ? `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0D1B3D"/>
+              <stop offset="55%" stop-color="#12275E"/>
+              <stop offset="100%" stop-color="#1E3C8F"/>
+            </linearGradient>
+            <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+              <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#7FAEE8" stroke-opacity="0.09" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="${W}" height="${H}" fill="url(#g)"/>
+          <rect width="${W}" height="${H}" fill="url(#grid)"/>
+        </svg>`
+      : `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="55%" stop-color="#F4F8FF"/>
+              <stop offset="100%" stop-color="#DCEBFF"/>
+            </linearGradient>
+            <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+              <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#1E3C8F" stroke-opacity="0.06" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="${W}" height="${H}" fill="url(#g)"/>
+          <rect width="${W}" height="${H}" fill="url(#grid)"/>
+        </svg>`
+  )
 }
 
 /** Style 1: Full-bleed cover 800x600 dengan vignette halus & watermark AKV. */
@@ -167,44 +200,35 @@ async function buildCoverCard(srcImg, outName, { position = 'centre', targetKB =
   await saveSuperCompressedWebp(composed, outName, targetKB)
 }
 
-/** Style 2: Mockup presentasi pada kanvas palet AKV (agar konten 16:9 / vertikal / dokumen utuh). */
-async function buildShowcaseMockup(images, outName, { dark = false, sideBySide = false, targetKB = 45 } = {}) {
-  const bgSvg = Buffer.from(
-    dark
-      ? `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0D1B3D"/>
-              <stop offset="55%" stop-color="#12275E"/>
-              <stop offset="100%" stop-color="#1E3C8F"/>
-            </linearGradient>
-            <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
-              <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#7FAEE8" stroke-opacity="0.09" stroke-width="1"/>
-            </pattern>
-          </defs>
-          <rect width="${W}" height="${H}" fill="url(#g)"/>
-          <rect width="${W}" height="${H}" fill="url(#grid)"/>
-        </svg>`
-      : `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#FFFFFF"/>
-              <stop offset="55%" stop-color="#F4F8FF"/>
-              <stop offset="100%" stop-color="#DCEBFF"/>
-            </linearGradient>
-            <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
-              <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#1E3C8F" stroke-opacity="0.06" stroke-width="1"/>
-            </pattern>
-          </defs>
-          <rect width="${W}" height="${H}" fill="url(#g)"/>
-          <rect width="${W}" height="${H}" fill="url(#grid)"/>
-        </svg>`
-  )
-
+/** Style 2: Mockup presentasi pada kanvas palet AKV (single / 2-side-by-side / layered / 3 logo). */
+async function buildShowcaseMockup(images, outName, { dark = false, sideBySide = false, tripleLogo = false, targetKB = 45 } = {}) {
+  const bgSvg = buildBackgroundSvg(dark)
   const borderBg = dark ? { r: 220, g: 235, b: 255, alpha: 0.9 } : { r: 255, g: 255, b: 255, alpha: 1 }
   const composites = []
 
-  if (images.length === 1) {
+  if (tripleLogo && images.length === 3) {
+    const slotW = 216
+    const slotH = 260
+    const gap = 22
+    const startX = Math.round((W - (slotW * 3 + gap * 2)) / 2)
+    const topY = Math.round((H - slotH) / 2) + 8
+
+    for (let i = 0; i < 3; i++) {
+      const iconBuf = await sharp(images[i], { limitInputPixels: false })
+        .resize({ width: 176, height: 210, fit: 'inside' })
+        .png()
+        .toBuffer()
+      const im = await sharp(iconBuf).metadata()
+      const card = await sharp({
+        create: { width: slotW, height: slotH, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } },
+      })
+        .composite([{ input: iconBuf, left: Math.round((slotW - (im.width || 160)) / 2), top: Math.round((slotH - (im.height || 160)) / 2) }])
+        .extend({ top: 2, bottom: 2, left: 2, right: 2, background: { r: 127, g: 174, b: 232, alpha: 0.45 } })
+        .png()
+        .toBuffer()
+      composites.push({ input: card, left: startX + i * (slotW + gap), top: topY })
+    }
+  } else if (images.length === 1) {
     const imgBuf = await sharp(images[0], { limitInputPixels: false })
       .resize({ width: 724, height: 492, fit: 'inside' })
       .extend({ top: 4, bottom: 4, left: 4, right: 4, background: borderBg })
@@ -259,9 +283,9 @@ async function buildShowcaseMockup(images, outName, { dark = false, sideBySide =
 }
 
 try {
-  // === VIDEO & BUMPER (4 karya) ===
+  // === TOP 12 DEFAULT SHOWCASE (4 Video & Bumper, 4 Desain & UI/UX, 4 Dokumen & PPT) ===
 
-  // 1. Bumper Korporat PT Smelting Gresik & PT Kussan
+  // 1. Bumper Korporat PT Smelting Gresik & PT Kussan (2026)
   const smeltingFrame = extractVideoFrame(
     path.join(SRC_ROOT, '2026\\joki-desain\\Bumper-PT_SmeltingGresik\\AKV_PT_SMELTING_KUSSAN_BUMPER_2026_PROJECT\\AKV_PT_SMELTING_KUSSAN_BUMPER_2026\\renders\\16x9\\HOLDING_SCREEN_LOOP_16x9_30S.mp4'),
     0.4,
@@ -269,14 +293,14 @@ try {
   )
   await buildCoverCard(smeltingFrame, 'bumper-pt-smelting.webp', { targetKB: 42 })
 
-  // 2. Bumper Seminar Nasional BIOSYNC 2026 Universitas Udayana
+  // 2. Bumper Seminar Nasional BIOSYNC 2026 Universitas Udayana (2026)
   await buildShowcaseMockup(
     [path.join(SRC_ROOT, '2026\\joki-dokumen\\biosyns-udayana-bumper\\BIOSYNC 2026 SLE Seminar in Bali.png')],
     'bumper-biosync-udayana.webp',
     { dark: true, targetKB: 48 }
   )
 
-  // 3. Animasi AI Edukasi 4 Menit - Kerajaan Gigi
+  // 3. Animasi AI Edukasi 4 Menit Kerajaan Gigi (2026)
   const gigiFrame = extractVideoFrame(
     path.join(SRC_ROOT, '2026\\joki-desain\\animasi-ai-sahla-gigi\\Kerajaan-Gigi-Antigravity\\Kerajaan-Gigi-Antigravity\\production\\Kerajaan-Gigi_Final_04m00s_v02.mp4'),
     0.22,
@@ -284,7 +308,7 @@ try {
   )
   await buildCoverCard(gigiFrame, 'animasi-ai-kerajaan-gigi.webp', { targetKB: 40 })
 
-  // 4. Video Reel Promosi Produk Skincare (2 frame vertikal 9:16 sejajar)
+  // 4. Video Reel Promosi Skincare Vertikal 9:16 (2026)
   const reelA = extractVideoFrame(
     path.join(SRC_ROOT, '2026\\joki-desain\\evenderm-maulik\\remotion-evenderm-maulik\\EVERDERM_Antigravity\\out\\EVERDERM_Reel.mp4'),
     0.15,
@@ -297,16 +321,14 @@ try {
   )
   await buildShowcaseMockup([reelA, reelB], 'video-reel-skincare.webp', { dark: true, sideBySide: true, targetKB: 44 })
 
-  // === DESAIN & UI/UX (4 karya) ===
-
-  // 5. Peta 3D Isometrik Taman Botani Sukorambi
+  // 5. Peta 3D Isometrik Taman Botani Sukorambi (2026)
   await buildCoverCard(
     path.join(SRC_ROOT, '2026\\joki-desain\\map 3di sometrik botani\\map-3d-botani-sukorambi.png'),
     'peta-3d-botani.webp',
     { targetKB: 64 }
   )
 
-  // 6. Infografis Riset & Poster Edukasi (footer NIM/nama klien dipotong bersih)
+  // 6. Infografis Riset & Poster Bela Negara (2025-2026)
   const evitaClean = await preparePrivacySafeSource(
     path.join(SRC_ROOT, '2026\\joki-desain\\evita-dwiyanti-poster\\1.png'),
     { cropBottomRatio: 0.062 }
@@ -321,26 +343,28 @@ try {
     targetKB: 52,
   })
 
-  // 7. Desain Kemasan & Dieline Produk FMCG
+  // 7. Paket Logo Identitas Organisasi (SEFIS, FoSSEI, FPMP) (2025-2026)
   await buildShowcaseMockup(
-    [path.join(SRC_ROOT, '2026\\joki-desain\\produk-lifebouy\\produk-lifebouy.png')],
-    'desain-kemasan-dieline.webp',
-    { dark: false, targetKB: 48 }
+    [
+      path.join(SRC_ROOT, '2026\\joki-desain\\logo-sefis.png'),
+      path.join(SRC_ROOT, '2026\\joki-desain\\fossei.png'),
+      path.join(SRC_ROOT, '2025\\joki-desain\\ardyjokibanner\\LOGO FPMP TERBARU.png'),
+    ],
+    'desain-logo-organisasi.webp',
+    { dark: false, tripleLogo: true, targetKB: 48 }
   )
 
-  // 8. UI/UX Dashboard Pemilik & Kasir POS Multi-Role
+  // 8. UI/UX Dashboard Pemilik & Kasir POS Multi-Role (2025)
   await buildShowcaseMockup(
     [
       path.join(SRC_ROOT, '2025\\joki-coding\\shevauiux\\Dashboard Pemilik.png'),
       path.join(SRC_ROOT, '2025\\joki-coding\\shevauiux\\Dashboard Kasir.png'),
     ],
     'uiux-dashboard-kasir.webp',
-    { dark: false, targetKB: 35 }
+    { dark: false, targetKB: 36 }
   )
 
-  // === DOKUMEN & PPT (4 karya) ===
-
-  // 9. Cover & Isi Proposal CSR Korporat (nomor HP di cover disamarkan bersih)
+  // 9. Cover & Tata Letak Proposal CSR Korporat (2025)
   const csrPages = renderPdfPages(
     path.join(SRC_ROOT, '2025\\joki-desain\\csr-pt-zebra.pdf'),
     1,
@@ -357,7 +381,7 @@ try {
     { dark: false, sideBySide: true, targetKB: 44 }
   )
 
-  // 10. Penulisan Artikel Riset IMRAD & Dokumen Akademik (baris NIM/email disamarkan)
+  // 10. Tata Letak Artikel Riset IMRAD (2026)
   const imradPages = renderPdfPages(
     path.join(SRC_ROOT, '2026\\joki-dokumen\\Adel-Penelitian-Tiktok\\IMRAD_Adelia.pdf'),
     1,
@@ -373,7 +397,7 @@ try {
     targetKB: 48,
   })
 
-  // 11. Slide Deck Presentasi Budaya & Riset (16:9)
+  // 11. Slide Deck Presentasi Kelembagaan & Budaya 16:9 (2026)
   const pptPages = renderPdfPages(
     path.join(SRC_ROOT, '2026\\joki-desain\\ppt-mourinho-lembaga-budaya\\LEMBAGA DAN BUDAYA.pdf'),
     1,
@@ -382,7 +406,7 @@ try {
   )
   await buildShowcaseMockup(pptPages, 'presentasi-slide-deck.webp', { dark: true, targetKB: 42 })
 
-  // 12. Paket CV ATS-Friendly & CV Kreatif (HP & email klien disamarkan)
+  // 12. Paket CV ATS-Friendly & CV Kreatif (2025)
   const cvAtsPages = renderPdfPages(path.join(SRC_ROOT, '2025\\cv\\cv-ats-mahdi.pdf'), 1, 1, path.join(TMP_DIR, 'cvats'))
   const cvKreatifPages = renderPdfPages(path.join(SRC_ROOT, '2025\\cv\\cv-kreatif-mahdi.pdf'), 1, 1, path.join(TMP_DIR, 'cvkre'))
   const cvAtsClean = await preparePrivacySafeSource(cvAtsPages[0], {
@@ -395,6 +419,102 @@ try {
     ],
   })
   await buildShowcaseMockup([cvAtsClean, cvKreatifClean], 'cv-ats-kreatif.webp', {
+    dark: false,
+    sideBySide: true,
+    targetKB: 48,
+  })
+
+  // === EKSTRA ARSIP LENGKAP 2024-2026 (TAMPIL SAAT KLIK "LIHAT SEMUA") ===
+
+  // 13. Bumper Kuliah Tamu Gizi Masyarakat Poltekkes Tasikmalaya (2026)
+  const poltekkesFrame = extractVideoFrame(
+    path.join(SRC_ROOT, '2026\\joki-desain\\KuliahTamuSurveyGiziMakananPoltekkes.mp4'),
+    0.45,
+    path.join(TMP_DIR, 'poltekkes.png')
+  )
+  await buildShowcaseMockup([poltekkesFrame], 'bumper-kuliah-tamu-poltekkes.webp', { dark: true, targetKB: 42 })
+
+  // 14. Bumper Pagelaran Seni "Berkarya Mengukir Harmony" (2026)
+  const harmonyFrame = extractVideoFrame(
+    path.join(SRC_ROOT, '2026\\joki-desain\\BerkaryaMengukirHarmony\\Berkarya Mengukir Harmony.mp4'),
+    0.45,
+    path.join(TMP_DIR, 'harmony.png')
+  )
+  await buildShowcaseMockup([harmonyFrame], 'bumper-pagelaran-harmony.webp', { dark: true, targetKB: 48 })
+
+  // 15. Desain Kemasan & Dieline Produk FMCG (2026)
+  await buildShowcaseMockup(
+    [path.join(SRC_ROOT, '2026\\joki-desain\\produk-lifebouy\\produk-lifebouy.png')],
+    'desain-kemasan-dieline.webp',
+    { dark: false, targetKB: 48 }
+  )
+
+  // 16. Spanduk & Key Visual BOT 2025 Kampus (2025)
+  await buildShowcaseMockup(
+    [path.join(SRC_ROOT, '2025\\joki-desain\\bot-2025.png')],
+    'banner-event-bot.webp',
+    { dark: false, targetKB: 50 }
+  )
+
+  // 17. Poster HAKI Konsep Aplikasi & Analisis Sistem (2025)
+  const posterHakiClean = await preparePrivacySafeSource(
+    path.join(SRC_ROOT, '2025\\joki-desain\\joki-poster-a1-cece-nya-lena\\JOKI POSTER HAKI.png'),
+    {
+      redactBoxes: [
+        { x: 0.08, y: 0.855, w: 0.41, h: 0.088, fill: '#F4F8FF', rx: 6 },
+        { x: 0.54, y: 0.805, w: 0.37, h: 0.148, fill: '#E8F2FF', rx: 8 },
+      ],
+    }
+  )
+  await buildShowcaseMockup([posterHakiClean], 'poster-haki-sistem.webp', { dark: false, targetKB: 55 })
+
+  // 18. Antarmuka Katalog Skincare Mobile UI (2024)
+  await buildShowcaseMockup(
+    [path.join(SRC_ROOT, '2025\\joki-coding\\kia\\3_20240101_035530_0002.png')],
+    'uiux-katalog-mobile.webp',
+    { dark: false, targetKB: 42 }
+  )
+
+  // 19. Naskah Buku Referensi & Peta Diagram Fishbone Riset (2026)
+  const lkmmPages = renderPdfPages(
+    path.join(SRC_ROOT, '2026\\joki-dokumen\\fiona-buku\\Rancangan_Buku_LKMM_FK_UWKS_10_Bab.pdf'),
+    1,
+    3,
+    path.join(TMP_DIR, 'lkmm')
+  )
+  const fishbonePages = renderPdfPages(
+    path.join(SRC_ROOT, '2026\\joki-dokumen\\Bila-Riset-Fishbone\\240411100082_Nabila_Yusriana_Iffa_Adam_Fishbone.pdf'),
+    2,
+    2,
+    path.join(TMP_DIR, 'fish')
+  )
+  const fishClean = await preparePrivacySafeSource(fishbonePages[0], { cropBottomRatio: 0.07 })
+  await buildShowcaseMockup([lkmmPages[0], fishClean], 'dokumen-buku-fishbone.webp', {
+    dark: false,
+    sideBySide: true,
+    targetKB: 46,
+  })
+
+  // 20. CV ATS-Friendly Bilingual Bahasa Inggris & Indonesia (2026)
+  const cvEnPages = renderPdfPages(
+    path.join(SRC_ROOT, '2026\\cv\\CV ATS Shinta Kharin - English.pdf'),
+    1,
+    1,
+    path.join(TMP_DIR, 'cven')
+  )
+  const cvIdPages = renderPdfPages(
+    path.join(SRC_ROOT, '2026\\cv\\CV ATS Shinta Kharin - Bahasa Indonesia.pdf'),
+    1,
+    1,
+    path.join(TMP_DIR, 'cvid')
+  )
+  const cvEnClean = await preparePrivacySafeSource(cvEnPages[0], {
+    redactBoxes: [{ x: 0.12, y: 0.1, w: 0.76, h: 0.022, fill: '#F1F5F9', rx: 4 }],
+  })
+  const cvIdClean = await preparePrivacySafeSource(cvIdPages[0], {
+    redactBoxes: [{ x: 0.12, y: 0.1, w: 0.76, h: 0.022, fill: '#F1F5F9', rx: 4 }],
+  })
+  await buildShowcaseMockup([cvEnClean, cvIdClean], 'cv-ats-bilingual.webp', {
     dark: false,
     sideBySide: true,
     targetKB: 48,

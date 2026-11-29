@@ -5,8 +5,19 @@ import { useContent } from '../data/store.js'
 import { useLocale, t } from '../data/i18n.js'
 
 export default function Testimonials() {
-  const { testimonials } = useContent()
+  const { testimonials: adminTestimonials } = useContent()
   const locale = useLocale()
+  const i18nItems = t(locale, 'testimonials.items')
+  const testimonials =
+    locale === 'en' && Array.isArray(i18nItems)
+      ? adminTestimonials.map((item, idx) => ({
+          ...item,
+          role: i18nItems[idx]?.role ?? item.role,
+          project: i18nItems[idx]?.project ?? item.project,
+          quote: i18nItems[idx]?.quote ?? item.quote,
+        }))
+      : adminTestimonials
+
   return (
     <section id="testimoni" className="relative overflow-hidden bg-akv-pale py-14 sm:py-20 md:py-28" aria-labelledby="testimoni-heading">
       <EdgeAsset src="/assets/deco-nib-swash.webp" side="right" top="14%" width={150} speed={46} rotate={4} />

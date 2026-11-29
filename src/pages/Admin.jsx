@@ -690,7 +690,7 @@ function TestimonialsPanel() {
   return (
     <PanelShell
       title="Testimoni"
-      hint="Singkat nama klien demi privasi, contoh: Naj***"
+      hint="Singkat nama klien demi privasi, contoh: Sam*** · Sertakan label proyek agar sesuai portofolio."
       saved={saved}
       warning={warning}
       onSave={() => handleSave({ testimonials: items })}
@@ -699,16 +699,24 @@ function TestimonialsPanel() {
         items={items}
         setItems={setItems}
         addLabel="Tambah testimoni"
-        makeNew={() => ({ name: '', role: '', quote: '' })}
+        makeNew={() => ({ name: '', role: '', project: '', quote: '' })}
         renderFields={(item, patch) => (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Nama (disensor)">
               <input className={inputCls} value={item.name} onChange={(e) => patch({ name: e.target.value })} />
             </Field>
             <Field label="Peran">
               <input className={inputCls} value={item.role} onChange={(e) => patch({ role: e.target.value })} />
             </Field>
-            <div className="sm:col-span-2">
+            <Field label="Proyek / Layanan">
+              <input
+                className={inputCls}
+                placeholder="Bumper & Holding Screen"
+                value={item.project || ''}
+                onChange={(e) => patch({ project: e.target.value })}
+              />
+            </Field>
+            <div className="sm:col-span-3">
               <Field label="Isi testimoni">
                 <textarea
                   rows={2}

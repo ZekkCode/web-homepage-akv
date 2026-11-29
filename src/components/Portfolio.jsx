@@ -38,12 +38,19 @@ export default function Portfolio() {
   const filters = t(locale, 'portfolio.filters')
   const filterAll = filters[0]
   const [active, setActive] = useState(filterAll)
+  const [showAll, setShowAll] = useState(false)
   const [selectedItem, setSelectedItem] = useState(null)
   const [embedActive, setEmbedActive] = useState(false)
 
   useEffect(() => {
     setActive(filterAll)
+    setShowAll(false)
   }, [filterAll])
+
+  const handleSelectFilter = (filter) => {
+    setActive(filter)
+    setShowAll(false)
+  }
 
   useEffect(() => {
     setEmbedActive(false)
@@ -57,28 +64,35 @@ export default function Portfolio() {
 
   // Merge admin data (image, mediaType, proofUrl, tone, description) with i18n labels for EN
   const i18nItems = t(locale, 'portfolio.items')
-  const portfolioItems = adminItems.map((adminItem, idx) => ({
-    ...adminItem,
-    mediaType: adminItem.mediaType || 'image',
-    proofUrl: adminItem.proofUrl || '',
-    title: locale === 'en' ? (i18nItems[idx]?.title ?? adminItem.title) : adminItem.title,
-    category:
-      locale === 'en'
-        ? (i18nItems[idx]?.category ?? CATEGORY_EN_MAP[adminItem.category] ?? adminItem.category)
-        : adminItem.category,
-    description:
-      locale === 'en'
-        ? (i18nItems[idx]?.description ?? adminItem.description ?? '')
-        : (adminItem.description ?? ''),
-  }))
+  const i18nById = new Map(i18nItems.map((item) => [item.id, item]))
+  const portfolioItems = adminItems.map((adminItem, idx) => {
+    const tr = i18nById.get(adminItem.id) || i18nItems[idx]
+    return {
+      ...adminItem,
+      mediaType: adminItem.mediaType || 'image',
+      proofUrl: adminItem.proofUrl || '',
+      title: locale === 'en' ? (tr?.title ?? adminItem.title) : adminItem.title,
+      category:
+        locale === 'en'
+          ? (tr?.category ?? CATEGORY_EN_MAP[adminItem.category] ?? adminItem.category)
+          : adminItem.category,
+      description:
+        locale === 'en'
+          ? (tr?.description ?? adminItem.description ?? '')
+          : (adminItem.description ?? ''),
+    }
+  })
 
   const items =
     active === filterAll
       ? portfolioItems
       : portfolioItems.filter((item) => item.category === active)
 
-  const tripleItems = [...items, ...items, ...items]
-  const scrollRef = useInfiniteHorizontalScroll([active, items.length])
+  const MAX_VISIBLE = 12
+  const hasMore = items.length > MAX_VISIBLE
+  const visibleItems = showAll ? items : items.slice(0, MAX_VISIBLE)
+  const mobileItems = showAll ? visibleItems : [...visibleItems, ...visibleItems, ...visibleItems]
+  const scrollRef = useInfiniteHorizontalScroll([active, showAll, visibleItems.length])
 
   const waMsgPrefix = t(locale, 'portfolio.waMsg')
   const selectedProof = selectedItem ? parseProofMedia(selectedItem.proofUrl) : null
@@ -110,26 +124,37 @@ export default function Portfolio() {
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setActive(filter)}
-                className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition-all duration-200 sm:border-2 sm:px-5 sm:py-2.5 sm:text-sm ${
+                onClick={() => handleSelectFilter(filter)}
+                className={`relative shrink-0 overflow-hidden rounded-full border px-3.5 py-2 text-xs font-bold transition-colors duration-200 sm:border-2 sm:px-5 sm:py-2.5 sm:text-sm ${
                   selected
-                    ? 'border-akv-blue bg-akv-blue text-white shadow-card'
+                    ? 'border-akv-blue text-white shadow-card'
                     : 'border-akv-navy/10 bg-white text-akv-navy/70 hover:border-akv-blue/50 hover:text-akv-blue'
                 }`}
               >
-                {filter}
+                {selected && (
+                  <motion.span
+                    layoutId={reduce ? undefined : 'portfolioFilterPill'}
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 bg-akv-blue"
+                  />
+                )}
+                <span className="relative z-10">{filter}</span>
               </button>
             )
           })}
         </div>
 
-        {/* Mobile: Infinite Bi-Directional Horizontal Carousel */}
+        {/* Mobile: Infinite Bi-Directional Horizontal Carousel (or Grid when expanded) */}
         <ul
-          ref={scrollRef}
+          ref={showAll ? undefined : scrollRef}
           data-lenis-prevent
-          className="flex overflow-x-auto snap-x snap-mandatory gap-3 px-5 -mx-5 pb-4 pt-1 no-scrollbar sm:hidden touch-pan-x overscroll-x-contain"
+          className={
+            showAll
+              ? 'grid grid-cols-2 gap-3 pb-2 sm:hidden'
+              : 'flex overflow-x-auto snap-x snap-mandatory gap-3 px-5 -mx-5 pb-4 pt-1 no-scrollbar sm:hidden touch-pan-x overscroll-x-contain'
+          }
         >
-          {tripleItems.map((item, i) => {
+          {mobileItems.map((item, i) => {
             const badge = getMediaBadge(locale, item.mediaType)
             return (
               <motion.li
@@ -137,7 +162,9 @@ export default function Portfolio() {
                 initial={reduce ? false : { opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.35, ease: [0.22, 0.65, 0.3, 1] }}
-                className="group relative overflow-hidden rounded-xl border border-akv-navy/10 bg-white shadow-card w-[220px] shrink-0 snap-start"
+                className={`group relative overflow-hidden rounded-xl border border-akv-navy/10 bg-white shadow-card ${
+                  showAll ? 'w-full' : 'w-[220px] shrink-0 snap-start'
+                }`}
               >
                 <button
                   type="button"
@@ -190,7 +217,7 @@ export default function Portfolio() {
         {/* Desktop: Standard Grid */}
         <motion.ul layout={!reduce} className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
           <AnimatePresence mode="popLayout">
-            {items.map((item) => {
+            {visibleItems.map((item) => {
               const badge = getMediaBadge(locale, item.mediaType)
               return (
                 <motion.li
@@ -199,8 +226,9 @@ export default function Portfolio() {
                   initial={reduce ? false : { opacity: 0, scale: 0.92 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+                  whileHover={reduce ? undefined : { y: -6 }}
                   transition={{ duration: 0.35, ease: [0.22, 0.65, 0.3, 1] }}
-                  className="group relative overflow-hidden rounded-feature border-2 border-akv-navy/10 bg-white shadow-card"
+                  className="group relative overflow-hidden rounded-feature border-2 border-akv-navy/10 bg-white shadow-card transition-colors duration-200 hover:border-akv-blue/45 hover:shadow-card-hover"
                 >
                   {item.image ? (
                     <img
@@ -209,7 +237,7 @@ export default function Portfolio() {
                       width={800}
                       height={600}
                       loading="lazy"
-                      className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
                     />
                   ) : (
                     <div
@@ -227,25 +255,46 @@ export default function Portfolio() {
                     {badge.label}
                   </span>
 
-                  <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-akv-navy/95 via-akv-navy/45 to-transparent p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-akv-sky">
-                      {item.category}
-                    </p>
-                    <h3 className="mt-1 text-lg font-extrabold leading-snug text-white">{item.title}</h3>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedItem(item)}
-                      className="pointer-events-auto mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-akv-navy transition-colors hover:bg-akv-light"
-                    >
-                      {t(locale, 'portfolio.viewDetail')}
-                      <Icon name="eye" size={14} />
-                    </button>
+                  <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-akv-navy/95 via-akv-navy/45 to-transparent p-5 opacity-0 transition-all duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+                    <div className="translate-y-2 transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-akv-sky">
+                        {item.category}
+                      </p>
+                      <h3 className="mt-1 text-lg font-extrabold leading-snug text-white">{item.title}</h3>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedItem(item)}
+                        className="pointer-events-auto mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-akv-navy transition-colors hover:bg-akv-light"
+                      >
+                        {t(locale, 'portfolio.viewDetail')}
+                        <Icon name="eye" size={14} />
+                      </button>
+                    </div>
                   </div>
                 </motion.li>
               )
             })}
           </AnimatePresence>
         </motion.ul>
+
+        {hasMore && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="btn-secondary !gap-2 !px-6 !py-3 !text-sm"
+            >
+              <Icon
+                name={showAll ? 'chevronDown' : 'layers'}
+                size={16}
+                className={showAll ? 'rotate-180 transition-transform duration-200' : 'transition-transform duration-200'}
+              />
+              {showAll
+                ? t(locale, 'portfolio.showLess')
+                : `${t(locale, 'portfolio.showAll')} (${items.length})`}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Modal Detail Portofolio */}

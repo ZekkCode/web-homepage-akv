@@ -84,14 +84,19 @@ export default function Services() {
           {services.map((service, i) => (
             <motion.li
               key={service.title}
-              initial={reduce ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={reduce ? false : { opacity: 0, y: 28, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: false, margin: '-40px' }}
               transition={{ duration: 0.45, delay: reduce ? 0 : (i % 4) * 0.08, ease: [0.22, 0.65, 0.3, 1] }}
-              className="group flex flex-col rounded-feature border-2 border-akv-navy/10 bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-1.5 hover:border-akv-blue/40 hover:shadow-card-hover"
+              whileHover={reduce ? undefined : { y: -6 }}
+              className="group relative flex flex-col overflow-hidden rounded-feature border-2 border-akv-navy/10 bg-white p-6 shadow-card transition-colors duration-200 hover:border-akv-blue/45 hover:shadow-card-hover"
             >
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-akv-blue to-akv-royal transition-transform duration-300 group-hover:scale-x-100"
+              />
               <div className="mb-4 flex items-center justify-between gap-2">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-akv-light text-akv-blue transition-colors duration-200 group-hover:bg-akv-blue group-hover:text-white">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-akv-light text-akv-blue transition-all duration-200 group-hover:scale-110 group-hover:rotate-[-6deg] group-hover:bg-akv-blue group-hover:text-white">
                   <Icon name={service.icon} size={22} />
                 </span>
                 {service.duration && (
@@ -101,11 +106,13 @@ export default function Services() {
                   </span>
                 )}
               </div>
-              <h3 className="text-lg font-extrabold text-akv-navy">{service.title}</h3>
+              <h3 className="text-lg font-extrabold text-akv-navy transition-colors group-hover:text-akv-blue">{service.title}</h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-akv-navy/65">{service.desc}</p>
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-akv-light pt-3.5">
                 {service.price ? (
-                  <span className="text-sm font-extrabold text-akv-blue">{service.price}</span>
+                  <span className="rounded-full bg-akv-pale px-2.5 py-1 text-xs font-extrabold text-akv-blue transition-colors group-hover:bg-akv-blue group-hover:text-white">
+                    {service.price}
+                  </span>
                 ) : (
                   <span />
                 )}
@@ -116,7 +123,7 @@ export default function Services() {
                   className="inline-flex items-center gap-1 text-xs font-extrabold text-akv-navy transition-colors hover:text-akv-blue"
                 >
                   {orderBtn}
-                  <Icon name="arrowRight" size={14} />
+                  <Icon name="arrowRight" size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
                 </a>
               </div>
             </motion.li>
