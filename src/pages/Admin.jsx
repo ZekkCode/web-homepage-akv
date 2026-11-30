@@ -7,7 +7,7 @@ import { formatBytes } from '../utils/imageWebp.js'
 import LoginForm from '../admin/LoginForm.jsx'
 import Sidebar from '../admin/Sidebar.jsx'
 import Icon from '../components/ui/Icon.jsx'
-import { portfolioFilters } from '../data/site.js'
+import { portfolioFilters, portfolioFolders } from '../data/site.js'
 import { resetContent, saveContent, useContent, useContentSyncVersion } from '../data/store.js'
 
 const ICON_OPTIONS = [
@@ -583,11 +583,12 @@ function PortfolioPanel() {
   const [items, setItems, markClean] = useSyncedDraft(portfolioItems, (list) => list.map((p) => ({ ...p })))
   const { saved, warning, handleSave } = useSaveState(markClean)
   const categories = portfolioFilters.filter((f) => f !== 'Semua')
+  const folderOptions = portfolioFolders.map((f) => f.id)
 
   return (
     <PanelShell
       title="Portofolio"
-      hint="Upload thumbnail WebP super-kompres ke Cloudflare R2, lalu tempel link YouTube (video) atau Google Drive (dokumen/foto HD)."
+      hint="Upload thumbnail WebP super-kompres ke Cloudflare R2, atur folder & tahun, lalu tempel link YouTube atau Google Drive."
       saved={saved}
       warning={warning}
       onSave={() =>
@@ -596,6 +597,8 @@ function PortfolioPanel() {
             tone: 'from-akv-blue to-akv-royal',
             ...it,
             id: i + 1,
+            folder: it.folder || folderOptions[0],
+            year: it.year?.trim() || '2026',
             mediaType: it.mediaType || 'image',
             proofUrl: it.proofUrl?.trim() || '',
             image: it.image?.trim() ? it.image.trim() : null,
@@ -611,6 +614,8 @@ function PortfolioPanel() {
         makeNew={() => ({
           title: '',
           category: categories[0],
+          folder: folderOptions[0],
+          year: '2026',
           mediaType: 'image',
           proofUrl: '',
           image: '',
@@ -646,6 +651,25 @@ function PortfolioPanel() {
                 </select>
               </Field>
             </div>
+            <Field label="Folder (untuk View Folder di /portofolio)">
+              <select
+                className={inputCls}
+                value={item.folder || folderOptions[0]}
+                onChange={(e) => patch({ folder: e.target.value })}
+              >
+                {folderOptions.map((f) => (
+                  <option key={f} value={f}>{f}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Tahun Pengerjaan">
+              <input
+                className={inputCls}
+                value={item.year || '2026'}
+                placeholder="2026"
+                onChange={(e) => patch({ year: e.target.value })}
+              />
+            </Field>
             <div className="sm:col-span-2">
               <Field label="Link Bukti Karya (YouTube / Google Drive / URL Live)">
                 <input

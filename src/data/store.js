@@ -82,17 +82,28 @@ function hasRealPortfolioMedia(items) {
   )
 }
 
+const FOLDER_BY_CATEGORY = {
+  'Video & Bumper': 'Video & Bumper',
+  'Desain & UI/UX': 'Desain Grafis & Poster',
+  'Dokumen & PPT': 'Dokumen, Buku & Riset',
+}
+
 function hasCustomPortfolioData(items) {
   if (!hasRealPortfolioMedia(items)) return false
-  const isV1TwelveSeed =
-    items.length === 12 &&
-    items[6]?.image === '/assets/portfolio/desain-kemasan-dieline.webp' &&
+  const isUntouchedBundledSeed =
     items.every(
       (it) =>
         !String(it?.proof_url ?? it?.proofUrl ?? '').trim() &&
         (!it?.image || it.image.startsWith('/assets/portfolio/'))
-    )
-  return !isV1TwelveSeed
+    ) &&
+    (items.length === 12 ||
+      (items.length === 20 &&
+        items.some(
+          (it) =>
+            it?.image === '/assets/portfolio/desain-logo-organisasi.webp' ||
+            it?.image === '/assets/portfolio/dokumen-buku-fishbone.webp'
+        )))
+  return !isUntouchedBundledSeed
 }
 
 function mergePortfolioDefaults(items) {
@@ -100,6 +111,9 @@ function mergePortfolioDefaults(items) {
     const fallback = defaultPortfolio.find((d) => d.id === item.id) || defaultPortfolio[idx]
     return {
       ...item,
+      folder:
+        item.folder || fallback?.folder || FOLDER_BY_CATEGORY[item.category] || 'Desain Grafis & Poster',
+      year: item.year || fallback?.year || '2026',
       description: item.description ?? fallback?.description ?? '',
       mediaType: item.media_type ?? item.mediaType ?? fallback?.mediaType ?? 'image',
       proofUrl: item.proof_url ?? item.proofUrl ?? fallback?.proofUrl ?? '',
@@ -345,6 +359,8 @@ export async function saveContent(partial) {
         id: i + 1,
         title: p.title || '',
         category: p.category || '',
+        folder: p.folder || '',
+        year: p.year || '',
         image: p.image || null,
         tone: p.tone || 'from-akv-blue to-akv-royal',
         description: p.description || '',

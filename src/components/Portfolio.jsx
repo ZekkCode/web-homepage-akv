@@ -15,6 +15,15 @@ const CATEGORY_EN_MAP = {
   'Dokumen & PPT': 'Documents & Decks',
 }
 
+const FOLDER_EN_MAP = {
+  'Video & Bumper': 'Video & Bumper',
+  'Logo & Identitas': 'Logos & Brand Marks',
+  'Desain Grafis & Poster': 'Graphic Design & Posters',
+  'UI/UX & Website': 'UI/UX & Websites',
+  'Dokumen, Buku & Riset': 'Documents, Books & Research',
+  'CV ATS & Kreatif': 'ATS & Creative CVs',
+}
+
 const MEDIA_BADGE_ICONS = {
   video: 'play',
   document: 'file',
@@ -38,8 +47,15 @@ export function useLocalizedPortfolio(locale) {
 
   return adminItems.map((adminItem, idx) => {
     const tr = i18nById.get(adminItem.id) || i18nItems[idx]
+    const rawFolder = adminItem.folder || tr?.folder || 'Desain Grafis & Poster'
     return {
       ...adminItem,
+      folderId: rawFolder,
+      folder:
+        locale === 'en'
+          ? (tr?.folder ?? FOLDER_EN_MAP[rawFolder] ?? rawFolder)
+          : rawFolder,
+      year: adminItem.year || '2026',
       mediaType: adminItem.mediaType || 'image',
       proofUrl: adminItem.proofUrl || '',
       title: locale === 'en' ? (tr?.title ?? adminItem.title) : adminItem.title,
@@ -162,6 +178,17 @@ export function PortfolioModal({ item, locale, onClose }) {
                 <p className="text-[11px] font-extrabold uppercase tracking-widest text-akv-blue">
                   {item.category}
                 </p>
+                {item.folder && item.folder !== item.category && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-akv-blue/10 px-2.5 py-0.5 text-[10px] font-bold text-akv-blue">
+                    <Icon name="folder" size={11} />
+                    {item.folder}
+                  </span>
+                )}
+                {item.year && (
+                  <span className="inline-flex items-center rounded-full border border-akv-navy/10 bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-akv-navy/70">
+                    {item.year}
+                  </span>
+                )}
                 {badge && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-akv-pale px-2.5 py-0.5 text-[10px] font-bold text-akv-navy/75">
                     <Icon name={badge.icon} size={11} className="text-akv-blue" />
