@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../components/ui/Icon.jsx'
 import { useLocale, setLocale } from '../data/i18n.js'
-import { waLink } from '../data/store.js'
+import { useContent, waLink } from '../data/store.js'
 import { usePageSeo } from '../utils/seo.js'
 import {
   BUMPER_TYPE_OPTIONS,
@@ -10,13 +10,61 @@ import {
   SCREEN_RATIO_OPTIONS,
   VISUAL_STYLE_OPTIONS,
   buildBuyerWaOrderMessage,
+  copyTextReliable,
   createPublicBumperOrder,
+  isValidWhatsapp,
 } from '../utils/bumperOrders.js'
+
+const LAST_CREATED_KEY = 'akv-last-bumper-order'
 
 const inputCls =
   'w-full rounded-xl border-2 border-akv-navy/12 bg-white px-4 py-2.5 text-sm font-medium text-akv-navy placeholder:text-akv-navy/40 transition-colors focus:border-akv-blue focus:outline-none'
 
-function FormField({ label, required = false, example, children }) {
+const inputErrorCls =
+  'w-full rounded-xl border-2 border-akv-blue bg-akv-pale/40 px-4 py-2.5 text-sm font-medium text-akv-navy placeholder:text-akv-navy/40 transition-colors focus:border-akv-blue focus:outline-none'
+
+function initialForm() {
+  return {
+    buyer_name: '',
+    buyer_whatsapp: '',
+    organization: '',
+    event_name: '',
+    event_date: '',
+    deadline_date: '',
+    bumper_type: BUMPER_TYPE_OPTIONS[0],
+    screen_ratio: SCREEN_RATIO_OPTIONS[0],
+    duration: DURATION_OPTIONS[1],
+    visual_style: VISUAL_STYLE_OPTIONS[0],
+    color_palette: '',
+    must_include_text: '',
+    storyboard_flow: '',
+    reference_link: '',
+    assets_drive_link: '',
+    buyer_questions: '',
+  }
+}
+
+function loadSessionReceipt() {
+  try {
+    const raw = window.sessionStorage.getItem(LAST_CREATED_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return parsed?.order?.order_code ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function saveSessionReceipt(receipt) {
+  try {
+    if (!receipt) window.sessionStorage.removeItem(LAST_CREATED_KEY)
+    else window.sessionStorage.setItem(LAST_CREATED_KEY, JSON.stringify(receipt))
+  } catch {
+    // Abaikan jika sessionStorage dibatasi
+  }
+}
+
+function FormField({ label, required = false, example, errorMsg, children }) {
   return (
     <label className="block">
       <span className="mb-1.5 flex items-center gap-1 text-xs font-bold text-akv-navy/80">
@@ -24,16 +72,23 @@ function FormField({ label, required = false, example, children }) {
         {required && <span className="text-akv-blue">*</span>}
       </span>
       {children}
-      {example && (
-        <span className="mt-1.5 block text-[11px] leading-snug text-akv-navy/55">
-          {example}
+      {errorMsg ? (
+        <span role="alert" className="mt-1.5 block text-[11px] font-bold leading-snug text-akv-blue">
+          {errorMsg}
         </span>
+      ) : (
+        example && (
+          <span className="mt-1.5 block text-[11px] leading-snug text-akv-navy/55">
+            {example}
+          </span>
+        )
       )}
     </label>
   )
 }
 
 export default function OrderBumperPage() {
+  useContent() // Re-render bila nomor WA admin diperbarui
   const locale = useLocale()
   const isEn = locale === 'en'
   const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
@@ -70,62 +125,92 @@ export default function OrderBumperPage() {
     window.scrollTo(0, 0)
   }, [])
 
-  const [form, setForm] = useState({
-    buyer_name: '',
-    buyer_whatsapp: '',
-    organization: '',
-    event_name: '',
-    event_date: '',
-    deadline_date: '',
-    bumper_type: BUMPER_TYPE_OPTIONS[0],
-    screen_ratio: SCREEN_RATIO_OPTIONS[0],
-    duration: DURATION_OPTIONS[1],
-    visual_style: VISUAL_STYLE_OPTIONS[0],
-    color_palette: '',
-    must_include_text: '',
-    storyboard_flow: '',
-    reference_link: '',
-    assets_drive_link: '',
-    buyer_questions: '',
-  })
-
+  const [form, setForm] = useState(initialForm)
+  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-  const [createdOrder, setCreatedOrder] = useState(null)
-  const [copiedCode, setCopiedCode] = useState(false)
+  const [receipt, setReceipt] = useState(loadSessionReceipt)
+  const [copiedKey, setCopiedKey] = useState('')
+
+  const buyerNameRef = useRef(null)
+  const buyerWaRef = useRef(null)
+  const eventNameRef = useRef(null)
+  const deadlineRef = useRef(null)
+
+  const createdOrder = receipt?.order || null
+  const submittedBrief = receipt?.brief || null
+  const orderSource = receipt?.source || 'supabase'
 
   const patch = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }))
     if (error) setError('')
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev }
+        delete next[key]
+        return next
+      })
+    }
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!form.buyer_name.trim() || !form.buyer_whatsapp.trim() || !form.event_name.trim()) {
-      setError(
-        isEn
-          ? 'Please complete your Name, active WhatsApp number, and Event / Project Name.'
-          : 'Mohon lengkapi Nama Pemesan, Nomor WhatsApp aktif, dan Nama Acara / Proyek.'
-      )
-      return
+    const errs = {}
+    if (form.buyer_name.trim().length < 2) {
+      errs.buyer_name = isEn
+        ? 'Enter your name (at least 2 characters).'
+        : 'Isi nama pemesan minimal 2 karakter.'
+    }
+    if (!isValidWhatsapp(form.buyer_whatsapp)) {
+      errs.buyer_whatsapp = isEn
+        ? 'Enter a valid WhatsApp number (9-15 digits, e.g. 081234567890).'
+        : 'Masukkan nomor WhatsApp aktif (9-15 digit, contoh 081234567890).'
+    }
+    if (form.event_name.trim().length < 2) {
+      errs.event_name = isEn
+        ? 'Enter your event or project name (at least 2 characters).'
+        : 'Isi nama acara atau judul proyek minimal 2 karakter.'
     }
     if (!form.deadline_date.trim()) {
+      errs.deadline_date = isEn
+        ? 'Target delivery deadline is required so we can check studio availability.'
+        : 'Target deadline bumper jadi wajib diisi agar kami cek ketersediaan slot.'
+    }
+
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors(errs)
       setError(
         isEn
-          ? 'Please fill in your target delivery deadline.'
-          : 'Mohon isi target deadline pengiriman bumper agar kami cek ketersediaan slot.'
+          ? 'Please review the highlighted fields before submitting.'
+          : 'Mohon lengkapi kolom wajib yang ditandai di atas sebelum mengirim.'
       )
+      const firstRef = errs.buyer_name
+        ? buyerNameRef
+        : errs.buyer_whatsapp
+          ? buyerWaRef
+          : errs.event_name
+            ? eventNameRef
+            : deadlineRef
+      firstRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      firstRef.current?.focus()
       return
     }
 
     setSubmitting(true)
     setError('')
     try {
-      const res = await createPublicBumperOrder(form)
+      const briefSnapshot = { ...form }
+      const res = await createPublicBumperOrder(briefSnapshot)
       if (!res.ok || !res.order) {
-        throw new Error(isEn ? 'Unable to submit brief right now.' : 'Gagal menyimpan formulir brief.')
+        throw new Error(res.error || (isEn ? 'Unable to submit brief right now.' : 'Gagal menyimpan formulir brief.'))
       }
-      setCreatedOrder(res.order)
+      const nextReceipt = {
+        order: res.order,
+        brief: briefSnapshot,
+        source: res.source || 'supabase',
+      }
+      setReceipt(nextReceipt)
+      saveSessionReceipt(nextReceipt)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       setError(err?.message || (isEn ? 'Submission failed. Please try again.' : 'Pengiriman gagal. Coba ulangi.'))
@@ -141,21 +226,33 @@ export default function OrderBumperPage() {
     ? `${window.location.origin}/lacak-order/${encodeURIComponent(createdOrder.order_code)}`
     : ''
 
-  const handleCopyCode = async () => {
-    if (!createdOrder?.order_code) return
-    try {
-      await navigator.clipboard.writeText(createdOrder.order_code)
-      setCopiedCode(true)
-      setTimeout(() => setCopiedCode(false), 2200)
-    } catch {
-      // Abaikan jika clipboard tidak tersedia
+  const handleCopy = async (key, text) => {
+    if (!text) return
+    const ok = await copyTextReliable(text)
+    if (ok) {
+      setCopiedKey(key)
+      setTimeout(() => setCopiedKey(''), 2200)
+    } else {
+      window.prompt(
+        isEn ? 'Copy manually (Ctrl+C / long press):' : 'Salin manual teks di bawah ini:',
+        text
+      )
     }
+  }
+
+  const handleNewOrder = () => {
+    setReceipt(null)
+    saveSessionReceipt(null)
+    setForm(initialForm())
+    setFieldErrors({})
+    setError('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
     <div className="min-h-[100svh] bg-akv-pale text-akv-navy">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-akv-light bg-white/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-akv-light bg-white/95 backdrop-blur-md">
         <div className="container-akv flex h-14 items-center justify-between gap-3 md:h-16">
           <Link to={isEn ? '/?locale=en' : '/'} className="flex shrink-0 items-center gap-2" aria-label="AKV Beranda">
             <img
@@ -197,7 +294,7 @@ export default function OrderBumperPage() {
 
       <main className="container-akv py-10 sm:py-14">
         {createdOrder ? (
-          /* Success view with Order Code & WA confirmation */
+          /* Success view with Order Code, Copy Code/Link & Complete WA Brief Confirmation */
           <div className="mx-auto max-w-2xl">
             <div className="rounded-3xl border border-akv-blue/20 bg-white p-6 shadow-card sm:p-8">
               <div className="inline-flex items-center gap-2 rounded-full bg-akv-blue/10 px-3.5 py-1.5 text-xs font-extrabold text-akv-blue">
@@ -227,38 +324,65 @@ export default function OrderBumperPage() {
                     {createdOrder.order_code}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCopyCode}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border-2 border-akv-blue bg-white px-4 py-2 text-xs font-extrabold text-akv-blue transition-colors hover:bg-akv-blue hover:text-white"
-                >
-                  <Icon name={copiedCode ? 'check' : 'file'} size={15} />
-                  {copiedCode
-                    ? isEn
-                      ? 'Code Copied'
-                      : 'Kode Disalin'
-                    : isEn
-                      ? 'Copy Code'
-                      : 'Salin Kode'}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('code', createdOrder.order_code)}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border-2 border-akv-blue bg-white px-4 py-2 text-xs font-extrabold text-akv-blue transition-colors hover:bg-akv-blue hover:text-white"
+                  >
+                    <Icon name={copiedKey === 'code' ? 'check' : 'file'} size={15} />
+                    {copiedKey === 'code'
+                      ? isEn
+                        ? 'Code Copied'
+                        : 'Kode Disalin'
+                      : isEn
+                        ? 'Copy Code'
+                        : 'Salin Kode'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('link', trackingAbsoluteUrl)}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border-2 border-akv-navy/15 bg-white px-3.5 py-2 text-xs font-bold text-akv-navy transition-colors hover:border-akv-blue hover:text-akv-blue"
+                  >
+                    <Icon name={copiedKey === 'link' ? 'check' : 'externalLink'} size={14} />
+                    {copiedKey === 'link'
+                      ? isEn
+                        ? 'Link Copied'
+                        : 'Link Disalin'
+                      : isEn
+                        ? 'Copy Link'
+                        : 'Salin Link'}
+                  </button>
+                </div>
               </div>
+
+              {orderSource === 'local' && (
+                <div className="mt-4 rounded-2xl border border-akv-blue/25 bg-akv-light/55 px-4 py-3 text-xs leading-relaxed text-akv-navy/85">
+                  <span className="font-extrabold text-akv-blue">
+                    {isEn ? 'Important step: ' : 'Langkah penting: '}
+                  </span>
+                  {isEn
+                    ? 'Tap the WhatsApp button below so your complete brief, references, and Drive asset link are sent straight to the AKV team.'
+                    : 'Klik tombol WhatsApp di bawah ini agar seluruh detail brief, link referensi, dan folder Drive aset langsung masuk ke chat admin AKV.'}
+                </div>
+              )}
 
               {/* Compact Brief Summary */}
               <div className="mt-5 grid gap-3 rounded-2xl border border-akv-navy/10 bg-akv-pale/40 p-4 text-xs sm:grid-cols-2 sm:text-sm">
                 <div>
-                  <p className="font-bold text-akv-navy/50">{isEn ? 'Event / Project' : 'Acara / Proyek'}</p>
+                  <p className="font-bold text-akv-navy/55">{isEn ? 'Event / Project' : 'Acara / Proyek'}</p>
                   <p className="mt-0.5 font-extrabold text-akv-navy">{createdOrder.event_name}</p>
                 </div>
                 <div>
-                  <p className="font-bold text-akv-navy/50">{isEn ? 'Bumper Type' : 'Jenis Bumper'}</p>
+                  <p className="font-bold text-akv-navy/55">{isEn ? 'Bumper Type' : 'Jenis Bumper'}</p>
                   <p className="mt-0.5 font-extrabold text-akv-navy">{createdOrder.bumper_type}</p>
                 </div>
                 <div>
-                  <p className="font-bold text-akv-navy/50">{isEn ? 'Deadline' : 'Target Deadline'}</p>
-                  <p className="mt-0.5 font-extrabold text-akv-navy">{createdOrder.deadline_date || '-'}</p>
+                  <p className="font-bold text-akv-navy/55">{isEn ? 'Deadline' : 'Target Deadline'}</p>
+                  <p className="mt-0.5 font-extrabold tabular-nums text-akv-navy">{createdOrder.deadline_date || '-'}</p>
                 </div>
                 <div>
-                  <p className="font-bold text-akv-navy/50">{isEn ? 'Current Stage' : 'Status Awal'}</p>
+                  <p className="font-bold text-akv-navy/55">{isEn ? 'Current Stage' : 'Status Awal'}</p>
                   <p className="mt-0.5 font-extrabold text-akv-blue">
                     {isEn ? '1/6 · Brief Received' : '1/6 · Brief Diterima'}
                   </p>
@@ -268,13 +392,13 @@ export default function OrderBumperPage() {
               {/* Next Actions */}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <a
-                  href={waLink(buildBuyerWaOrderMessage(createdOrder, trackingAbsoluteUrl))}
+                  href={waLink(buildBuyerWaOrderMessage(createdOrder, trackingAbsoluteUrl, submittedBrief, isEn))}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary flex-1 justify-center !py-3 !text-sm"
                 >
                   <Icon name="whatsapp" size={17} />
-                  {isEn ? 'Confirm Deposit on WhatsApp' : 'Kirim & Konfirmasi DP via WhatsApp'}
+                  {isEn ? 'Send Brief & Confirm DP on WA' : 'Kirim Brief & Konfirmasi DP via WA'}
                 </a>
                 <Link
                   to={trackingPath}
@@ -288,8 +412,8 @@ export default function OrderBumperPage() {
               <div className="mt-5 text-center">
                 <button
                   type="button"
-                  onClick={() => setCreatedOrder(null)}
-                  className="text-xs font-bold text-akv-navy/55 hover:text-akv-blue hover:underline"
+                  onClick={handleNewOrder}
+                  className="text-xs font-bold text-akv-navy/60 hover:text-akv-blue hover:underline"
                 >
                   {isEn ? 'Submit another bumper order' : 'Buat pesanan bumper lainnya'}
                 </button>
@@ -297,7 +421,7 @@ export default function OrderBumperPage() {
             </div>
           </div>
         ) : (
-          /* Full 1-Page Structured 3-Card Form with Concrete Examples on Every Field */
+          /* Full 1-Page Structured 3-Card Form with Bilingual Concrete Examples */
           <div className="mx-auto max-w-3xl">
             <div className="text-center">
               <p className="eyebrow mb-3">
@@ -336,86 +460,115 @@ export default function OrderBumperPage() {
                   <FormField
                     label={isEn ? 'Your Name / PIC' : 'Nama Pemesan / PIC'}
                     required
-                    example="Contoh: Raka Pratama (Sie Acara BEM)"
+                    errorMsg={fieldErrors.buyer_name}
+                    example={isEn ? 'Example: Raka Pratama (Event Committee)' : 'Contoh: Raka Pratama (Sie Acara BEM)'}
                   >
                     <input
+                      ref={buyerNameRef}
                       type="text"
                       required
-                      className={inputCls}
+                      className={fieldErrors.buyer_name ? inputErrorCls : inputCls}
                       value={form.buyer_name}
                       onChange={(e) => patch('buyer_name', e.target.value)}
-                      placeholder="Contoh: Raka Pratama"
+                      placeholder={isEn ? 'e.g. Raka Pratama' : 'Contoh: Raka Pratama'}
                     />
                   </FormField>
 
                   <FormField
                     label={isEn ? 'Active WhatsApp Number' : 'Nomor WhatsApp Aktif'}
                     required
-                    example="Contoh: 0881081772005 (disamarkan di halaman lacak publik)"
+                    errorMsg={fieldErrors.buyer_whatsapp}
+                    example={
+                      isEn
+                        ? 'Example: 0881081772005 (automatically masked on public tracker)'
+                        : 'Contoh: 0881081772005 (disamarkan otomatis di halaman lacak publik)'
+                    }
                   >
                     <input
+                      ref={buyerWaRef}
                       type="tel"
+                      inputMode="tel"
                       required
-                      className={inputCls}
+                      className={fieldErrors.buyer_whatsapp ? inputErrorCls : inputCls}
                       value={form.buyer_whatsapp}
                       onChange={(e) => patch('buyer_whatsapp', e.target.value)}
-                      placeholder="Contoh: 081234567890"
+                      placeholder={isEn ? 'e.g. 081234567890' : 'Contoh: 081234567890'}
                     />
                   </FormField>
 
                   <FormField
                     label={isEn ? 'Organization / Company / Brand' : 'Instansi / Organisasi / Brand'}
-                    example="Contoh: PT Smelting Gresik / FK Univ. Udayana / Himpunan Mahasiswa"
+                    example={
+                      isEn
+                        ? 'Example: PT Smelting / Udayana University / Student Union'
+                        : 'Contoh: PT Smelting Gresik / FK Univ. Udayana / Himpunan Mahasiswa'
+                    }
                   >
                     <input
                       type="text"
                       className={inputCls}
                       value={form.organization}
                       onChange={(e) => patch('organization', e.target.value)}
-                      placeholder="Contoh: Fakultas Kedokteran Univ. Udayana"
+                      placeholder={isEn ? 'e.g. Faculty of Medicine, Udayana' : 'Contoh: Fakultas Kedokteran Univ. Udayana'}
                     />
                   </FormField>
 
                   <FormField
                     label={isEn ? 'Event or Bumper Title' : 'Nama Acara / Judul Proyek'}
                     required
-                    example="Contoh: Seminar Nasional BIOSYNC 2026 / Gathering Tahunan"
+                    errorMsg={fieldErrors.event_name}
+                    example={
+                      isEn
+                        ? 'Example: BIOSYNC 2026 National Seminar / Annual Gathering'
+                        : 'Contoh: Seminar Nasional BIOSYNC 2026 / Gathering Tahunan'
+                    }
                   >
                     <input
+                      ref={eventNameRef}
                       type="text"
                       required
-                      className={inputCls}
+                      className={fieldErrors.event_name ? inputErrorCls : inputCls}
                       value={form.event_name}
                       onChange={(e) => patch('event_name', e.target.value)}
-                      placeholder="Contoh: Seminar Nasional BIOSYNC 2026"
+                      placeholder={isEn ? 'e.g. BIOSYNC 2026 National Seminar' : 'Contoh: Seminar Nasional BIOSYNC 2026'}
                     />
                   </FormField>
 
                   <FormField
                     label={isEn ? 'Event Date (Optional)' : 'Tanggal Pelaksanaan Acara (Opsional)'}
-                    example="Contoh: 20 Desember 2026 (boleh dikosongkan jika konten non-event)"
+                    example={
+                      isEn
+                        ? 'Example: 20 Dec 2026 (leave blank for non-event content)'
+                        : 'Contoh: 20 Desember 2026 (boleh dikosongkan jika konten non-event)'
+                    }
                   >
                     <input
                       type="text"
                       className={inputCls}
                       value={form.event_date}
                       onChange={(e) => patch('event_date', e.target.value)}
-                      placeholder="Contoh: 20 Desember 2026"
+                      placeholder={isEn ? 'e.g. 20 Dec 2026' : 'Contoh: 20 Desember 2026'}
                     />
                   </FormField>
 
                   <FormField
                     label={isEn ? 'Target Delivery Deadline' : 'Target Deadline Bumper Jadi'}
                     required
-                    example="Contoh: 17 Desember 2026 jam 18.00 WIB (minimal H-2 sebelum acara)"
+                    errorMsg={fieldErrors.deadline_date}
+                    example={
+                      isEn
+                        ? 'Example: 17 Dec 2026, 18:00 WIB (at least 2 days before event)'
+                        : 'Contoh: 17 Desember 2026 jam 18.00 WIB (minimal H-2 sebelum acara)'
+                    }
                   >
                     <input
+                      ref={deadlineRef}
                       type="text"
                       required
-                      className={inputCls}
+                      className={fieldErrors.deadline_date ? inputErrorCls : inputCls}
                       value={form.deadline_date}
                       onChange={(e) => patch('deadline_date', e.target.value)}
-                      placeholder="Contoh: 17 Desember 2026 (H-3 acara)"
+                      placeholder={isEn ? 'e.g. 17 Dec 2026 (D-3)' : 'Contoh: 17 Desember 2026 (H-3 acara)'}
                     />
                   </FormField>
                 </div>
@@ -442,7 +595,11 @@ export default function OrderBumperPage() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <FormField
                     label={isEn ? 'Bumper Type' : 'Jenis Bumper Yang Dibutuhkan'}
-                    example="Contoh: Opening Bumper untuk pembukaan panggung atau Holding Screen Loop"
+                    example={
+                      isEn
+                        ? 'Example: Stage Opening Bumper or Looping Holding Screen'
+                        : 'Contoh: Opening Bumper untuk pembukaan panggung atau Holding Screen Loop'
+                    }
                   >
                     <select
                       className={inputCls}
@@ -457,7 +614,11 @@ export default function OrderBumperPage() {
 
                   <FormField
                     label={isEn ? 'Screen Ratio & Output' : 'Rasio & Media Layar Tayang'}
-                    example="Contoh: 16:9 Full HD untuk LED panggung, atau 9:16 untuk Reels/TikTok"
+                    example={
+                      isEn
+                        ? 'Example: 16:9 Full HD for LED stage, or 9:16 for Reels/TikTok'
+                        : 'Contoh: 16:9 Full HD untuk LED panggung, atau 9:16 untuk Reels/TikTok'
+                    }
                   >
                     <select
                       className={inputCls}
@@ -472,7 +633,11 @@ export default function OrderBumperPage() {
 
                   <FormField
                     label={isEn ? 'Estimated Duration' : 'Perkiraan Durasi Video'}
-                    example="Contoh: 15-30 detik ideal untuk opening bumper atau holding screen berulang"
+                    example={
+                      isEn
+                        ? 'Example: 15-30s works best for opening bumpers or holding loops'
+                        : 'Contoh: 15-30 detik ideal untuk opening bumper atau holding screen berulang'
+                    }
                   >
                     <select
                       className={inputCls}
@@ -487,7 +652,11 @@ export default function OrderBumperPage() {
 
                   <FormField
                     label={isEn ? 'Visual Style / Mood' : 'Gaya & Nuansa Visual'}
-                    example="Contoh: Korporat Elegan, Akademik Formal, Enerjik, atau Budaya"
+                    example={
+                      isEn
+                        ? 'Example: Corporate Modern, Formal Academic, Energetic, or Cultural'
+                        : 'Contoh: Korporat Elegan, Akademik Formal, Enerjik, atau Budaya'
+                    }
                   >
                     <select
                       className={inputCls}
@@ -503,14 +672,22 @@ export default function OrderBumperPage() {
                   <div className="sm:col-span-2">
                     <FormField
                       label={isEn ? 'Dominant Color Palette' : 'Palet Warna Utama'}
-                      example="Contoh: Biru navy (#0D1B3D), biru elektrik (#0B5CFF), aksen putih dan biru muda sesuai poster acara"
+                      example={
+                        isEn
+                          ? 'Example: Navy (#0D1B3D), electric blue (#0B5CFF), white accents matching event poster'
+                          : 'Contoh: Biru navy (#0D1B3D), biru elektrik (#0B5CFF), aksen putih dan biru muda sesuai poster acara'
+                      }
                     >
                       <input
                         type="text"
                         className={inputCls}
                         value={form.color_palette}
                         onChange={(e) => patch('color_palette', e.target.value)}
-                        placeholder="Contoh: Dominan biru navy, biru cerah, dan aksen putih bersih"
+                        placeholder={
+                          isEn
+                            ? 'e.g. Deep navy, bright blue, and crisp white'
+                            : 'Contoh: Dominan biru navy, biru cerah, dan aksen putih bersih'
+                        }
                       />
                     </FormField>
                   </div>
@@ -540,66 +717,102 @@ export default function OrderBumperPage() {
                 <div className="space-y-4">
                   <FormField
                     label={isEn ? 'Mandatory On-Screen Text' : 'Teks Wajib Muncul di Layar Bumper'}
-                    example='Contoh: Judul "BIOSYNC 2026" | Subjudul "National Medical Seminar" | Tanggal "14 Des 2026, Bali" | Tagline "Innovating Future Care"'
+                    example={
+                      isEn
+                        ? 'Example: Title "BIOSYNC 2026" | Subtitle "National Seminar" | Date "14 Dec 2026, Bali"'
+                        : 'Contoh: Judul "BIOSYNC 2026" | Subjudul "National Medical Seminar" | Tanggal "14 Des 2026, Bali" | Tagline "Innovating Future Care"'
+                    }
                   >
                     <textarea
                       rows={2}
                       className={inputCls}
                       value={form.must_include_text}
                       onChange={(e) => patch('must_include_text', e.target.value)}
-                      placeholder='Contoh: Judul acara, tema/subjudul, tanggal, lokasi, dan daftar instansi penyelenggara...'
+                      placeholder={
+                        isEn
+                          ? 'Event title, theme/subtitle, date, venue, and organizer names...'
+                          : 'Contoh: Judul acara, tema/subjudul, tanggal, lokasi, dan daftar instansi penyelenggara...'
+                      }
                     />
                   </FormField>
 
                   <FormField
                     label={isEn ? 'Bumper Scene Flow / Storyboard Reference' : 'Alur / Urutan Adegan Bumper (Storyboard Singkat)'}
-                    example="Contoh: Detik 0-3 logo kampus & sponsor muncul -> Detik 3-8 teks tema acara + partikel cahaya -> Detik 8-12 judul utama besar + tagline -> Detik 12-15 transisi halus ke layar standby"
+                    example={
+                      isEn
+                        ? 'Example: 0-3s logos appear -> 3-8s event theme -> 8-12s bold main title + tagline -> 12-15s smooth transition to standby'
+                        : 'Contoh: Detik 0-3 logo kampus & sponsor muncul -> Detik 3-8 teks tema acara -> Detik 8-12 judul utama besar + tagline -> Detik 12-15 transisi halus ke layar standby'
+                    }
                   >
                     <textarea
                       rows={3}
                       className={inputCls}
                       value={form.storyboard_flow}
                       onChange={(e) => patch('storyboard_flow', e.target.value)}
-                      placeholder="Contoh: 0-3 dtk: Logo instansi muncul -> 3-8 dtk: Judul acara & tema -> 8-12 dtk: Countdown 3-2-1 atau tulisan Selamat Datang..."
+                      placeholder={
+                        isEn
+                          ? 'e.g. 0-3s: Organizer logos -> 3-8s: Theme & speakers -> 8-12s: 3-2-1 countdown...'
+                          : 'Contoh: 0-3 dtk: Logo instansi muncul -> 3-8 dtk: Judul acara & tema -> 8-12 dtk: Countdown 3-2-1 atau tulisan Selamat Datang...'
+                      }
                     />
                   </FormField>
 
                   <FormField
-                    label={isEn ? 'Reference Video / Content Link' : 'Link Referensi Video / Konten (YouTube, TikTok, IG, atau Drive)'}
-                    example="Contoh: https://youtu.be/xxxx atau https://www.tiktok.com/@akun/video/... (boleh lebih dari 1 link dipisah baris)"
+                    label={isEn ? 'Reference Video / Content Links' : 'Link Referensi Video / Konten (YouTube, TikTok, IG, atau Drive)'}
+                    example={
+                      isEn
+                        ? 'Example: https://youtu.be/xxxx (you can enter multiple links on separate lines)'
+                        : 'Contoh: https://youtu.be/xxxx atau https://www.tiktok.com/@akun/video/... (boleh lebih dari 1 link dipisah baris)'
+                    }
                   >
-                    <input
-                      type="text"
+                    <textarea
+                      rows={2}
                       className={inputCls}
                       value={form.reference_link}
                       onChange={(e) => patch('reference_link', e.target.value)}
-                      placeholder="Contoh: https://youtu.be/... atau link Drive video referensi gaya motion"
+                      placeholder={
+                        isEn
+                          ? 'https://youtu.be/... (one link per line if multiple)'
+                          : 'Contoh: https://youtu.be/... (tulis 1 link per baris jika lebih dari satu)'
+                      }
                     />
                   </FormField>
 
                   <FormField
                     label={isEn ? 'Google Drive Assets Folder Link (Logos, Sponsors, Audio)' : 'Link Folder Google Drive Aset (Logo PNG/SVG, Sponsor, Musik/BGM)'}
-                    example='Contoh: https://drive.google.com/drive/folders/1AbCdEf... (ubah akses ke "Siapa saja yang memiliki link" agar tim langsung bisa unduh)'
+                    example={
+                      isEn
+                        ? 'Example: https://drive.google.com/drive/folders/... (set sharing to "Anyone with the link")'
+                        : 'Contoh: https://drive.google.com/drive/folders/1AbCdEf... (ubah akses ke "Siapa saja yang memiliki link" agar tim langsung bisa unduh)'
+                    }
                   >
                     <input
-                      type="text"
+                      type="url"
                       className={inputCls}
                       value={form.assets_drive_link}
                       onChange={(e) => patch('assets_drive_link', e.target.value)}
-                      placeholder="Contoh: https://drive.google.com/drive/folders/..."
+                      placeholder="https://drive.google.com/drive/folders/..."
                     />
                   </FormField>
 
                   <FormField
                     label={isEn ? 'Buyer Questions & Special Notes' : 'Pertanyaan Buyer & Catatan Khusus untuk Tim AKV'}
-                    example="Contoh: Apakah bisa sekalian dibuatkan versi tanpa suara untuk layar tunggu? Apakah durasi 20 detik masuk harga promo mulai 30K?"
+                    example={
+                      isEn
+                        ? 'Example: Can we also get a silent loop version for our standby screen? Does 20s qualify for the 30K promo?'
+                        : 'Contoh: Apakah bisa sekalian dibuatkan versi tanpa suara untuk layar tunggu? Apakah durasi 20 detik masuk harga promo mulai 30K?'
+                    }
                   >
                     <textarea
                       rows={3}
                       className={inputCls}
                       value={form.buyer_questions}
                       onChange={(e) => patch('buyer_questions', e.target.value)}
-                      placeholder="Tulis pertanyaanmu di sini (jawaban admin juga akan tampil di halaman Lacak Order)..."
+                      placeholder={
+                        isEn
+                          ? 'Write your questions here (our team reply will also appear on the Track Order page)...'
+                          : 'Tulis pertanyaanmu di sini (jawaban admin juga akan tampil di halaman Lacak Order)...'
+                      }
                     />
                   </FormField>
                 </div>

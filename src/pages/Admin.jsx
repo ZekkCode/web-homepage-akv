@@ -21,6 +21,8 @@ import {
   adminFetchBumperOrders,
   adminUpdateBumperOrder,
   buildAdminWaUpdateLink,
+  copyTextReliable,
+  parseExternalUrls,
 } from '../utils/bumperOrders.js'
 
 const ICON_OPTIONS = [
@@ -1037,7 +1039,13 @@ function BumperOrdersPanel() {
   const handleSaveOrder = async (order) => {
     setSavingCode(order.order_code)
     setNotice('')
+    setWarning('')
     const res = await adminUpdateBumperOrder(order)
+    if (!res.ok) {
+      setWarning(res.error || 'Gagal menyimpan perubahan order.')
+      setSavingCode('')
+      return
+    }
     if (res.warning) setWarning(res.warning)
     if (res.order) {
       patchOrderLocal(order.order_code, res.order)
@@ -1049,7 +1057,12 @@ function BumperOrdersPanel() {
 
   const handleDeleteOrder = async (orderCode) => {
     if (!window.confirm(`Hapus order bumper ${orderCode}?`)) return
-    await adminDeleteBumperOrder(orderCode)
+    setWarning('')
+    const res = await adminDeleteBumperOrder(orderCode)
+    if (!res.ok) {
+      setWarning(res.error || `Gagal menghapus order ${orderCode}.`)
+      return
+    }
     setOrders((prev) => prev.filter((it) => it.order_code !== orderCode))
     setNotice(`Order ${orderCode} dihapus.`)
     setTimeout(() => setNotice(''), 2200)
@@ -1057,11 +1070,16 @@ function BumperOrdersPanel() {
 
   const handleCreateManual = async (e) => {
     e.preventDefault()
-    if (!manual.buyer_name.trim() || !manual.event_name.trim()) {
-      setWarning('Nama pemesan dan nama acara wajib diisi.')
+    if (manual.buyer_name.trim().length < 2 || manual.event_name.trim().length < 2) {
+      setWarning('Nama pemesan dan nama acara wajib diisi minimal 2 karakter.')
       return
     }
+    setWarning('')
     const res = await adminCreateManualOrder(manual)
+    if (!res.ok) {
+      setWarning(res.error || 'Gagal membuat order manual.')
+      return
+    }
     if (res.warning) setWarning(res.warning)
     if (res.order) {
       setOrders((prev) => [res.order, ...prev])
@@ -1081,7 +1099,9 @@ function BumperOrdersPanel() {
         reference_link: '',
         assets_drive_link: '',
         buyer_questions: '',
+        stage_step: 2,
         estimated_finish: '',
+        admin_notes: 'Order masuk dari WhatsApp, DP terkonfirmasi dan masuk antrean produksi.',
         admin_reply: '',
       }))
       setTimeout(() => setNotice(''), 3000)
@@ -1090,12 +1110,10 @@ function BumperOrdersPanel() {
 
   const handleCopyTrackLink = async (orderCode) => {
     const url = `${window.location.origin}/lacak-order/${encodeURIComponent(orderCode)}`
-    try {
-      await navigator.clipboard.writeText(url)
+    const ok = await copyTextReliable(url)
+    if (ok) {
       setCopiedCode(orderCode)
       setTimeout(() => setCopiedCode(''), 2000)
-    } catch {
-      // Abaikan
     }
   }
 
@@ -1340,6 +1358,14 @@ function BumperOrdersPanel() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <a
+                      href={trackUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-akv-navy/15 bg-white px-3 py-1.5 text-[11px] font-bold text-akv-navy hover:border-akv-blue hover:text-akv-blue"
+                    >
+                      Buka Lacak
+                    </a>
                     <button
                       type="button"
                       onClick={() => handleCopyTrackLink(ord.order_code)}
@@ -1379,23 +1405,59 @@ function BumperOrdersPanel() {
                   )}
                   <div>
                     <span className="font-bold text-akv-navy/55">Link Referensi: </span>
-                    {ord.reference_link ? (
-                      <a href={ord.reference_link} target="_blank" rel="noopener noreferrer" className="font-bold text-akv-blue underline break-all">
-                        {ord.reference_link}
-                      </a>
-                    ) : (
-                      <span className="text-akv-navy/45">-</span>
-                    )}
+                    {(() => {
+                      const urls = parseExternalUrls(ord.reference_link)
+                      if (urls.length > 0) {
+                        return (
+                          <span className="inline-flex flex-wrap gap-1.5">
+                            {urls.map((href, idx) => (
+                              <a
+                                key={href}
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold text-akv-blue underline break-all"
+                              >
+                                {urls.length > 1 ? `Referensi #${idx + 1}` : href}
+                              </a>
+                            ))}
+                          </span>
+                        )
+                      }
+                      return ord.reference_link ? (
+                        <span className="font-semibold text-akv-navy break-all">{ord.reference_link}</span>
+                      ) : (
+                        <span className="text-akv-navy/45">-</span>
+                      )
+                    })()}
                   </div>
                   <div>
                     <span className="font-bold text-akv-navy/55">Link Drive Aset: </span>
-                    {ord.assets_drive_link ? (
-                      <a href={ord.assets_drive_link} target="_blank" rel="noopener noreferrer" className="font-bold text-akv-blue underline break-all">
-                        {ord.assets_drive_link}
-                      </a>
-                    ) : (
-                      <span className="text-akv-navy/45">-</span>
-                    )}
+                    {(() => {
+                      const urls = parseExternalUrls(ord.assets_drive_link)
+                      if (urls.length > 0) {
+                        return (
+                          <span className="inline-flex flex-wrap gap-1.5">
+                            {urls.map((href, idx) => (
+                              <a
+                                key={href}
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold text-akv-blue underline break-all"
+                              >
+                                {urls.length > 1 ? `Drive #${idx + 1}` : href}
+                              </a>
+                            ))}
+                          </span>
+                        )
+                      }
+                      return ord.assets_drive_link ? (
+                        <span className="font-semibold text-akv-navy break-all">{ord.assets_drive_link}</span>
+                      ) : (
+                        <span className="text-akv-navy/45">-</span>
+                      )
+                    })()}
                   </div>
                   {ord.buyer_questions && (
                     <div className="sm:col-span-2 rounded-lg border border-akv-blue/20 bg-white p-2.5">
@@ -1426,6 +1488,38 @@ function BumperOrdersPanel() {
                       onChange={(e) => patchOrderLocal(ord.order_code, { estimated_finish: e.target.value })}
                     />
                   </Field>
+                  <Field label="No. WA Buyer">
+                    <input
+                      className={inputCls}
+                      value={ord.buyer_whatsapp || ''}
+                      placeholder="081234567890"
+                      onChange={(e) => patchOrderLocal(ord.order_code, { buyer_whatsapp: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Target Deadline">
+                    <input
+                      className={inputCls}
+                      value={ord.deadline_date || ''}
+                      placeholder="Contoh: 18 Des 2026"
+                      onChange={(e) => patchOrderLocal(ord.order_code, { deadline_date: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Link Referensi (opsional)">
+                    <input
+                      className={inputCls}
+                      value={ord.reference_link || ''}
+                      placeholder="https://youtu.be/..."
+                      onChange={(e) => patchOrderLocal(ord.order_code, { reference_link: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Link Drive Aset (opsional)">
+                    <input
+                      className={inputCls}
+                      value={ord.assets_drive_link || ''}
+                      placeholder="https://drive.google.com/..."
+                      onChange={(e) => patchOrderLocal(ord.order_code, { assets_drive_link: e.target.value })}
+                    />
+                  </Field>
                   <Field label="Catatan Progres Tim (tampil di halaman lacak)">
                     <textarea
                       rows={2}
@@ -1446,22 +1540,39 @@ function BumperOrdersPanel() {
                   </Field>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-akv-navy/8 pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-akv-navy/8 pt-3">
                   <button
                     type="button"
                     onClick={() => handleDeleteOrder(ord.order_code)}
-                    className="text-xs font-bold text-akv-navy/45 hover:text-akv-royal"
+                    className="text-xs font-bold text-akv-navy/50 hover:text-akv-royal"
                   >
                     Hapus order
                   </button>
-                  <button
-                    type="button"
-                    disabled={savingCode === ord.order_code}
-                    onClick={() => handleSaveOrder(ord)}
-                    className="btn-primary !px-5 !py-2 !text-xs disabled:opacity-60"
-                  >
-                    {savingCode === ord.order_code ? 'Menyimpan...' : 'Simpan Progres'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {Number(ord.stage_step) < 6 && (
+                      <button
+                        type="button"
+                        disabled={savingCode === ord.order_code}
+                        onClick={() => {
+                          const nextStep = Math.min(6, Number(ord.stage_step) + 1)
+                          const updated = { ...ord, stage_step: nextStep }
+                          patchOrderLocal(ord.order_code, { stage_step: nextStep })
+                          handleSaveOrder(updated)
+                        }}
+                        className="btn-secondary !px-4 !py-2 !text-xs disabled:opacity-60"
+                      >
+                        Lanjut Tahap {Math.min(6, Number(ord.stage_step) + 1)}/6
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={savingCode === ord.order_code}
+                      onClick={() => handleSaveOrder(ord)}
+                      className="btn-primary !px-5 !py-2 !text-xs disabled:opacity-60"
+                    >
+                      {savingCode === ord.order_code ? 'Menyimpan...' : 'Simpan Progres'}
+                    </button>
+                  </div>
                 </div>
               </div>
             )

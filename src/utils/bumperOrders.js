@@ -12,9 +12,9 @@
  *     `create_bumper_order` dan `track_bumper_order` agar tabel mentah
  *     `bumper_orders` tetap tertutup (Admin-only via RLS) dan nomor WA
  *     buyer disamarkan otomatis di halaman lacak publik.
- *   - Fallback lokal (jika tabel/RPC belum dijalankan di Supabase):
- *     tersimpan di localStorage (`akv-bumper-orders`) agar form, lacak,
- *     dan admin tetap berjalan mulus tanpa error.
+ *   - Cadangan lokal (jika tabel/RPC belum dijalankan di Supabase):
+ *     tersimpan di localStorage (`akv-bumper-orders`) + brief lengkap
+ *     selalu diteruskan otomatis ke pesan WhatsApp agar tidak ada data hilang.
  */
 
 const LOCAL_ORDERS_KEY = 'akv-bumper-orders'
@@ -106,6 +106,21 @@ export const VISUAL_STYLE_OPTIONS = [
   'Futuristik / Teknologi / Clean Minimalist',
 ]
 
+/** Normalisasi nomor WhatsApp Indonesia/internasional menjadi digit tanpa '+' (08... & 8... -> 628...). */
+export function normalizeWhatsappIntl(raw = '') {
+  const digits = String(raw || '').replace(/\D/g, '')
+  if (!digits) return ''
+  if (digits.startsWith('0')) return `62${digits.slice(1)}`
+  if (digits.startsWith('8') && digits.length >= 9 && digits.length <= 13) return `62${digits}`
+  return digits
+}
+
+/** Validasi nomor WhatsApp (minimal 9 digit, maksimal 15 digit standar E.164). */
+export function isValidWhatsapp(raw = '') {
+  const intl = normalizeWhatsappIntl(raw)
+  return intl.length >= 9 && intl.length <= 15
+}
+
 export function maskWhatsapp(raw = '') {
   const digits = String(raw || '').replace(/\D/g, '')
   if (digits.length <= 6) return digits ? `${digits.slice(0, 2)}****` : '-'
@@ -116,19 +131,94 @@ export function normalizeOrderCode(code = '') {
   return String(code || '').trim().toUpperCase().replace(/\s+/g, '')
 }
 
+/**
+ * Ekstrak 1 atau beberapa URL eksternal dari teks (dipisah baris/spasi/koma),
+ * menambahkan https:// bila lupa ditulis, dan menolak protokol berbahaya.
+ */
+export function parseExternalUrls(raw = '') {
+  const tokens = String(raw || '')
+    .split(/[\r\n,\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+
+  const seen = new Set()
+  const urls = []
+  for (const token of tokens) {
+    if (/^(javascript|data|vbscript):/i.test(token)) continue
+    let candidate = token
+    if (!/^https?:\/\//i.test(candidate)) {
+      if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(candidate)) {
+        candidate = `https://${candidate}`
+      } else {
+        continue
+      }
+    }
+    try {
+      const parsed = new URL(candidate)
+      if (!['http:', 'https:'].includes(parsed.protocol)) continue
+      const href = parsed.toString()
+      if (!seen.has(href)) {
+        seen.add(href)
+        urls.push(href)
+      }
+    } catch {
+      // Abaikan token bukan URL valid
+    }
+  }
+  return urls
+}
+
+/** Salin teks ke clipboard secara andal dengan fallback textarea bila API clipboard dibatasi. */
+export async function copyTextReliable(text = '') {
+  const val = String(text || '')
+  if (!val) return false
+  try {
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(val)
+      return true
+    }
+  } catch {
+    // Lanjut ke fallback textarea
+  }
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = val
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.top = '0'
+    ta.style.left = '0'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.focus()
+    ta.select()
+    ta.setSelectionRange(0, val.length)
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return Boolean(ok)
+  } catch {
+    return false
+  }
+}
+
 export function generateLocalOrderCode(existingOrders = [], now = new Date()) {
   const monthIdx = now.getMonth()
   const year = now.getFullYear()
   const monthCode = MONTH_CODES_ID[monthIdx] || 'BLN'
 
+  const existingCodes = new Set(existingOrders.map((o) => normalizeOrderCode(o.order_code)))
   const sameMonthCount = existingOrders.filter((ord) => {
     const d = new Date(ord.created_at || Date.now())
     return d.getFullYear() === year && d.getMonth() === monthIdx
   }).length
 
   const seq = String(sameMonthCount + 1).padStart(2, '0')
-  const rand = String(Math.floor(1000 + Math.random() * 9000))
-  return `AKV-${monthCode}${seq}-${rand}`
+  let code = ''
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const rand = String(Math.floor(1000 + Math.random() * 9000))
+    code = `AKV-${monthCode}${seq}-${rand}`
+    if (!existingCodes.has(code)) return code
+  }
+  return `AKV-${monthCode}${seq}-${String(Date.now()).slice(-4)}`
 }
 
 function readLocalOrders() {
@@ -143,10 +233,29 @@ function readLocalOrders() {
 
 function writeLocalOrders(orders) {
   try {
-    window.localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(orders))
+    window.localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(orders.slice(0, 50)))
   } catch {
     // Abaikan error quota / mode privat browser
   }
+}
+
+function upsertLocalReceipt(row) {
+  if (!row?.order_code) return
+  const code = normalizeOrderCode(row.order_code)
+  const existing = readLocalOrders().filter((it) => normalizeOrderCode(it.order_code) !== code)
+  writeLocalOrders([row, ...existing])
+}
+
+/** Daftar singkat order yang pernah dibuat/dilacak di perangkat ini agar buyer tidak kehilangan kode. */
+export function getRecentLocalOrders(limit = 5) {
+  return readLocalOrders()
+    .slice(0, limit)
+    .map((row) => ({
+      order_code: row.order_code,
+      event_name: row.event_name || '',
+      stage_step: Math.min(6, Math.max(1, Number(row.stage_step) || 1)),
+      created_at: row.created_at || '',
+    }))
 }
 
 export function toPublicOrderView(row) {
@@ -198,7 +307,15 @@ async function callPublicRpc(fnName, body) {
       body: JSON.stringify(body),
     })
     if (!res.ok) {
-      return { ok: false, fallback: res.status === 404 || res.status >= 500, status: res.status }
+      let errMsg = ''
+      try {
+        const errJson = await res.json()
+        errMsg = errJson?.message || errJson?.details || ''
+      } catch {
+        // Abaikan bila body bukan JSON
+      }
+      const isMissingRpc = res.status === 404 || res.status >= 500
+      return { ok: false, fallback: isMissingRpc, status: res.status, message: errMsg }
     }
     const data = await res.json()
     return { ok: true, data }
@@ -209,7 +326,8 @@ async function callPublicRpc(fnName, body) {
 
 /**
  * Buat order bumper baru dari form publik (/order-bumper).
- * Otomatis memakai Supabase RPC `create_bumper_order` jika tersedia, dengan fallback localStorage.
+ * Otomatis memakai Supabase RPC `create_bumper_order` jika aktif; bila tabel belum dimigrasi,
+ * tersimpan di cadangan lokal + brief lengkap diteruskan lewat pesan WhatsApp.
  */
 export async function createPublicBumperOrder(form) {
   const payload = {
@@ -231,15 +349,38 @@ export async function createPublicBumperOrder(form) {
     p_buyer_questions: String(form.buyer_questions || '').trim(),
   }
 
+  if (payload.p_buyer_name.length < 2) {
+    return { ok: false, error: 'Nama pemesan minimal 2 karakter.' }
+  }
+  if (!isValidWhatsapp(payload.p_buyer_whatsapp)) {
+    return { ok: false, error: 'Nomor WhatsApp tidak valid (gunakan 9-15 digit, contoh 081234567890).' }
+  }
+  if (payload.p_event_name.length < 2) {
+    return { ok: false, error: 'Nama acara / judul proyek minimal 2 karakter.' }
+  }
+  if (!payload.p_deadline_date) {
+    return { ok: false, error: 'Target deadline bumper jadi wajib diisi.' }
+  }
+
   const rpc = await callPublicRpc('create_bumper_order', payload)
   if (rpc.ok && rpc.data) {
     const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data
     if (row?.order_code) {
-      return { ok: true, source: 'supabase', order: toPublicOrderView(row) }
+      const publicView = toPublicOrderView(row)
+      // Simpan juga salinan tanda terima singkat di perangkat buyer agar mudah dicek ulang di /lacak-order
+      upsertLocalReceipt({
+        ...publicView,
+        id: Date.now(),
+        reference_link: payload.p_reference_link,
+        assets_drive_link: payload.p_assets_drive_link,
+      })
+      return { ok: true, source: 'supabase', order: publicView }
     }
+  } else if (!rpc.fallback && rpc.message) {
+    return { ok: false, error: rpc.message }
   }
 
-  // Fallback lokal (tetap simpan order lengkap di browser agar langsung bisa dilacak & diuji)
+  // Fallback lokal (saat RPC/tabel bumper_orders belum dijalankan di Supabase)
   const existing = readLocalOrders()
   const nowIso = new Date().toISOString()
   const localRow = {
@@ -263,18 +404,18 @@ export async function createPublicBumperOrder(form) {
     buyer_questions: payload.p_buyer_questions,
     stage_step: 1,
     estimated_finish: '',
-    admin_notes: 'Brief diterima. Silakan lanjut konfirmasi DP melalui tombol WhatsApp agar segera masuk antrean produksi.',
+    admin_notes: 'Brief diterima. Silakan lanjut kirim ringkasan brief & konfirmasi DP melalui tombol WhatsApp agar segera masuk antrean produksi.',
     admin_reply: '',
     created_at: nowIso,
     updated_at: nowIso,
   }
-  writeLocalOrders([localRow, ...existing])
+  upsertLocalReceipt(localRow)
   return { ok: true, source: 'local', order: toPublicOrderView(localRow) }
 }
 
 /**
  * Lacak order publik berdasarkan kode orderan (mis. AKV-DES01-4829).
- * Hanya mengembalikan data tersamarkan tanpa mengekspos nomor WA / link mentah.
+ * Selalu memeriksa Supabase terlebih dahulu agar status & catatan admin terbaru langsung muncul.
  */
 export async function trackBumperOrderByCode(rawCode) {
   const code = normalizeOrderCode(rawCode)
@@ -284,7 +425,9 @@ export async function trackBumperOrderByCode(rawCode) {
   if (rpc.ok && rpc.data) {
     const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data
     if (row?.order_code) {
-      return { found: true, source: 'supabase', order: toPublicOrderView(row) }
+      const view = toPublicOrderView(row)
+      upsertLocalReceipt(view)
+      return { found: true, source: 'supabase', order: view }
     }
   }
 
@@ -298,6 +441,12 @@ export async function trackBumperOrderByCode(rawCode) {
 
 /** ---------- API khusus Admin (/admin-akv) ---------- */
 
+function isMissingTableError(error) {
+  const msg = String(error?.message || '').toLowerCase()
+  const code = String(error?.code || '')
+  return code === '42P01' || code === 'PGRST205' || msg.includes('could not find the table') || msg.includes('does not exist')
+}
+
 export async function adminFetchBumperOrders() {
   try {
     const { supabase } = await import('./supabase.js')
@@ -308,6 +457,14 @@ export async function adminFetchBumperOrders() {
     if (!error && Array.isArray(data)) {
       return { ok: true, source: 'supabase', orders: data }
     }
+    if (error && !isMissingTableError(error)) {
+      return {
+        ok: false,
+        source: 'local',
+        orders: readLocalOrders(),
+        warning: `Gagal membaca Supabase (${error.message}). Menampilkan cadangan lokal browser.`,
+      }
+    }
   } catch {
     // Fallback ke localStorage jika tabel belum dibuat di Supabase
   }
@@ -315,7 +472,7 @@ export async function adminFetchBumperOrders() {
     ok: true,
     source: 'local',
     orders: readLocalOrders(),
-    warning: 'Tabel bumper_orders belum aktif di Supabase. Menampilkan data lokal browser (jalankan supabase/setup.sql).',
+    warning: 'Tabel bumper_orders belum aktif di Supabase. Jalankan supabase/setup.sql di Supabase SQL Editor agar order lintas perangkat langsung masuk ke sini.',
   }
 }
 
@@ -323,55 +480,7 @@ export async function adminCreateManualOrder(form) {
   const existingLocal = readLocalOrders()
   const nowIso = new Date().toISOString()
 
-  try {
-    const { supabase } = await import('./supabase.js')
-    const startOfMonth = new Date()
-    startOfMonth.setDate(1)
-    startOfMonth.setHours(0, 0, 0, 0)
-
-    const { count } = await supabase
-      .from('bumper_orders')
-      .select('id', { count: 'exact', head: true })
-      .gte('created_at', startOfMonth.toISOString())
-
-    const monthCode = MONTH_CODES_ID[new Date().getMonth()] || 'BLN'
-    const seq = String((count || 0) + 1).padStart(2, '0')
-    const rand = String(Math.floor(1000 + Math.random() * 9000))
-    const orderCode = `AKV-${monthCode}${seq}-${rand}`
-
-    const row = {
-      order_code: orderCode,
-      buyer_name: String(form.buyer_name || '').trim(),
-      buyer_whatsapp: String(form.buyer_whatsapp || '').trim(),
-      organization: String(form.organization || '').trim(),
-      event_name: String(form.event_name || '').trim(),
-      event_date: String(form.event_date || '').trim(),
-      deadline_date: String(form.deadline_date || '').trim(),
-      bumper_type: String(form.bumper_type || BUMPER_TYPE_OPTIONS[0]).trim(),
-      screen_ratio: String(form.screen_ratio || SCREEN_RATIO_OPTIONS[0]).trim(),
-      duration: String(form.duration || DURATION_OPTIONS[1]).trim(),
-      visual_style: String(form.visual_style || VISUAL_STYLE_OPTIONS[0]).trim(),
-      color_palette: String(form.color_palette || '').trim(),
-      must_include_text: String(form.must_include_text || '').trim(),
-      storyboard_flow: String(form.storyboard_flow || '').trim(),
-      reference_link: String(form.reference_link || '').trim(),
-      assets_drive_link: String(form.assets_drive_link || '').trim(),
-      buyer_questions: String(form.buyer_questions || '').trim(),
-      stage_step: Math.min(6, Math.max(1, Number(form.stage_step) || 2)),
-      estimated_finish: String(form.estimated_finish || '').trim(),
-      admin_notes: String(form.admin_notes || '').trim(),
-      admin_reply: String(form.admin_reply || '').trim(),
-    }
-
-    const { data, error } = await supabase.from('bumper_orders').insert(row).select().single()
-    if (!error && data) return { ok: true, source: 'supabase', order: data }
-  } catch {
-    // Fallback ke localStorage
-  }
-
-  const localRow = {
-    id: Date.now(),
-    order_code: generateLocalOrderCode(existingLocal),
+  const baseFields = {
     buyer_name: String(form.buyer_name || '').trim(),
     buyer_whatsapp: String(form.buyer_whatsapp || '').trim(),
     organization: String(form.organization || '').trim(),
@@ -392,10 +501,55 @@ export async function adminCreateManualOrder(form) {
     estimated_finish: String(form.estimated_finish || '').trim(),
     admin_notes: String(form.admin_notes || '').trim(),
     admin_reply: String(form.admin_reply || '').trim(),
+  }
+
+  try {
+    const { supabase } = await import('./supabase.js')
+    const startOfMonth = new Date()
+    startOfMonth.setDate(1)
+    startOfMonth.setHours(0, 0, 0, 0)
+
+    const { count, error: countErr } = await supabase
+      .from('bumper_orders')
+      .select('id', { count: 'exact', head: true })
+      .gte('created_at', startOfMonth.toISOString())
+
+    if (!countErr) {
+      const monthCode = MONTH_CODES_ID[new Date().getMonth()] || 'BLN'
+      const seq = String((count || 0) + 1).padStart(2, '0')
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const rand = String(Math.floor(1000 + Math.random() * 9000))
+        const orderCode = `AKV-${monthCode}${seq}-${rand}`
+        const { data, error } = await supabase
+          .from('bumper_orders')
+          .insert({ order_code: orderCode, ...baseFields })
+          .select()
+          .single()
+        if (!error && data) {
+          return { ok: true, source: 'supabase', order: data }
+        }
+        if (error && error.code !== '23505') {
+          if (!isMissingTableError(error)) {
+            return { ok: false, error: `Gagal menyimpan ke Supabase: ${error.message}` }
+          }
+          break
+        }
+      }
+    } else if (!isMissingTableError(countErr)) {
+      return { ok: false, error: `Gagal mengakses Supabase: ${countErr.message}` }
+    }
+  } catch {
+    // Fallback ke localStorage bila Supabase tidak terjangkau
+  }
+
+  const localRow = {
+    id: Date.now(),
+    order_code: generateLocalOrderCode(existingLocal),
+    ...baseFields,
     created_at: nowIso,
     updated_at: nowIso,
   }
-  writeLocalOrders([localRow, ...existingLocal])
+  upsertLocalReceipt(localRow)
   return {
     ok: true,
     source: 'local',
@@ -407,6 +561,10 @@ export async function adminCreateManualOrder(form) {
 export async function adminUpdateBumperOrder(order) {
   const updatedAt = new Date().toISOString()
   const patch = {
+    buyer_whatsapp: String(order.buyer_whatsapp || '').trim(),
+    deadline_date: String(order.deadline_date || '').trim(),
+    reference_link: String(order.reference_link || '').trim(),
+    assets_drive_link: String(order.assets_drive_link || '').trim(),
     stage_step: Math.min(6, Math.max(1, Number(order.stage_step) || 1)),
     estimated_finish: String(order.estimated_finish || '').trim(),
     admin_notes: String(order.admin_notes || '').trim(),
@@ -423,6 +581,9 @@ export async function adminUpdateBumperOrder(order) {
       .select()
       .single()
     if (!error && data) return { ok: true, source: 'supabase', order: data }
+    if (error && !isMissingTableError(error)) {
+      return { ok: false, error: `Gagal memperbarui di Supabase: ${error.message}` }
+    }
   } catch {
     // Fallback ke localStorage
   }
@@ -445,7 +606,16 @@ export async function adminDeleteBumperOrder(orderCode) {
   try {
     const { supabase } = await import('./supabase.js')
     const { error } = await supabase.from('bumper_orders').delete().eq('order_code', orderCode)
-    if (!error) return { ok: true, source: 'supabase' }
+    if (!error) {
+      const next = readLocalOrders().filter(
+        (it) => normalizeOrderCode(it.order_code) !== normalizeOrderCode(orderCode)
+      )
+      writeLocalOrders(next)
+      return { ok: true, source: 'supabase' }
+    }
+    if (!isMissingTableError(error)) {
+      return { ok: false, error: `Gagal menghapus di Supabase: ${error.message}` }
+    }
   } catch {
     // Fallback lokal
   }
@@ -457,8 +627,46 @@ export async function adminDeleteBumperOrder(orderCode) {
   return { ok: true, source: 'local' }
 }
 
-export function buildBuyerWaOrderMessage(order, trackingUrl) {
-  const lines = [
+/**
+ * Susun pesan WhatsApp lengkap untuk buyer setelah mengisi /order-bumper.
+ * Menerima rawBrief agar link referensi, folder Drive, teks wajib, dan alur adegan
+ * tidak hilang meski server database belum dimigrasi.
+ */
+export function buildBuyerWaOrderMessage(order, trackingUrl, rawBrief = null, isEn = false) {
+  const refLink = String(rawBrief?.reference_link ?? order?.reference_link ?? '').trim()
+  const driveLink = String(rawBrief?.assets_drive_link ?? order?.assets_drive_link ?? '').trim()
+  const mustText = String(rawBrief?.must_include_text ?? order?.must_include_text ?? '').trim()
+  const storyFlow = String(rawBrief?.storyboard_flow ?? order?.storyboard_flow ?? '').trim()
+
+  if (isEn) {
+    return [
+      `Hi AKV! I just submitted the Bumper Design Order Form.`,
+      ``,
+      `Order Code: ${order.order_code}`,
+      `Name / PIC: ${order.buyer_name}`,
+      order.organization ? `Organization / Brand: ${order.organization}` : null,
+      `Event / Project: ${order.event_name}`,
+      order.event_date ? `Event Date: ${order.event_date}` : null,
+      `Target Deadline: ${order.deadline_date || '-'}`,
+      `Bumper Type: ${order.bumper_type}`,
+      `Screen Ratio: ${order.screen_ratio}`,
+      `Duration: ${order.duration}`,
+      `Visual Style: ${order.visual_style}`,
+      order.color_palette ? `Colors: ${order.color_palette}` : null,
+      mustText ? `On-Screen Text: ${mustText}` : null,
+      storyFlow ? `Scene Flow: ${storyFlow}` : null,
+      refLink ? `Reference Link: ${refLink}` : null,
+      driveLink ? `Assets Drive Link: ${driveLink}` : null,
+      order.buyer_questions ? `Questions: ${order.buyer_questions}` : null,
+      ``,
+      `Track Order Link: ${trackingUrl}`,
+      `Please let me know the quote and deposit confirmation details.`,
+    ]
+      .filter((l) => l !== null)
+      .join('\n')
+  }
+
+  return [
     `Halo AKV! Saya baru saja mengisi Form Order Bumper Design.`,
     ``,
     `Kode Order: ${order.order_code}`,
@@ -472,18 +680,22 @@ export function buildBuyerWaOrderMessage(order, trackingUrl) {
     `Durasi: ${order.duration}`,
     `Gaya Visual: ${order.visual_style}`,
     order.color_palette ? `Warna: ${order.color_palette}` : null,
+    mustText ? `Teks Wajib: ${mustText}` : null,
+    storyFlow ? `Alur Adegan: ${storyFlow}` : null,
+    refLink ? `Link Referensi: ${refLink}` : null,
+    driveLink ? `Folder Drive Aset: ${driveLink}` : null,
     order.buyer_questions ? `Pertanyaan: ${order.buyer_questions}` : null,
     ``,
     `Link Lacak Order: ${trackingUrl}`,
     `Mohon info estimasi harga & konfirmasi DP ya kak.`,
-  ].filter((l) => l !== null)
-  return lines.join('\n')
+  ]
+    .filter((l) => l !== null)
+    .join('\n')
 }
 
 export function buildAdminWaUpdateLink(order, trackingUrl) {
   const stage = BUMPER_STAGES.find((s) => s.step === Number(order.stage_step)) || BUMPER_STAGES[0]
-  const digits = String(order.buyer_whatsapp || '').replace(/\D/g, '')
-  const intl = digits.startsWith('0') ? `62${digits.slice(1)}` : digits
+  const intl = normalizeWhatsappIntl(order.buyer_whatsapp || '')
   const lines = [
     `Halo Kak ${order.buyer_name}, update progres pesanan bumper *${order.event_name}* dari AKV:`,
     ``,

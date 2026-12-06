@@ -214,7 +214,11 @@ export function PortfolioModal({ item, locale, onClose }) {
 
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <a
-                  href={waLink(`${waMsgPrefix} "${item.title}" (${item.category}). Boleh lihat detail dan estimasinya?`)}
+                  href={waLink(
+                    `${waMsgPrefix} "${item.title}" (${item.category}). ${
+                      locale === 'en' ? 'Can you share details and an estimate?' : 'Boleh lihat detail dan estimasinya?'
+                    }`
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary !py-2.5 !text-sm"

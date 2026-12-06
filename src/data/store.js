@@ -530,11 +530,13 @@ export function useContentSyncVersion() {
   return useSyncExternalStore(subscribe, getSyncVersion)
 }
 
-/** Normalisasi nomor WA ke format internasional (tanpa +, awalan 0 -> 62). */
+/** Normalisasi nomor WA ke format internasional (tanpa +, awalan 0/8 -> 62). */
 function normalizeWaNumber(raw = '') {
   const digits = String(raw).replace(/\D/g, '')
   if (!digits) return ''
-  return digits.startsWith('0') ? `62${digits.slice(1)}` : digits
+  if (digits.startsWith('0')) return `62${digits.slice(1)}`
+  if (digits.startsWith('8') && digits.length >= 9 && digits.length <= 13) return `62${digits}`
+  return digits
 }
 
 /** Link WhatsApp berdasarkan kontak terkini. */

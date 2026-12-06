@@ -29,7 +29,11 @@ export default function Pricing() {
         <div className="grid gap-5 lg:grid-cols-3 lg:items-stretch lg:gap-6">
           {packages.map((pkg, i) => {
             const featured = Boolean(pkg.featured)
-            const msg = `${waPrefix} "${pkg.name}" (${pkg.price}). Boleh diskusi kebutuhan proyek saya?`
+            const suffix =
+              locale === 'en'
+                ? 'Can we discuss my project requirements?'
+                : 'Boleh diskusi kebutuhan proyek saya?'
+            const msg = `${waPrefix} "${pkg.name}" (${pkg.price}). ${suffix}`
             return (
               <motion.article
                 key={`${pkg.name}-${i}`}

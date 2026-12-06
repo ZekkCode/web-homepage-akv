@@ -298,24 +298,32 @@ set search_path = public
 as $$
 declare
   v_months text[] := array['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
-  v_now timestamptz := now() at time zone 'Asia/Jakarta';
+  v_now timestamp := now() at time zone 'Asia/Jakarta';
   v_month_idx int := extract(month from v_now)::int;
   v_month_code text := v_months[v_month_idx];
   v_month_count int;
   v_rand text;
   v_code text;
+  v_attempt int := 0;
   v_row public.bumper_orders%rowtype;
 begin
   if length(trim(coalesce(p_buyer_name, ''))) < 2 or length(trim(coalesce(p_event_name, ''))) < 2 then
-    raise exception 'Nama pemesan dan nama acara wajib diisi.';
+    raise exception 'Nama pemesan dan nama acara wajib diisi minimal 2 karakter.';
+  end if;
+  if length(regexp_replace(coalesce(p_buyer_whatsapp, ''), '\D', '', 'g')) < 8 then
+    raise exception 'Nomor WhatsApp aktif wajib diisi minimal 8 digit.';
   end if;
 
   select count(*) into v_month_count
   from public.bumper_orders
   where date_trunc('month', created_at at time zone 'Asia/Jakarta') = date_trunc('month', v_now);
 
-  v_rand := lpad(((floor(random() * 9000) + 1000)::int)::text, 4, '0');
-  v_code := 'AKV-' || v_month_code || lpad((v_month_count + 1)::text, 2, '0') || '-' || v_rand;
+  loop
+    v_attempt := v_attempt + 1;
+    v_rand := lpad(((floor(random() * 9000) + 1000)::int)::text, 4, '0');
+    v_code := 'AKV-' || v_month_code || lpad((v_month_count + v_attempt)::text, 2, '0') || '-' || v_rand;
+    exit when not exists (select 1 from public.bumper_orders where upper(order_code) = v_code) or v_attempt >= 25;
+  end loop;
 
   insert into public.bumper_orders (
     order_code, buyer_name, buyer_whatsapp, organization, event_name,

@@ -23,7 +23,8 @@ export default function Services() {
 
   const buildOrderUrl = (service) => {
     const pricePart = service.price ? ` (${service.price})` : ''
-    return waLink(`${waPrefix} ${service.title}${pricePart}. Boleh diskusi brief?`)
+    const suffix = locale === 'en' ? 'Can we discuss my brief?' : 'Boleh diskusi brief?'
+    return waLink(`${waPrefix} ${service.title}${pricePart}. ${suffix}`)
   }
 
   const isBumperService = (service) =>
