@@ -305,13 +305,32 @@ declare
   v_rand text;
   v_code text;
   v_attempt int := 0;
+  v_wa_digits text := regexp_replace(coalesce(p_buyer_whatsapp, ''), '\D', '', 'g');
+  v_wa_recent int := 0;
+  v_global_recent int := 0;
   v_row public.bumper_orders%rowtype;
 begin
   if length(trim(coalesce(p_buyer_name, ''))) < 2 or length(trim(coalesce(p_event_name, ''))) < 2 then
     raise exception 'Nama pemesan dan nama acara wajib diisi minimal 2 karakter.';
   end if;
-  if length(regexp_replace(coalesce(p_buyer_whatsapp, ''), '\D', '', 'g')) < 8 then
+  if length(v_wa_digits) < 8 then
     raise exception 'Nomor WhatsApp aktif wajib diisi minimal 8 digit.';
+  end if;
+
+  -- Proteksi anti-flood tingkat database (tetap aktif meski permintaan bypass API gateway)
+  select count(*) into v_wa_recent
+  from public.bumper_orders
+  where created_at >= now() - interval '15 minutes'
+    and regexp_replace(buyer_whatsapp, '\D', '', 'g') = v_wa_digits;
+  if v_wa_recent >= 3 then
+    raise exception 'Terlalu banyak permintaan order dari nomor ini dalam 15 menit terakhir. Silakan lanjut lewat WhatsApp AKV.';
+  end if;
+
+  select count(*) into v_global_recent
+  from public.bumper_orders
+  where created_at >= now() - interval '5 minutes';
+  if v_global_recent >= 25 then
+    raise exception 'Lalu lintas form sedang padat. Coba lagi beberapa menit lagi atau hubungi admin AKV lewat WhatsApp.';
   end if;
 
   select count(*) into v_month_count
@@ -393,7 +412,7 @@ declare
   v_code text := upper(regexp_replace(trim(coalesce(p_order_code, '')), '\s+', '', 'g'));
   v_row public.bumper_orders%rowtype;
 begin
-  if length(v_code) < 5 then
+  if v_code !~ '^[A-Z0-9-]{5,24}$' then
     return null;
   end if;
 

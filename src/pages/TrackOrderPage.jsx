@@ -53,6 +53,7 @@ export default function TrackOrderPage() {
   const [searchedCode, setSearchedCode] = useState('')
   const [order, setOrder] = useState(null)
   const [notFound, setNotFound] = useState(false)
+  const [rateLimitError, setRateLimitError] = useState('')
   const [copiedLink, setCopiedLink] = useState(false)
   const [recentOrders, setRecentOrders] = useState(() => getRecentLocalOrders(5))
 
@@ -61,10 +62,20 @@ export default function TrackOrderPage() {
     if (!clean) return
     setLoading(true)
     setNotFound(false)
+    setRateLimitError('')
     setSearchedCode(clean)
     try {
       const res = await trackBumperOrderByCode(clean)
-      if (res.found && res.order) {
+      if (res.rateLimited) {
+        setOrder(null)
+        setNotFound(false)
+        setRateLimitError(
+          res.error ||
+            (isEn
+              ? 'Too many lookup requests. Please wait a moment and try again.'
+              : 'Terlalu banyak percobaan pencarian. Tunggu sebentar lalu coba lagi.')
+        )
+      } else if (res.found && res.order) {
         setOrder(res.order)
         setNotFound(false)
         setRecentOrders(getRecentLocalOrders(5))
@@ -75,7 +86,7 @@ export default function TrackOrderPage() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [isEn])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -89,6 +100,7 @@ export default function TrackOrderPage() {
     } else {
       setOrder(null)
       setNotFound(false)
+      setRateLimitError('')
       setSearchedCode('')
       setInputCode('')
       setRecentOrders(getRecentLocalOrders(5))
@@ -231,6 +243,21 @@ export default function TrackOrderPage() {
                   <span>{rec.order_code}</span>
                 </button>
               ))}
+            </div>
+          )}
+
+          {/* Rate Limit Notice */}
+          {rateLimitError && (
+            <div
+              role="alert"
+              className="mx-auto mt-8 max-w-xl rounded-3xl border-2 border-akv-blue/25 bg-white p-6 text-center shadow-soft"
+            >
+              <p className="text-base font-extrabold text-akv-navy">
+                {isEn ? 'Too Many Requests' : 'Batas Pencarian Sementara Tercapai'}
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-akv-navy/70 sm:text-sm">
+                {rateLimitError}
+              </p>
             </div>
           )}
 
@@ -547,7 +574,7 @@ export default function TrackOrderPage() {
           )}
 
           {/* Initial Helper Card when no code entered yet */}
-          {!order && !notFound && !loading && (
+          {!order && !notFound && !rateLimitError && !loading && (
             <div className="mx-auto mt-10 max-w-xl rounded-3xl border border-akv-navy/10 bg-white p-6 text-center shadow-soft sm:p-8">
               <p className="text-sm font-extrabold text-akv-navy">
                 {isEn ? 'Need to order a new event bumper?' : 'Belum punya kode orderan?'}

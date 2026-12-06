@@ -41,6 +41,7 @@ function initialForm() {
     reference_link: '',
     assets_drive_link: '',
     buyer_questions: '',
+    company_website: '', // Honeypot anti-bot (tersembunyi dari pengguna asli)
   }
 }
 
@@ -136,6 +137,7 @@ export default function OrderBumperPage() {
   const buyerWaRef = useRef(null)
   const eventNameRef = useRef(null)
   const deadlineRef = useRef(null)
+  const formStartedAtRef = useRef(Date.now())
 
   const createdOrder = receipt?.order || null
   const submittedBrief = receipt?.brief || null
@@ -199,7 +201,7 @@ export default function OrderBumperPage() {
     setSubmitting(true)
     setError('')
     try {
-      const briefSnapshot = { ...form }
+      const briefSnapshot = { ...form, _started_at: formStartedAtRef.current }
       const res = await createPublicBumperOrder(briefSnapshot)
       if (!res.ok || !res.order) {
         throw new Error(res.error || (isEn ? 'Unable to submit brief right now.' : 'Gagal menyimpan formulir brief.'))
@@ -244,6 +246,7 @@ export default function OrderBumperPage() {
     setReceipt(null)
     saveSessionReceipt(null)
     setForm(initialForm())
+    formStartedAtRef.current = Date.now()
     setFieldErrors({})
     setError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -438,6 +441,20 @@ export default function OrderBumperPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-6" noValidate>
+              {/* Kolom jebakan anti-bot (honeypot): selalu kosong bagi pengguna asli */}
+              <div aria-hidden="true" className="sr-only">
+                <label htmlFor="company-website-hp">Company Website</label>
+                <input
+                  id="company-website-hp"
+                  name="company_website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.company_website}
+                  onChange={(e) => patch('company_website', e.target.value)}
+                />
+              </div>
+
               {/* BLOK 1: IDENTITAS BUYER & INFO ACARA */}
               <section className="rounded-3xl border border-akv-navy/10 bg-white p-5 shadow-soft sm:p-7">
                 <div className="mb-5 flex items-center gap-3 border-b border-akv-navy/10 pb-4">

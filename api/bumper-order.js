@@ -1,0 +1,315 @@
+import {
+  checkPayloadSize,
+  checkRateLimit,
+  checkSameOrigin,
+  fetchWithTimeout,
+  getSupabaseServerConfig,
+  jsonResponse,
+} from './_lib/shield.js'
+
+const MAX_ORDER_BODY_BYTES = 16 * 1024 // 16 KB
+const CODE_PATTERN = /^[A-Z0-9-]{5,24}$/
+const MIN_HUMAN_FILL_MS = 600
+
+function normalizeWhatsappIntl(raw = '') {
+  const digits = String(raw || '').replace(/\D/g, '')
+  if (!digits) return ''
+  if (digits.startsWith('0')) return `62${digits.slice(1)}`
+  if (digits.startsWith('8') && digits.length >= 9 && digits.length <= 13) return `62${digits}`
+  return digits
+}
+
+function normalizeCode(raw = '') {
+  return String(raw || '').trim().toUpperCase().replace(/\s+/g, '')
+}
+
+function clampText(val, maxLen) {
+  return String(val || '').trim().slice(0, maxLen)
+}
+
+/**
+ * GET /api/bumper-order?code=AKV-DES01-4829
+ * Gateway pelacakan order dengan validasi format, rate limit per IP, dan Edge cache singkat.
+ */
+export async function GET(request) {
+  const rl = await checkRateLimit(request, {
+    bucket: 'bumper-track-get',
+    limit: 30,
+    windowSec: 60,
+  })
+  if (!rl.allowed) {
+    return jsonResponse(
+      {
+        ok: false,
+        rateLimited: true,
+        retryAfter: rl.retryAfterSec,
+        error: `Terlalu banyak pencarian kode order. Coba lagi dalam ${rl.retryAfterSec} detik.`,
+      },
+      429,
+      rl.headers
+    )
+  }
+
+  const url = new URL(request.url)
+  const code = normalizeCode(url.searchParams.get('code') || '')
+  if (!CODE_PATTERN.test(code)) {
+    return jsonResponse(
+      { ok: true, found: false, order: null, error: 'Format kode order tidak valid.' },
+      200,
+      rl.headers
+    )
+  }
+
+  const supabase = getSupabaseServerConfig()
+  if (!supabase.configured) {
+    return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, rl.headers)
+  }
+
+  try {
+    const res = await fetchWithTimeout(
+      `${supabase.url}/rest/v1/rpc/track_bumper_order`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: supabase.key,
+          Authorization: `Bearer ${supabase.key}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ p_order_code: code }),
+      },
+      5000,
+      request.signal
+    )
+
+    if (!res.ok) {
+      if (res.status === 404 || res.status >= 500) {
+        return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, rl.headers)
+      }
+      const errJson = await res.json().catch(() => null)
+      return jsonResponse(
+        { ok: false, found: false, error: errJson?.message || 'Gagal memeriksa status order.' },
+        res.status,
+        rl.headers
+      )
+    }
+
+    const data = await res.json()
+    const row = Array.isArray(data) ? data[0] : data
+    if (!row?.order_code) {
+      return jsonResponse({ ok: true, found: false, order: null }, 200, rl.headers)
+    }
+
+    return jsonResponse(
+      { ok: true, found: true, source: 'supabase', order: row },
+      200,
+      {
+        'Cache-Control': 'public, max-age=0, s-maxage=10, stale-while-revalidate=30',
+        'Vercel-CDN-Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
+        ...rl.headers,
+      }
+    )
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'track_order_gateway_error', error: err?.message || String(err) }))
+    return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, rl.headers)
+  }
+}
+
+/**
+ * POST /api/bumper-order
+ * Gateway pengiriman brief bumper dengan perlindungan anti-DDoS & anti-spam:
+ * - Same-origin enforcement
+ * - Payload size limit (16 KB)
+ * - Rate limit ganda (burst 2/mnt + sustained 5/10mnt per IP, plus 3/15mnt per nomor WA)
+ * - Honeypot + timing check anti-bot
+ */
+export async function POST(request) {
+  const originCheck = checkSameOrigin(request)
+  if (!originCheck.ok) {
+    return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status)
+  }
+
+  const sizeCheck = checkPayloadSize(request, MAX_ORDER_BODY_BYTES)
+  if (!sizeCheck.ok) {
+    return jsonResponse({ ok: false, error: sizeCheck.error }, sizeCheck.status)
+  }
+
+  const burstLimit = await checkRateLimit(request, {
+    bucket: 'bumper-order-burst',
+    limit: 2,
+    windowSec: 60,
+  })
+  if (!burstLimit.allowed) {
+    return jsonResponse(
+      {
+        ok: false,
+        rateLimited: true,
+        retryAfter: burstLimit.retryAfterSec,
+        error: `Terlalu cepat mengirim order. Tunggu ${burstLimit.retryAfterSec} detik lalu coba lagi.`,
+      },
+      429,
+      burstLimit.headers
+    )
+  }
+
+  const sustainedLimit = await checkRateLimit(request, {
+    bucket: 'bumper-order-window',
+    limit: 5,
+    windowSec: 600,
+  })
+  if (!sustainedLimit.allowed) {
+    return jsonResponse(
+      {
+        ok: false,
+        rateLimited: true,
+        retryAfter: sustainedLimit.retryAfterSec,
+        error: 'Batas pengiriman form sementara tercapai. Silakan lanjut koordinasi lewat WhatsApp AKV.',
+      },
+      429,
+      sustainedLimit.headers
+    )
+  }
+
+  let body
+  try {
+    const rawText = await request.text()
+    if (Buffer.byteLength(rawText, 'utf8') > MAX_ORDER_BODY_BYTES) {
+      return jsonResponse({ ok: false, error: 'Ukuran data brief melebihi batas 16 KB.' }, 413, sustainedLimit.headers)
+    }
+    body = JSON.parse(rawText)
+  } catch {
+    return jsonResponse({ ok: false, error: 'Format payload JSON tidak valid.' }, 400, sustainedLimit.headers)
+  }
+
+  // Anti-bot honeypot check
+  if (String(body?.company_website || body?.website_hp || '').trim().length > 0) {
+    return jsonResponse({ ok: false, error: 'Permintaan tidak dapat diproses.' }, 400, sustainedLimit.headers)
+  }
+
+  // Anti-bot instant submission check (hanya jika field timestamp dikirim oleh klien)
+  const startedAt = Number(body?._started_at || 0)
+  if (Number.isFinite(startedAt) && startedAt > 0) {
+    const elapsedMs = Date.now() - startedAt
+    if (elapsedMs >= 0 && elapsedMs < MIN_HUMAN_FILL_MS) {
+      return jsonResponse(
+        { ok: false, error: 'Pengiriman terlalu cepat terdeteksi. Mohon periksa kembali isian brief lalu kirim ulang.' },
+        400,
+        sustainedLimit.headers
+      )
+    }
+  }
+
+  const payload = {
+    p_buyer_name: clampText(body?.p_buyer_name ?? body?.buyer_name, 120),
+    p_buyer_whatsapp: clampText(body?.p_buyer_whatsapp ?? body?.buyer_whatsapp, 40),
+    p_organization: clampText(body?.p_organization ?? body?.organization, 140),
+    p_event_name: clampText(body?.p_event_name ?? body?.event_name, 180),
+    p_event_date: clampText(body?.p_event_date ?? body?.event_date, 60),
+    p_deadline_date: clampText(body?.p_deadline_date ?? body?.deadline_date, 60),
+    p_bumper_type: clampText(body?.p_bumper_type ?? body?.bumper_type, 120),
+    p_screen_ratio: clampText(body?.p_screen_ratio ?? body?.screen_ratio, 120),
+    p_duration: clampText(body?.p_duration ?? body?.duration, 80),
+    p_visual_style: clampText(body?.p_visual_style ?? body?.visual_style, 120),
+    p_color_palette: clampText(body?.p_color_palette ?? body?.color_palette, 160),
+    p_must_include_text: clampText(body?.p_must_include_text ?? body?.must_include_text, 600),
+    p_storyboard_flow: clampText(body?.p_storyboard_flow ?? body?.storyboard_flow, 1200),
+    p_reference_link: clampText(body?.p_reference_link ?? body?.reference_link, 500),
+    p_assets_drive_link: clampText(body?.p_assets_drive_link ?? body?.assets_drive_link, 500),
+    p_buyer_questions: clampText(body?.p_buyer_questions ?? body?.buyer_questions, 800),
+  }
+
+  const normalizedWa = normalizeWhatsappIntl(payload.p_buyer_whatsapp)
+  if (payload.p_buyer_name.length < 2) {
+    return jsonResponse({ ok: false, error: 'Nama pemesan minimal 2 karakter.' }, 400, sustainedLimit.headers)
+  }
+  if (normalizedWa.length < 9 || normalizedWa.length > 15) {
+    return jsonResponse(
+      { ok: false, error: 'Nomor WhatsApp tidak valid (gunakan 9-15 digit, contoh 081234567890).' },
+      400,
+      sustainedLimit.headers
+    )
+  }
+  if (payload.p_event_name.length < 2) {
+    return jsonResponse({ ok: false, error: 'Nama acara / judul proyek minimal 2 karakter.' }, 400, sustainedLimit.headers)
+  }
+  if (!payload.p_deadline_date) {
+    return jsonResponse({ ok: false, error: 'Target deadline bumper jadi wajib diisi.' }, 400, sustainedLimit.headers)
+  }
+
+  // Batas tambahan per nomor WA (mencegah spam dari banyak IP ke nomor sama)
+  const waLimit = await checkRateLimit(request, {
+    bucket: 'bumper-order-wa',
+    limit: 3,
+    windowSec: 900,
+    keySuffix: normalizedWa,
+  })
+  if (!waLimit.allowed) {
+    return jsonResponse(
+      {
+        ok: false,
+        rateLimited: true,
+        retryAfter: waLimit.retryAfterSec,
+        error: 'Nomor WhatsApp ini sudah mencapai batas pengiriman sementara. Hubungi admin AKV via WhatsApp.',
+      },
+      429,
+      waLimit.headers
+    )
+  }
+
+  const supabase = getSupabaseServerConfig()
+  if (!supabase.configured) {
+    return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, sustainedLimit.headers)
+  }
+
+  try {
+    const res = await fetchWithTimeout(
+      `${supabase.url}/rest/v1/rpc/create_bumper_order`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: supabase.key,
+          Authorization: `Bearer ${supabase.key}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      },
+      6000,
+      request.signal
+    )
+
+    if (!res.ok) {
+      let errMsg = ''
+      try {
+        const errJson = await res.json()
+        errMsg = errJson?.message || errJson?.details || ''
+      } catch {
+        // Abaikan jika body bukan JSON
+      }
+      if (res.status === 404 || res.status >= 500) {
+        return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, sustainedLimit.headers)
+      }
+      const isRateError = /terlalu banyak/i.test(errMsg)
+      return jsonResponse(
+        {
+          ok: false,
+          rateLimited: isRateError,
+          error: errMsg || 'Gagal menyimpan order bumper.',
+        },
+        isRateError ? 429 : 400,
+        sustainedLimit.headers
+      )
+    }
+
+    const data = await res.json()
+    const row = Array.isArray(data) ? data[0] : data
+    if (!row?.order_code) {
+      return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, sustainedLimit.headers)
+    }
+
+    return jsonResponse({ ok: true, source: 'supabase', order: row }, 201, sustainedLimit.headers)
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'create_order_gateway_error', error: err?.message || String(err) }))
+    return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, sustainedLimit.headers)
+  }
+}

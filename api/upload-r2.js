@@ -1,26 +1,16 @@
 import crypto from 'node:crypto'
+import {
+  checkPayloadSize,
+  checkRateLimit,
+  checkSameOrigin,
+  fetchWithTimeout,
+  jsonResponse,
+  verifyAdminJwt,
+} from './_lib/shield.js'
 
 const MAX_BYTES = 4 * 1024 * 1024 // 4 MB (di bawah limit 4.5 MB Vercel Function)
+const MAX_REQUEST_BYTES = Math.floor(4.4 * 1024 * 1024)
 const ALLOWED_FOLDERS = new Set(['portfolio', 'promos', 'team', 'assets'])
-const DEFAULT_ADMIN_EMAILS = ['zakariamujur6@gmail.com']
-
-function getAllowedAdminEmails() {
-  const raw = process.env.ADMIN_EMAILS || ''
-  const parsed = raw
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-  return parsed.length > 0 ? parsed : DEFAULT_ADMIN_EMAILS
-}
-
-function json(data, status = 200) {
-  return Response.json(data, {
-    status,
-    headers: {
-      'Cache-Control': 'no-store',
-    },
-  })
-}
 
 function getR2Config() {
   const accountId = process.env.R2_ACCOUNT_ID?.trim()
@@ -43,48 +33,6 @@ function getR2Config() {
 
   const endpoint = customEndpoint || `https://${accountId}.r2.cloudflarestorage.com`
   return { endpoint, accessKeyId, secretAccessKey, bucket, publicUrl }
-}
-
-/** Verifikasi JWT admin terhadap Supabase Auth agar endpoint hanya bisa dipakai admin yang login. */
-async function verifyAdmin(request) {
-  const authHeader = request.headers.get('authorization') || ''
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
-  if (!token) return { ok: false, status: 401, error: 'Token login admin tidak ditemukan.' }
-
-  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '')
-  const supabaseKey = (
-    process.env.SUPABASE_PUBLISHABLE_KEY ||
-    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    ''
-  ).trim()
-
-  if (!supabaseUrl || !supabaseKey) {
-    return { ok: false, status: 500, error: 'Konfigurasi Supabase server belum lengkap.' }
-  }
-
-  try {
-    const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${token}`,
-      },
-    })
-    if (!res.ok) return { ok: false, status: 401, error: 'Sesi admin tidak valid atau sudah kedaluwarsa.' }
-    const user = await res.json()
-    if (!user?.id) return { ok: false, status: 401, error: 'Akun admin tidak terverifikasi.' }
-
-    const email = String(user.email || '').trim().toLowerCase()
-    const allowed = getAllowedAdminEmails()
-    if (!email || !allowed.includes(email)) {
-      return { ok: false, status: 403, error: 'Akun ini tidak memiliki izin pengelola AKV.' }
-    }
-
-    return { ok: true, user }
-  } catch (err) {
-    console.error('[upload-r2] Supabase auth check failed:', err)
-    return { ok: false, status: 502, error: 'Gagal memverifikasi sesi admin.' }
-  }
 }
 
 function sha256Hex(data) {
@@ -174,11 +122,30 @@ function sanitizeSlug(filename = 'image') {
 }
 
 export async function POST(request) {
-  const auth = await verifyAdmin(request)
-  if (!auth.ok) return json({ ok: false, error: auth.error }, auth.status)
+  const originCheck = checkSameOrigin(request)
+  if (!originCheck.ok) return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status)
+
+  const sizeCheck = checkPayloadSize(request, MAX_REQUEST_BYTES)
+  if (!sizeCheck.ok) return jsonResponse({ ok: false, error: sizeCheck.error }, sizeCheck.status)
+
+  const rl = await checkRateLimit(request, {
+    bucket: 'upload-r2-post',
+    limit: 20,
+    windowSec: 60,
+  })
+  if (!rl.allowed) {
+    return jsonResponse(
+      { ok: false, error: 'Batas unggah sementara tercapai. Coba lagi dalam satu menit.' },
+      429,
+      rl.headers
+    )
+  }
+
+  const auth = await verifyAdminJwt(request)
+  if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status, auth.headers || rl.headers)
 
   const config = getR2Config()
-  if (config.error) return json({ ok: false, error: config.error }, 503)
+  if (config.error) return jsonResponse({ ok: false, error: config.error }, 503, rl.headers)
 
   try {
     const formData = await request.formData()
@@ -187,20 +154,20 @@ export async function POST(request) {
     const folder = ALLOWED_FOLDERS.has(rawFolder) ? rawFolder : 'portfolio'
 
     if (!file || typeof file.arrayBuffer !== 'function') {
-      return json({ ok: false, error: 'File gambar tidak ditemukan.' }, 400)
+      return jsonResponse({ ok: false, error: 'File gambar tidak ditemukan.' }, 400, rl.headers)
     }
 
     const mime = (file.type || '').toLowerCase()
     if (mime !== 'image/webp') {
-      return json({ ok: false, error: 'Format gambar harus WebP. Pastikan kompresi WebP aktif.' }, 400)
+      return jsonResponse({ ok: false, error: 'Format gambar harus WebP. Pastikan kompresi WebP aktif.' }, 400, rl.headers)
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
     if (buffer.length === 0) {
-      return json({ ok: false, error: 'File gambar kosong.' }, 400)
+      return jsonResponse({ ok: false, error: 'File gambar kosong.' }, 400, rl.headers)
     }
     if (buffer.length > MAX_BYTES) {
-      return json({ ok: false, error: 'Ukuran file melebihi batas 4 MB setelah kompresi.' }, 413)
+      return jsonResponse({ ok: false, error: 'Ukuran file melebihi batas 4 MB setelah kompresi.' }, 413, rl.headers)
     }
 
     // Validasi header magic bytes RIFF....WEBP
@@ -209,7 +176,7 @@ export async function POST(request) {
       buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
       buffer.subarray(8, 12).toString('ascii') === 'WEBP'
     if (!isWebpMagic) {
-      return json({ ok: false, error: 'File bukan gambar WebP yang valid.' }, 400)
+      return jsonResponse({ ok: false, error: 'File bukan gambar WebP yang valid.' }, 400, rl.headers)
     }
 
     const slug = sanitizeSlug(file.name)
@@ -225,36 +192,68 @@ export async function POST(request) {
       cacheControl: 'public, max-age=31536000, immutable',
     })
 
-    const uploadRes = await fetch(signed.url, {
-      method: 'PUT',
-      headers: signed.headers,
-      body: buffer,
-    })
+    const uploadRes = await fetchWithTimeout(
+      signed.url,
+      {
+        method: 'PUT',
+        headers: signed.headers,
+        body: buffer,
+      },
+      10000,
+      request.signal
+    )
 
     if (!uploadRes.ok) {
       const errText = await uploadRes.text().catch(() => '')
-      console.error('[upload-r2] R2 PUT error:', uploadRes.status, errText)
-      return json({ ok: false, error: `Gagal mengunggah ke Cloudflare R2 (HTTP ${uploadRes.status}).` }, 502)
+      console.error(JSON.stringify({ event: 'r2_put_error', status: uploadRes.status, detail: errText.slice(0, 200) }))
+      return jsonResponse(
+        { ok: false, error: `Gagal mengunggah ke Cloudflare R2 (HTTP ${uploadRes.status}).` },
+        502,
+        rl.headers
+      )
     }
 
-    return json({
-      ok: true,
-      key,
-      url: `${config.publicUrl}/${key}`,
-      size: buffer.length,
-    })
+    return jsonResponse(
+      {
+        ok: true,
+        key,
+        url: `${config.publicUrl}/${key}`,
+        size: buffer.length,
+      },
+      200,
+      rl.headers
+    )
   } catch (err) {
-    console.error('[upload-r2] Unexpected POST error:', err)
-    return json({ ok: false, error: 'Terjadi kesalahan saat memproses upload ke R2.' }, 500)
+    console.error(JSON.stringify({ event: 'upload_r2_post_error', error: err?.message || String(err) }))
+    return jsonResponse({ ok: false, error: 'Terjadi kesalahan saat memproses upload ke R2.' }, 500, rl.headers)
   }
 }
 
 export async function DELETE(request) {
-  const auth = await verifyAdmin(request)
-  if (!auth.ok) return json({ ok: false, error: auth.error }, auth.status)
+  const originCheck = checkSameOrigin(request)
+  if (!originCheck.ok) return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status)
+
+  const sizeCheck = checkPayloadSize(request, 8 * 1024)
+  if (!sizeCheck.ok) return jsonResponse({ ok: false, error: sizeCheck.error }, sizeCheck.status)
+
+  const rl = await checkRateLimit(request, {
+    bucket: 'upload-r2-delete',
+    limit: 30,
+    windowSec: 60,
+  })
+  if (!rl.allowed) {
+    return jsonResponse(
+      { ok: false, error: 'Batas penghapusan sementara tercapai. Coba lagi sebentar lagi.' },
+      429,
+      rl.headers
+    )
+  }
+
+  const auth = await verifyAdminJwt(request)
+  if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status, auth.headers || rl.headers)
 
   const config = getR2Config()
-  if (config.error) return json({ ok: false, error: config.error }, 503)
+  if (config.error) return jsonResponse({ ok: false, error: config.error }, 503, rl.headers)
 
   try {
     const body = await request.json().catch(() => ({}))
@@ -263,14 +262,14 @@ export async function DELETE(request) {
     if (!key && body.url) {
       const targetUrl = String(body.url).trim()
       if (!targetUrl.startsWith(`${config.publicUrl}/`)) {
-        return json({ ok: false, error: 'URL bukan berasal dari bucket R2 situs ini.' }, 400)
+        return jsonResponse({ ok: false, error: 'URL bukan berasal dari bucket R2 situs ini.' }, 400, rl.headers)
       }
       key = decodeURIComponent(targetUrl.slice(config.publicUrl.length + 1))
     }
 
     const topFolder = key.split('/')[0]
     if (!key || key.includes('..') || !ALLOWED_FOLDERS.has(topFolder)) {
-      return json({ ok: false, error: 'Key objek R2 tidak valid.' }, 400)
+      return jsonResponse({ ok: false, error: 'Key objek R2 tidak valid.' }, 400, rl.headers)
     }
 
     const signed = buildSignedR2Request({
@@ -279,20 +278,29 @@ export async function DELETE(request) {
       key,
     })
 
-    const delRes = await fetch(signed.url, {
-      method: 'DELETE',
-      headers: signed.headers,
-    })
+    const delRes = await fetchWithTimeout(
+      signed.url,
+      {
+        method: 'DELETE',
+        headers: signed.headers,
+      },
+      8000,
+      request.signal
+    )
 
     if (!delRes.ok && delRes.status !== 404) {
       const errText = await delRes.text().catch(() => '')
-      console.error('[upload-r2] R2 DELETE error:', delRes.status, errText)
-      return json({ ok: false, error: `Gagal menghapus file dari R2 (HTTP ${delRes.status}).` }, 502)
+      console.error(JSON.stringify({ event: 'r2_delete_error', status: delRes.status, detail: errText.slice(0, 200) }))
+      return jsonResponse(
+        { ok: false, error: `Gagal menghapus file dari R2 (HTTP ${delRes.status}).` },
+        502,
+        rl.headers
+      )
     }
 
-    return json({ ok: true, key })
+    return jsonResponse({ ok: true, key }, 200, rl.headers)
   } catch (err) {
-    console.error('[upload-r2] Unexpected DELETE error:', err)
-    return json({ ok: false, error: 'Terjadi kesalahan saat menghapus file di R2.' }, 500)
+    console.error(JSON.stringify({ event: 'upload_r2_delete_error', error: err?.message || String(err) }))
+    return jsonResponse({ ok: false, error: 'Terjadi kesalahan saat menghapus file di R2.' }, 500, rl.headers)
   }
 }

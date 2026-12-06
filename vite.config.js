@@ -55,18 +55,26 @@ function sitemapPlugin() {
   }
 }
 
-/** Bridge lokal supaya /api/upload-r2 bisa diuji langsung di `npm run dev` selain di Vercel. */
+/** Bridge lokal supaya seluruh endpoint /api/* bisa diuji langsung di `npm run dev` selain di Vercel. */
+const LOCAL_API_ROUTES = {
+  '/api/upload-r2': './api/upload-r2.js',
+  '/api/public-content': './api/public-content.js',
+  '/api/bumper-order': './api/bumper-order.js',
+  '/api/health': './api/health.js',
+}
+
 function localApiPlugin(env) {
   return {
-    name: 'vite-plugin-local-r2-api',
+    name: 'vite-plugin-local-api',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const urlPath = req.url?.split('?')[0]
-        if (urlPath !== '/api/upload-r2') return next()
+        const targetModule = LOCAL_API_ROUTES[urlPath]
+        if (!targetModule) return next()
 
         try {
           Object.assign(process.env, env)
-          const mod = await import('./api/upload-r2.js')
+          const mod = await import(targetModule)
           const handler = mod[req.method]
           if (typeof handler !== 'function') {
             res.statusCode = 405
@@ -96,10 +104,10 @@ function localApiPlugin(env) {
           const outBuf = Buffer.from(await webRes.arrayBuffer())
           res.end(outBuf)
         } catch (err) {
-          console.error('[local-api] /api/upload-r2 error:', err)
+          console.error(`[local-api] ${urlPath} error:`, err)
           res.statusCode = 500
           res.setHeader('Content-Type', 'application/json')
-          res.end(JSON.stringify({ ok: false, error: 'Gagal menjalankan handler lokal /api/upload-r2.' }))
+          res.end(JSON.stringify({ ok: false, error: `Gagal menjalankan handler lokal ${urlPath}.` }))
         }
       })
     },

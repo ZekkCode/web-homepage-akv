@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "akv-edge-load-balancer",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    }
+  },
+  "vars": {
+    // Ganti dengan URL deployment Vercel & mirror Cloudflare Pages kamu sebelum deploy
+    "PRIMARY_ORIGIN": "https://web-homepage-akv.vercel.app",
+    "BACKUP_ORIGIN": "https://akv-backup.pages.dev",
+    // "failover" = seluruh trafik ke PRIMARY, otomatis pindah ke BACKUP jika 5xx/timeout
+    // "weighted" = bagi trafik statis active-active sesuai PRIMARY_WEIGHT (persen)
+    "LOAD_BALANCE_MODE": "failover",
+    "PRIMARY_WEIGHT": "70",
+    "ORIGIN_TIMEOUT_MS": "4500",
+    "HEALTH_CHECK_PATH": "/api/health"
+  },
+  "triggers": {
+    // Active health probe setiap 5 menit ke origin utama & cadangan
+    "crons": ["*/5 * * * *"]
+  }
+  // Opsional (aktif setelah binding Cloudflare Rate Limiting diaktifkan di akun):
+  // "ratelimits": [
+  //   { "name": "PAGE_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
+  //   { "name": "API_RATE_LIMITER",  "namespace_id": "1002", "simple": { "limit": 30,  "period": 60 } }
+  // ]
+}

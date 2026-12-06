@@ -253,18 +253,60 @@ async function fetchContactSafe() {
   return rest
 }
 
-/** Fetch semua data inti publik dari Supabase setelah first paint, fallback per tabel ke static/local. */
+async function fetchEdgePublicContent() {
+  if (typeof window === 'undefined') return null
+  try {
+    const res = await fetch('/api/public-content', {
+      headers: { Accept: 'application/json' },
+    })
+    if (!res.ok) return null
+    const payload = await res.json()
+    if (!payload?.ok || typeof payload.data !== 'object' || payload.data === null) return null
+    return payload
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Fetch semua data inti publik lewat Edge CDN shield (/api/public-content) agar trafik tinggi
+ * & DDoS diserap CDN tanpa membanjiri Supabase; fallback ke Supabase REST langsung hanya bila
+ * endpoint API lokal belum tersedia (mis. static preview murni).
+ */
 export async function hydrate() {
-  const [contact, services, portfolioItems, testimonials, teamMembers, pricingPackages, faqs] =
-    await Promise.all([
-      fetchContactSafe(),
-      fetchTableSafe('services'),
-      fetchTableSafe('portfolio_items'),
-      fetchTableSafe('testimonials'),
-      fetchTableSafe('team_members'),
-      fetchTableSafe('pricing_packages'),
-      fetchTableSafe('faqs'),
-    ])
+  let contact = null
+  let services = null
+  let portfolioItems = null
+  let testimonials = null
+  let teamMembers = null
+  let pricingPackages = null
+  let faqs = null
+  let promoPopups = null
+
+  const edge = await fetchEdgePublicContent()
+  if (edge) {
+    const d = edge.data || {}
+    contact = d.contact || null
+    services = Array.isArray(d.services) && d.services.length > 0 ? d.services : null
+    portfolioItems = Array.isArray(d.portfolioItems) && d.portfolioItems.length > 0 ? d.portfolioItems : null
+    testimonials = Array.isArray(d.testimonials) && d.testimonials.length > 0 ? d.testimonials : null
+    teamMembers = Array.isArray(d.teamMembers) && d.teamMembers.length > 0 ? d.teamMembers : null
+    pricingPackages = Array.isArray(d.pricingPackages) && d.pricingPackages.length > 0 ? d.pricingPackages : null
+    faqs = Array.isArray(d.faqs) && d.faqs.length > 0 ? d.faqs : null
+    promoPopups = Array.isArray(d.promoPopups) && d.promoPopups.length > 0 ? d.promoPopups : null
+    if (promoPopups) promoHydrateAttempted = true
+  } else {
+    ;[contact, services, portfolioItems, testimonials, teamMembers, pricingPackages, faqs] =
+      await Promise.all([
+        fetchContactSafe(),
+        fetchTableSafe('services'),
+        fetchTableSafe('portfolio_items'),
+        fetchTableSafe('testimonials'),
+        fetchTableSafe('team_members'),
+        fetchTableSafe('pricing_packages'),
+        fetchTableSafe('faqs'),
+      ])
+  }
 
   const next = { ...cache }
   let changed = false
@@ -295,6 +337,10 @@ export async function hydrate() {
   }
   if (faqs) {
     next.faqs = faqs.map(({ question, answer }) => ({ question, answer }))
+    changed = true
+  }
+  if (promoPopups) {
+    next.promoPopups = normalizePromoPopups(promoPopups)
     changed = true
   }
 
@@ -504,6 +550,21 @@ export async function saveContent(partial) {
       const r = await replaceTable(supabase, 'promo_popups', rows)
       if (!r.ok)
         warnings.push('Tabel promo_popups belum ada di Supabase (tersimpan di lokal). Jalankan supabase/setup.sql.')
+    }
+
+    // Best-effort: segarkan cache Edge CDN & Runtime Cache agar update admin langsung live
+    if (typeof window !== 'undefined') {
+      supabase.auth
+        .getSession()
+        .then(({ data: sessionData }) => {
+          const token = sessionData?.session?.access_token
+          if (!token) return
+          fetch('/api/public-content', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+          }).catch(() => {})
+        })
+        .catch(() => {})
     }
   } catch {
     warnings.push('Supabase sedang tidak terjangkau, perubahan tersimpan di browser lokal.')

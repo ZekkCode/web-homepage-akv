@@ -324,10 +324,80 @@ async function callPublicRpc(fnName, body) {
   }
 }
 
+async function callGatewayCreateOrder(payload, meta = {}) {
+  if (typeof window === 'undefined') return { unavailable: true }
+  try {
+    const res = await fetch('/api/bumper-order', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        ...payload,
+        company_website: String(meta.company_website || ''),
+        _started_at: Number(meta._started_at || 0),
+      }),
+    })
+    if (res.status === 404) return { unavailable: true }
+    const data = await res.json().catch(() => null)
+    if (res.ok && data?.ok && data?.order?.order_code) {
+      return { ok: true, order: data.order }
+    }
+    if (res.status === 429 || data?.rateLimited) {
+      return {
+        ok: false,
+        rateLimited: true,
+        retryAfter: Number(data?.retryAfter || res.headers.get('Retry-After') || 60),
+        error: data?.error || 'Terlalu banyak percobaan pengiriman. Coba lagi sebentar lagi.',
+      }
+    }
+    if (data?.fallback || res.status === 503) {
+      return { ok: false, fallback: true }
+    }
+    return {
+      ok: false,
+      fallback: false,
+      error: data?.error || `Gagal menyimpan order (HTTP ${res.status}).`,
+    }
+  } catch {
+    return { unavailable: true }
+  }
+}
+
+async function callGatewayTrackOrder(code) {
+  if (typeof window === 'undefined') return { unavailable: true }
+  try {
+    const res = await fetch(`/api/bumper-order?code=${encodeURIComponent(code)}`, {
+      headers: { Accept: 'application/json' },
+    })
+    if (res.status === 404) return { unavailable: true }
+    const data = await res.json().catch(() => null)
+    if (res.status === 429 || data?.rateLimited) {
+      return {
+        ok: false,
+        rateLimited: true,
+        retryAfter: Number(data?.retryAfter || res.headers.get('Retry-After') || 60),
+        error: data?.error || 'Terlalu banyak pencarian kode order. Tunggu sebentar lalu coba lagi.',
+      }
+    }
+    if (res.ok && data?.ok) {
+      return { ok: true, found: Boolean(data.found && data.order?.order_code), order: data.order || null }
+    }
+    if (data?.fallback || res.status === 503) {
+      return { ok: false, fallback: true }
+    }
+    return { ok: false, fallback: true }
+  } catch {
+    return { unavailable: true }
+  }
+}
+
 /**
  * Buat order bumper baru dari form publik (/order-bumper).
- * Otomatis memakai Supabase RPC `create_bumper_order` jika aktif; bila tabel belum dimigrasi,
- * tersimpan di cadangan lokal + brief lengkap diteruskan lewat pesan WhatsApp.
+ * Melewati gateway /api/bumper-order (rate limit + anti-bot + same-origin) ke Supabase RPC
+ * `create_bumper_order`; bila tabel belum dimigrasi, tersimpan di cadangan lokal + brief lengkap
+ * diteruskan lewat pesan WhatsApp.
  */
 export async function createPublicBumperOrder(form) {
   const payload = {
@@ -362,22 +432,42 @@ export async function createPublicBumperOrder(form) {
     return { ok: false, error: 'Target deadline bumper jadi wajib diisi.' }
   }
 
-  const rpc = await callPublicRpc('create_bumper_order', payload)
-  if (rpc.ok && rpc.data) {
-    const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data
-    if (row?.order_code) {
-      const publicView = toPublicOrderView(row)
-      // Simpan juga salinan tanda terima singkat di perangkat buyer agar mudah dicek ulang di /lacak-order
-      upsertLocalReceipt({
-        ...publicView,
-        id: Date.now(),
-        reference_link: payload.p_reference_link,
-        assets_drive_link: payload.p_assets_drive_link,
-      })
-      return { ok: true, source: 'supabase', order: publicView }
+  const gw = await callGatewayCreateOrder(payload, {
+    company_website: form.company_website,
+    _started_at: form._started_at,
+  })
+  if (gw.ok && gw.order?.order_code) {
+    const publicView = toPublicOrderView(gw.order)
+    upsertLocalReceipt({
+      ...publicView,
+      id: Date.now(),
+      reference_link: payload.p_reference_link,
+      assets_drive_link: payload.p_assets_drive_link,
+    })
+    return { ok: true, source: 'supabase', order: publicView }
+  }
+  if (gw.rateLimited || (!gw.unavailable && !gw.fallback && gw.error)) {
+    return { ok: false, rateLimited: Boolean(gw.rateLimited), error: gw.error }
+  }
+
+  // Hanya hubungi Supabase RPC langsung bila endpoint /api/bumper-order tidak tersedia (mis. vite preview)
+  if (gw.unavailable) {
+    const rpc = await callPublicRpc('create_bumper_order', payload)
+    if (rpc.ok && rpc.data) {
+      const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data
+      if (row?.order_code) {
+        const publicView = toPublicOrderView(row)
+        upsertLocalReceipt({
+          ...publicView,
+          id: Date.now(),
+          reference_link: payload.p_reference_link,
+          assets_drive_link: payload.p_assets_drive_link,
+        })
+        return { ok: true, source: 'supabase', order: publicView }
+      }
+    } else if (!rpc.fallback && rpc.message) {
+      return { ok: false, error: rpc.message }
     }
-  } else if (!rpc.fallback && rpc.message) {
-    return { ok: false, error: rpc.message }
   }
 
   // Fallback lokal (saat RPC/tabel bumper_orders belum dijalankan di Supabase)
@@ -415,19 +505,31 @@ export async function createPublicBumperOrder(form) {
 
 /**
  * Lacak order publik berdasarkan kode orderan (mis. AKV-DES01-4829).
- * Selalu memeriksa Supabase terlebih dahulu agar status & catatan admin terbaru langsung muncul.
+ * Melewati gateway /api/bumper-order (rate limit + Edge cache singkat) agar terlindung dari brute-force.
  */
 export async function trackBumperOrderByCode(rawCode) {
   const code = normalizeOrderCode(rawCode)
   if (!code) return { found: false, order: null }
 
-  const rpc = await callPublicRpc('track_bumper_order', { p_order_code: code })
-  if (rpc.ok && rpc.data) {
-    const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data
-    if (row?.order_code) {
-      const view = toPublicOrderView(row)
-      upsertLocalReceipt(view)
-      return { found: true, source: 'supabase', order: view }
+  const gw = await callGatewayTrackOrder(code)
+  if (gw.rateLimited) {
+    return { found: false, rateLimited: true, retryAfter: gw.retryAfter, error: gw.error, order: null }
+  }
+  if (gw.ok && gw.found && gw.order?.order_code) {
+    const view = toPublicOrderView(gw.order)
+    upsertLocalReceipt(view)
+    return { found: true, source: 'supabase', order: view }
+  }
+
+  if (gw.unavailable) {
+    const rpc = await callPublicRpc('track_bumper_order', { p_order_code: code })
+    if (rpc.ok && rpc.data) {
+      const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data
+      if (row?.order_code) {
+        const view = toPublicOrderView(row)
+        upsertLocalReceipt(view)
+        return { found: true, source: 'supabase', order: view }
+      }
     }
   }
 
