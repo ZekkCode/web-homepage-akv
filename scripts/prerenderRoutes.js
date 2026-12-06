@@ -7,6 +7,7 @@ import {
   portfolioItems,
   faqs,
 } from '../src/data/site.js'
+import { SERVICE_PAGES } from '../src/data/servicePages.js'
 
 function escHtml(str = '') {
   return String(str)
@@ -21,29 +22,14 @@ function replaceMetaBlock(html, { title, description, canonical, alternates, rob
 
   if (title) {
     out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escHtml(title)}</title>`)
-    out = out.replace(
-      /(<meta\s+property="og:title"\s+content=")[^"]*(")/i,
-      `$1${escHtml(title)}$2`
-    )
-    out = out.replace(
-      /(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i,
-      `$1${escHtml(title)}$2`
-    )
+    out = out.replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/i, `$1${escHtml(title)}$2`)
+    out = out.replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i, `$1${escHtml(title)}$2`)
   }
 
   if (description) {
-    out = out.replace(
-      /(<meta\s+name="description"\s+content=")[^"]*(")/i,
-      `$1${escHtml(description)}$2`
-    )
-    out = out.replace(
-      /(<meta\s+property="og:description"\s+content=")[^"]*(")/i,
-      `$1${escHtml(description)}$2`
-    )
-    out = out.replace(
-      /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i,
-      `$1${escHtml(description)}$2`
-    )
+    out = out.replace(/(<meta\s+name="description"\s+content=")[^"]*(")/i, `$1${escHtml(description)}$2`)
+    out = out.replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/i, `$1${escHtml(description)}$2`)
+    out = out.replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i, `$1${escHtml(description)}$2`)
   }
 
   if (robots) {
@@ -108,17 +94,12 @@ function injectRootContent(html, innerHtml) {
 }
 
 function buildHomeShell() {
-  const serviceList = services
-    .map(
-      (s) =>
-        `<li><h3>${escHtml(s.title)}</h3><p>${escHtml(s.desc)} (${escHtml(s.price)}, ${escHtml(s.duration)})</p></li>`
-    )
-    .join('')
+  const serviceLinks = SERVICE_PAGES.map(
+    (svc) =>
+      `<li><h3><a href="/layanan/${escHtml(svc.slug)}">${escHtml(svc.id.h1)}</a></h3><p>${escHtml(svc.id.lead)} (${escHtml(svc.priceId)}, ${escHtml(svc.durationId)})</p></li>`
+  ).join('')
   const packageList = pricingPackages
-    .map(
-      (p) =>
-        `<li><h3>${escHtml(p.name)} - ${escHtml(p.price)}</h3><p>${escHtml(p.desc)}</p></li>`
-    )
+    .map((p) => `<li><h3>${escHtml(p.name)} - ${escHtml(p.price)}</h3><p>${escHtml(p.desc)}</p></li>`)
     .join('')
   const featuredPortfolio = portfolioItems
     .slice(0, 12)
@@ -134,9 +115,10 @@ function buildHomeShell() {
   return `<header style="border-bottom:1px solid #DCEBFF;background:#fff;padding:12px 20px">
   <nav style="max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px">
     <a href="/"><img src="/assets/logo-akv-sm.webp" alt="Logo AKV, Arah Karya Visual" width="120" height="71" style="height:36px;width:auto" /></a>
-    <div style="display:flex;gap:16px;font-size:14px;font-weight:600">
-      <a href="/#layanan" style="color:#0D1B3D;text-decoration:none">Layanan</a>
-      <a href="/#paket" style="color:#0D1B3D;text-decoration:none">Paket</a>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;font-weight:600">
+      <a href="/layanan/jasa-desain-bumper-acara" style="color:#0D1B3D;text-decoration:none">Bumper Acara</a>
+      <a href="/layanan/jasa-desain-grafis-poster" style="color:#0D1B3D;text-decoration:none">Desain Grafis</a>
+      <a href="/layanan/jasa-website-ui-ux" style="color:#0D1B3D;text-decoration:none">Website &amp; UI/UX</a>
       <a href="/portofolio" style="color:#0D1B3D;text-decoration:none">Portofolio</a>
       <a href="/order-bumper" style="color:#0B5CFF;text-decoration:none">Form Order Bumper</a>
       <a href="/lacak-order" style="color:#0D1B3D;text-decoration:none">Lacak Order</a>
@@ -151,12 +133,12 @@ function buildHomeShell() {
     <img src="/assets/pegi-present-sm.webp" srcset="/assets/pegi-present-sm.webp 480w, /assets/pegi-present.webp 900w" sizes="(max-width: 640px) 225px, 235px" alt="Pegi, maskot AKV, mempresentasikan layanan AKV" width="480" height="901" fetchpriority="high" style="width:225px;height:auto" />
     <div style="display:flex;flex-wrap:wrap;gap:12px">
       <a href="/order-bumper" style="background:#0B5CFF;color:#fff;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">Form Order Bumper</a>
-      <a href="/portofolio" style="background:#fff;color:#0D1B3D;border:2px solid #DCEBFF;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">Lihat 33+ Portofolio</a>
+      <a href="/portofolio" style="background:#fff;color:#0D1B3D;border:2px solid #DCEBFF;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">Lihat ${portfolioItems.length}+ Portofolio</a>
     </div>
   </section>
   <section style="max-width:1160px;margin:0 auto;padding:24px 20px">
     <h2>Layanan Kreatif AKV (Arah Karya Visual)</h2>
-    <ul>${serviceList}</ul>
+    <ul>${serviceLinks}</ul>
     <h2>Paket Harga Transparan</h2>
     <ul>${packageList}</ul>
     <h2>Portofolio Pilihan AKV</h2>
@@ -195,6 +177,37 @@ function buildPortfolioShell() {
 </main>`
 }
 
+function buildServiceShell(svc) {
+  const c = svc.id
+  const related = portfolioItems.filter((it) => svc.portfolioFolders.includes(it.folder))
+  const delivHtml = c.deliverables.map((d) => `<li>${escHtml(d)}</li>`).join('')
+  const useHtml = c.useCases.map((u) => `<li>${escHtml(u)}</li>`).join('')
+  const samplesHtml = related
+    .slice(0, 6)
+    .map((it) => `<li><h3>${escHtml(it.title)}</h3><p>${escHtml(it.description)}</p></li>`)
+    .join('')
+  const faqHtml = c.faqs.map((f) => `<div><h3>${escHtml(f.q)}</h3><p>${escHtml(f.a)}</p></div>`).join('')
+  const otherLinks = SERVICE_PAGES.filter((s) => s.slug !== svc.slug)
+    .map((s) => `<a href="/layanan/${escHtml(s.slug)}">${escHtml(s.id.navLabel)}</a>`)
+    .join(' · ')
+
+  return `<main style="max-width:960px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1B3D">
+  <nav><a href="/">Beranda AKV</a> / <a href="/#layanan">Layanan</a> / <span>${escHtml(c.navLabel)}</span></nav>
+  <h1>${escHtml(c.h1)}</h1>
+  <p>${escHtml(c.lead)}</p>
+  <p><strong>Estimasi harga:</strong> ${escHtml(svc.priceId)} · <strong>Estimasi selesai:</strong> ${escHtml(svc.durationId)}</p>
+  <h2>Yang Kamu Dapatkan</h2>
+  <ul>${delivHtml}</ul>
+  <h2>Cocok Untuk Kebutuhan Ini</h2>
+  <ul>${useHtml}</ul>
+  <h2>Contoh Hasil ${escHtml(c.navLabel)} AKV</h2>
+  <ul>${samplesHtml}</ul>
+  <h2>Pertanyaan Umum ${escHtml(c.navLabel)}</h2>
+  ${faqHtml}
+  <p><a href="${escHtml(svc.primaryRoute || '/portofolio')}">${escHtml(svc.primaryCtaId || 'Lihat Semua Portofolio')}</a> · ${otherLinks}</p>
+</main>`
+}
+
 function buildOrderBumperShell() {
   return `<main style="max-width:900px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1B3D">
   <nav><a href="/">Beranda AKV</a> / <span>Form Order Bumper</span></nav>
@@ -207,7 +220,7 @@ function buildOrderBumperShell() {
     <li>Teaser / Countdown Pembukaan Acara &amp; Bumper Transisi Sesi</li>
     <li>Reels / TikTok Vertical Bumper 9:16</li>
   </ul>
-  <p><a href="/lacak-order">Sudah punya kode order? Lacak Progres di sini</a> · <a href="/portofolio">Lihat Sampel Bumper AKV</a></p>
+  <p><a href="/lacak-order">Sudah punya kode order? Lacak Progres di sini</a> · <a href="/layanan/jasa-desain-bumper-acara">Detail Layanan Bumper Acara</a></p>
 </main>`
 }
 
@@ -249,7 +262,7 @@ function buildPrivacyShell() {
 /**
  * Menghasilkan file HTML pra-render per rute publik di `dist/` agar crawler
  * gelombang pertama & pratinjau media sosial menerima metadata, canonical,
- * hreflang, JSON-LD, dan konten semantik unik per halaman (bukan SPA kosong).
+ * hreflang, JSON-LD, dan konten semantik unik per halaman (termasuk 6 /layanan/:slug).
  */
 export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp.id') {
   const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
@@ -268,9 +281,9 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
         '@type': 'CollectionPage',
         '@id': `${cleanBase}/portofolio#webpage`,
         url: `${cleanBase}/portofolio`,
-        name: 'Portofolio Lengkap AKV (33+ Karya 2024-2026) | Arah Karya Visual',
+        name: 'Portofolio Desain, Bumper Video & Web (33+ Karya) | AKV',
         description:
-          'Jelajahi 33+ karya desain grafis, bumper acara, animasi AI, video reels, peta 3D, UI/UX, dokumen CSR, dan CV ATS dari AKV (Arah Karya Visual).',
+          'Jelajahi 33+ karya AKV (2024-2026) dalam View Folder & View List: bumper acara 16:9, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, dan CV ATS.',
         inLanguage: 'id-ID',
         isPartOf: { '@id': `${cleanBase}/#website` },
         breadcrumb: { '@id': `${cleanBase}/portofolio#breadcrumb` },
@@ -313,9 +326,9 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
         '@type': 'WebPage',
         '@id': `${cleanBase}/order-bumper#webpage`,
         url: `${cleanBase}/order-bumper`,
-        name: 'Form Order Jasa Desain Bumper Acara | AKV Visual',
+        name: 'Form Order Jasa Desain Bumper Acara Mulai 30K | AKV',
         description:
-          'Isi formulir brief jasa desain bumper acara mulai Rp 30rb untuk layar LED 16:9, seminar kampus, atau Reels 9:16 dan dapatkan kode lacak otomatis.',
+          'Pesan jasa desain bumper acara LED 16:9, seminar kampus, korporat, atau Reels 9:16 mulai Rp 30rb. Isi brief dan dapatkan kode lacak progres otomatis.',
         inLanguage: 'id-ID',
         isPartOf: { '@id': `${cleanBase}/#website` },
         breadcrumb: { '@id': `${cleanBase}/order-bumper#breadcrumb` },
@@ -370,6 +383,69 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
     ],
   })
 
+  const serviceRoutes = SERVICE_PAGES.map((svc) => {
+    const routePath = `/layanan/${svc.slug}`
+    const fullUrl = `${cleanBase}${routePath}`
+    return {
+      file: path.join('layanan', `${svc.slug}.html`),
+      title: svc.id.seoTitle,
+      description: svc.id.seoDesc,
+      canonical: fullUrl,
+      alternates: { id: fullUrl, en: `${fullUrl}?locale=en` },
+      ogImage: `${cleanBase}${svc.ogImage || '/assets/og-akv.webp'}`,
+      ogImageAlt: `${svc.id.h1} - AKV Arah Karya Visual`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            '@id': `${fullUrl}#webpage`,
+            url: fullUrl,
+            name: svc.id.seoTitle,
+            description: svc.id.seoDesc,
+            inLanguage: 'id-ID',
+            isPartOf: { '@id': `${cleanBase}/#website` },
+            breadcrumb: { '@id': `${fullUrl}#breadcrumb` },
+          },
+          {
+            '@type': 'Service',
+            '@id': `${fullUrl}#service`,
+            name: svc.id.h1,
+            description: svc.id.lead,
+            provider: { '@id': `${cleanBase}/#organization` },
+            areaServed: { '@type': 'Country', name: 'Indonesia' },
+            offers: {
+              '@type': 'Offer',
+              priceCurrency: 'IDR',
+              price: svc.priceNumeric,
+              url: fullUrl,
+              availability: 'https://schema.org/InStock',
+            },
+          },
+          {
+            '@type': 'FAQPage',
+            '@id': `${fullUrl}#faq`,
+            mainEntity: svc.id.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a },
+            })),
+          },
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${fullUrl}#breadcrumb`,
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${cleanBase}/` },
+              { '@type': 'ListItem', position: 2, name: 'Layanan', item: `${cleanBase}/#layanan` },
+              { '@type': 'ListItem', position: 3, name: svc.id.navLabel, item: fullUrl },
+            ],
+          },
+        ],
+      },
+      body: buildServiceShell(svc),
+    }
+  })
+
   const routes = [
     {
       file: 'portofolio.html',
@@ -381,6 +457,7 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
       jsonLd: portfolioJsonLd,
       body: buildPortfolioShell(),
     },
+    ...serviceRoutes,
     {
       file: 'order-bumper.html',
       title: 'Form Order Jasa Desain Bumper Acara Mulai 30K | AKV',
@@ -464,6 +541,8 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
   for (const r of routes) {
     let pageHtml = replaceMetaBlock(templateHtml, r)
     if (r.body) pageHtml = injectRootContent(pageHtml, r.body)
-    fs.writeFileSync(path.join(distDir, r.file), pageHtml, 'utf8')
+    const outPath = path.join(distDir, r.file)
+    fs.mkdirSync(path.dirname(outPath), { recursive: true })
+    fs.writeFileSync(outPath, pageHtml, 'utf8')
   }
 }

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useContent, waLink } from '../data/store.js'
+import { SERVICE_PAGES } from '../data/servicePages.js'
 import { useLocale, t } from '../data/i18n.js'
 import Icon from './ui/Icon.jsx'
 
@@ -98,14 +99,14 @@ export default function Footer() {
                 {t(locale, 'footer.servicesCol')}
               </p>
               <ul className="flex flex-col gap-1.5 sm:gap-2.5">
-                {services.slice(0, 6).map((service) => (
-                  <li key={service.title}>
-                    <a
-                      href="#layanan"
-                      className="text-xs sm:text-sm font-semibold text-akv-navy/70 transition-colors duration-200 hover:text-akv-blue"
+                {SERVICE_PAGES.map((svc) => (
+                  <li key={svc.slug}>
+                    <Link
+                      to={`/layanan/${svc.slug}${locale === 'en' ? '?locale=en' : ''}`}
+                      className="text-xs sm:text-sm font-semibold text-akv-navy/75 transition-colors duration-200 hover:text-akv-blue"
                     >
-                      {service.title}
-                    </a>
+                      {locale === 'en' ? svc.en.navLabel : svc.id.navLabel}
+                    </Link>
                   </li>
                 ))}
               </ul>

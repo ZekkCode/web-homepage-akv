@@ -4,6 +4,7 @@ import SectionHeading from './ui/SectionHeading.jsx'
 import Icon from './ui/Icon.jsx'
 import EdgeAsset from './ui/EdgeAsset.jsx'
 import { useContent, waLink } from '../data/store.js'
+import { getServicePageSlug } from '../data/servicePages.js'
 import { useLocale, t } from '../data/i18n.js'
 import { useInfiniteHorizontalScroll } from '../hooks/useInfiniteHorizontalScroll.js'
 import useMediaQuery from '../hooks/useMediaQuery.js'
@@ -27,7 +28,9 @@ export default function Services() {
 
   const isBumperService = (service) =>
     service.icon === 'video' || /bumper/i.test(String(service.title || ''))
-  const bumperFormPath = locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'
+  const qSuffix = locale === 'en' ? '?locale=en' : ''
+  const bumperFormPath = `/order-bumper${qSuffix}`
+  const serviceDetailPath = (service) => `/layanan/${getServicePageSlug(service)}${qSuffix}`
 
   return (
     <section id="layanan" className="relative overflow-hidden bg-akv-pale py-14 sm:py-20 md:py-28" aria-labelledby="layanan-heading">
@@ -67,7 +70,11 @@ export default function Services() {
                   </span>
                 )}
               </div>
-              <h3 className="text-sm font-extrabold text-akv-navy">{service.title}</h3>
+              <h3 className="text-sm font-extrabold text-akv-navy">
+                <Link to={serviceDetailPath(service)} className="transition-colors hover:text-akv-blue">
+                  {service.title}
+                </Link>
+              </h3>
               <p className="mt-1.5 flex-1 text-xs leading-relaxed text-akv-navy/65">{service.desc}</p>
               <div className="mt-3.5 border-t border-akv-light pt-3">
                 {service.price && (
@@ -124,7 +131,11 @@ export default function Services() {
                   </span>
                 )}
               </div>
-              <h3 className="text-lg font-extrabold text-akv-navy transition-colors group-hover:text-akv-blue">{service.title}</h3>
+              <h3 className="text-lg font-extrabold text-akv-navy transition-colors group-hover:text-akv-blue">
+                <Link to={serviceDetailPath(service)} className="hover:underline">
+                  {service.title}
+                </Link>
+              </h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-akv-navy/65">{service.desc}</p>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-akv-light pt-3.5">
                 {service.price ? (

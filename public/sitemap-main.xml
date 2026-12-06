@@ -4,7 +4,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://akv.zakariamp.id/</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/"/>
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/?locale=en</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/"/>
@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/portofolio</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/portofolio"/>
@@ -31,7 +31,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/portofolio?locale=en</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/portofolio"/>
@@ -39,8 +39,116 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/portofolio"/>
   </url>
   <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-desain-bumper-acara</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-desain-bumper-acara"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-desain-bumper-acara?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-desain-bumper-acara"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-desain-bumper-acara?locale=en</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-desain-bumper-acara"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-desain-bumper-acara?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-desain-bumper-acara"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-editing-video-reels</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-editing-video-reels"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-editing-video-reels?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-editing-video-reels"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-editing-video-reels?locale=en</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-editing-video-reels"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-editing-video-reels?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-editing-video-reels"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-desain-grafis-poster</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-desain-grafis-poster"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-desain-grafis-poster?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-desain-grafis-poster"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-desain-grafis-poster?locale=en</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-desain-grafis-poster"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-desain-grafis-poster?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-desain-grafis-poster"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-logo-branding</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-logo-branding"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-logo-branding?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-logo-branding"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-logo-branding?locale=en</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-logo-branding"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-logo-branding?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-logo-branding"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-website-ui-ux</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-website-ui-ux"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-website-ui-ux?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-website-ui-ux"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-website-ui-ux?locale=en</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-website-ui-ux"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-website-ui-ux?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-website-ui-ux"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt?locale=en</loc>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt"/>
+  </url>
+  <url>
     <loc>https://akv.zakariamp.id/order-bumper</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/order-bumper"/>
@@ -49,7 +157,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/order-bumper?locale=en</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/order-bumper"/>
@@ -58,7 +166,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/lacak-order</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/lacak-order"/>
@@ -67,7 +175,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/lacak-order?locale=en</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/lacak-order"/>
@@ -76,7 +184,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/syarat-ketentuan</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/syarat-ketentuan"/>
@@ -85,7 +193,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/syarat-ketentuan?locale=en</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/syarat-ketentuan"/>
@@ -94,7 +202,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/privasi</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/privasi"/>
@@ -103,7 +211,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/privasi?locale=en</loc>
-    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <lastmod>2026-12-06T18:34:18.835Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/privasi"/>

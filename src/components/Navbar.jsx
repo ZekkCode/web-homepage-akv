@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useContent, waLink } from '../data/store.js'
 import { useLocale, t, setLocale } from '../data/i18n.js'
 import Icon from './ui/Icon.jsx'
 
-export default function Navbar({ visible }) {
+export default function Navbar({ visible = true }) {
   useContent() // re-render saat kontak diubah dari dashboard admin
   const locale = useLocale()
   const navLinks = t(locale, 'navLinks')
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const reduce = useReducedMotion()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -31,17 +29,14 @@ export default function Navbar({ visible }) {
   const toggleLocale = () => setLocale(locale === 'id' ? 'en' : 'id')
 
   return (
-    <motion.header
-      initial={reduce ? false : { y: -72, opacity: 0 }}
-      animate={visible ? { y: 0, opacity: 1 } : { y: -72, opacity: 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 0.65, 0.3, 1] }}
-      className={`fixed inset-x-0 top-0 z-50 transition-shadow ${
-        scrolled ? 'shadow-card' : ''
-      }`}
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        visible ? 'translate-y-0 opacity-100' : '-translate-y-16 opacity-0'
+      } ${scrolled ? 'shadow-card' : ''}`}
     >
       <div
-        className={`backdrop-blur-xl transition-colors ${
-          scrolled ? 'bg-white/90' : 'bg-white/60'
+        className={`backdrop-blur-md transition-colors ${
+          scrolled ? 'bg-white/95' : 'bg-white/80'
         }`}
       >
         <nav
@@ -80,7 +75,7 @@ export default function Navbar({ visible }) {
               type="button"
               onClick={toggleLocale}
               aria-label={locale === 'id' ? 'EN: Switch to English' : 'ID: Ganti ke Bahasa Indonesia'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/75 transition-all duration-200 hover:border-akv-blue hover:text-akv-blue"
+              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/75 transition-all duration-150 hover:border-akv-blue hover:text-akv-blue"
             >
               {t(locale, 'lang.switch')}
             </button>
@@ -113,63 +108,57 @@ export default function Navbar({ visible }) {
           </div>
         </nav>
 
-        {/* Mobile menu */}
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              id="menu-mobile"
-              initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              animate={reduce ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
-              exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              transition={{ duration: 0.28, ease: 'easeOut' }}
-              className="overflow-hidden border-t border-akv-light bg-white/95 lg:hidden"
-            >
-              <ul className="container-akv flex flex-col gap-1 py-4">
-                {navLinks.map((link) => (
-                  <li key={link.href}>
-                    <a
-                      href={link.href}
-                      onClick={() => setOpen(false)}
-                      className="block rounded-xl px-4 py-3 text-base font-semibold text-akv-navy/80 transition-colors hover:bg-akv-light/60 hover:text-akv-blue"
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-                <li className="mt-1 grid grid-cols-2 gap-2">
-                  <Link
-                    to={locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'}
-                    onClick={() => setOpen(false)}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-akv-blue/25 bg-akv-pale px-3 py-2 text-xs font-extrabold text-akv-blue"
-                  >
-                    <Icon name="film" size={15} />
-                    {locale === 'en' ? 'Order Bumper' : 'Form Bumper'}
-                  </Link>
-                  <Link
-                    to={locale === 'en' ? '/lacak-order?locale=en' : '/lacak-order'}
-                    onClick={() => setOpen(false)}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-akv-navy/12 bg-white px-3 py-2 text-xs font-extrabold text-akv-navy"
-                  >
-                    <Icon name="clock" size={15} className="text-akv-blue" />
-                    {locale === 'en' ? 'Track Order' : 'Lacak Order'}
-                  </Link>
-                </li>
-                <li className="mt-2">
+        {/* Mobile menu (CSS transition, zero animation library overhead) */}
+        {open && (
+          <div
+            id="menu-mobile"
+            className="border-t border-akv-light bg-white/95 lg:hidden"
+          >
+            <ul className="container-akv flex flex-col gap-1 py-4">
+              {navLinks.map((link) => (
+                <li key={link.href}>
                   <a
-                    href={waLink(t(locale, 'wa.default'))}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={link.href}
                     onClick={() => setOpen(false)}
-                    className="btn-primary w-full"
+                    className="block rounded-xl px-4 py-3 text-base font-semibold text-akv-navy/80 transition-colors hover:bg-akv-light/60 hover:text-akv-blue"
                   >
-                    {t(locale, 'nav.startProject')}
+                    {link.label}
                   </a>
                 </li>
-              </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              ))}
+              <li className="mt-1 grid grid-cols-2 gap-2">
+                <Link
+                  to={locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'}
+                  onClick={() => setOpen(false)}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-akv-blue/25 bg-akv-pale px-3 py-2 text-xs font-extrabold text-akv-blue"
+                >
+                  <Icon name="film" size={15} />
+                  {locale === 'en' ? 'Order Bumper' : 'Form Bumper'}
+                </Link>
+                <Link
+                  to={locale === 'en' ? '/lacak-order?locale=en' : '/lacak-order'}
+                  onClick={() => setOpen(false)}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-akv-navy/12 bg-white px-3 py-2 text-xs font-extrabold text-akv-navy"
+                >
+                  <Icon name="clock" size={15} className="text-akv-blue" />
+                  {locale === 'en' ? 'Track Order' : 'Lacak Order'}
+                </Link>
+              </li>
+              <li className="mt-2">
+                <a
+                  href={waLink(t(locale, 'wa.default'))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="btn-primary w-full"
+                >
+                  {t(locale, 'nav.startProject')}
+                </a>
+              </li>
+            </ul>
+          </div>
+        )}
       </div>
-    </motion.header>
+    </header>
   )
 }

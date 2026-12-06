@@ -46,7 +46,7 @@
       ]
     },
     {
-      "source": "/robots.txt",
+      "source": "/(robots|llms)\\.txt",
       "headers": [
         { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
         { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400" }
@@ -70,23 +70,23 @@
   "rewrites": [
     {
       "source": "/lacak-order/:code",
-      "destination": "/lacak-order-detail.html"
+      "destination": "/lacak-order-detail"
     },
     {
       "source": "/admin-akv",
-      "destination": "/admin-shell.html"
+      "destination": "/admin-shell"
     },
     {
       "source": "/admin-akv/:path*",
-      "destination": "/admin-shell.html"
+      "destination": "/admin-shell"
     },
     {
       "source": "/admin",
-      "destination": "/admin-shell.html"
+      "destination": "/admin-shell"
     },
     {
       "source": "/login",
-      "destination": "/admin-shell.html"
+      "destination": "/admin-shell"
     }
   ]
 }

@@ -5,6 +5,7 @@ import {
   generateMainSitemap,
   generateImagesSitemap,
   generateRobotsTxt,
+  generateLlmsTxt,
   writeStaticSitemaps,
 } from './scripts/sitemapGenerator.js'
 import { writePrerenderedRoutes } from './scripts/prerenderRoutes.js'
@@ -15,7 +16,7 @@ function sitemapPlugin() {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = req.url?.split('?')[0]
-        const handled = ['/sitemap.xml', '/sitemap-main.xml', '/sitemap-images.xml', '/robots.txt']
+        const handled = ['/sitemap.xml', '/sitemap-main.xml', '/sitemap-images.xml', '/robots.txt', '/llms.txt']
         if (!handled.includes(url)) {
           return next()
         }
@@ -28,6 +29,10 @@ function sitemapPlugin() {
         if (url === '/robots.txt') {
           res.setHeader('Content-Type', 'text/plain; charset=utf-8')
           return res.end(generateRobotsTxt(baseUrl, adminRoute))
+        }
+        if (url === '/llms.txt') {
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+          return res.end(generateLlmsTxt(baseUrl))
         }
 
         res.setHeader('Content-Type', 'application/xml; charset=utf-8')

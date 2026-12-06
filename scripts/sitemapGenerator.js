@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
-import { portfolioItems } from '../src/data/site.js'
+import { contact, portfolioItems, pricingPackages } from '../src/data/site.js'
+import { SERVICE_PAGES } from '../src/data/servicePages.js'
 
 export function getLastModISO() {
   return new Date().toISOString()
@@ -43,7 +44,7 @@ export function generateSitemapIndex(baseUrl = 'https://akv.zakariamp.id') {
 
 /**
  * Sitemap halaman kanonik (tanpa #fragment) dengan hreflang resiprokal id-ID / en-US / x-default
- * di seluruh halaman publik.
+ * di seluruh halaman publik termasuk 6 halaman layanan komersial (/layanan/:slug).
  */
 export function generateMainSitemap(baseUrl = 'https://akv.zakariamp.id') {
   const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
@@ -52,6 +53,12 @@ export function generateMainSitemap(baseUrl = 'https://akv.zakariamp.id') {
   const pages = [
     { path: '/', priorityId: '1.0', priorityEn: '0.9', changefreq: 'weekly' },
     { path: '/portofolio', priorityId: '0.9', priorityEn: '0.8', changefreq: 'weekly' },
+    ...SERVICE_PAGES.map((svc) => ({
+      path: `/layanan/${svc.slug}`,
+      priorityId: '0.9',
+      priorityEn: '0.8',
+      changefreq: 'weekly',
+    })),
     { path: '/order-bumper', priorityId: '0.8', priorityEn: '0.7', changefreq: 'monthly' },
     { path: '/lacak-order', priorityId: '0.7', priorityEn: '0.6', changefreq: 'monthly' },
     { path: '/syarat-ketentuan', priorityId: '0.5', priorityEn: '0.4', changefreq: 'monthly' },
@@ -109,6 +116,7 @@ function renderImagesXml(images) {
  * Sitemap Gambar (Google Image Indexing) dipetakan akurat per halaman:
  * - `/` memuat aset brand, maskot Pegi, poster promo, dan 12 portofolio pilihan
  * - `/portofolio` memuat seluruh 33 karya portofolio AKV
+ * - `/layanan/:slug` memuat gambar karya spesifik masing-masing layanan
  */
 export function generateImagesSitemap(baseUrl = 'https://akv.zakariamp.id') {
   const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
@@ -117,6 +125,7 @@ export function generateImagesSitemap(baseUrl = 'https://akv.zakariamp.id') {
   const validPortfolio = portfolioItems
     .filter((item) => item.image && item.image.startsWith('/assets/portfolio/'))
     .map((item) => ({
+      folder: item.folder,
       loc: `${cleanBase}${item.image}`,
       title: `Portofolio ${item.title} - AKV`,
       caption: `${item.description || item.category} (Arah Karya Visual)`,
@@ -166,6 +175,20 @@ export function generateImagesSitemap(baseUrl = 'https://akv.zakariamp.id') {
     ...validPortfolio.slice(0, 12),
   ]
 
+  const serviceUrlBlocks = SERVICE_PAGES.map((svc) => {
+    const imgs = validPortfolio.filter((img) => svc.portfolioFolders.includes(img.folder)).slice(0, 6)
+    if (imgs.length === 0) return ''
+    return `  <url>
+    <loc>${xmlEscape(`${cleanBase}/layanan/${svc.slug}`)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+${renderImagesXml(imgs)}
+  </url>`
+  })
+    .filter(Boolean)
+    .join('\n')
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -184,6 +207,7 @@ ${renderImagesXml(homeImages)}
     <priority>0.9</priority>
 ${renderImagesXml(validPortfolio)}
   </url>
+${serviceUrlBlocks}
 </urlset>`
 }
 
@@ -211,6 +235,45 @@ Sitemap: ${cleanBase}/sitemap.xml
 `
 }
 
+/**
+ * Generator llms.txt untuk optimasi AI Search (GEO/AEO: ChatGPT Search, Perplexity, Gemini, Claude).
+ */
+export function generateLlmsTxt(baseUrl = 'https://akv.zakariamp.id') {
+  const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const serviceLines = SERVICE_PAGES.map(
+    (s) => `- [${s.id.h1}](${cleanBase}/layanan/${s.slug}): ${s.id.lead} (${s.priceId}, ${s.durationId})`
+  ).join('\n')
+  const pkgLines = pricingPackages
+    .map((p) => `- ${p.name} (${p.price} / ${p.unit}): ${p.desc}`)
+    .join('\n')
+
+  return `# AKV - Arah Karya Visual
+
+> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
+
+## Halaman Utama
+- [Beranda AKV](${cleanBase}/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
+- [Katalog ${portfolioItems.length}+ Portofolio AKV (2024-2026)](${cleanBase}/portofolio): Arsip lengkap karya desain, bumper acara, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, buku riset, dan CV ATS.
+- [Form Order Desain Bumper Acara](${cleanBase}/order-bumper): Formulir brief khusus bumper LED 16:9 & Reels 9:16 mulai Rp 30rb dengan kode lacak otomatis.
+- [Lacak Status Order Bumper](${cleanBase}/lacak-order): Pantau progres 6 tahap produksi bumper memakai kode order AKV.
+- [Syarat & Ketentuan Order](${cleanBase}/syarat-ketentuan) · [Kebijakan Privasi](${cleanBase}/privasi)
+
+## Layanan Komersial AKV
+${serviceLines}
+
+## Paket Harga Transparan
+${pkgLines}
+
+## Kontak Resmi
+- Website: ${cleanBase}/
+- WhatsApp: +62 ${String(contact.whatsapp || '0881081772005').replace(/^0/, '')}
+- Email: ${contact.email}
+- Instagram: ${contact.instagram}
+- TikTok: ${contact.tiktok}
+- Lokasi: Mojokerto, Jawa Timur, Indonesia (melayani seluruh Indonesia secara online)
+`
+}
+
 export function writeStaticSitemaps(targetDir, baseUrl = 'https://akv.zakariamp.id', adminRoute = '/admin-akv') {
   if (!fs.existsSync(targetDir)) {
     fs.mkdirSync(targetDir, { recursive: true })
@@ -221,4 +284,5 @@ export function writeStaticSitemaps(targetDir, baseUrl = 'https://akv.zakariamp.
   fs.writeFileSync(path.join(targetDir, 'sitemap-main.xml'), generateMainSitemap(effectiveUrl), 'utf8')
   fs.writeFileSync(path.join(targetDir, 'sitemap-images.xml'), generateImagesSitemap(effectiveUrl), 'utf8')
   fs.writeFileSync(path.join(targetDir, 'robots.txt'), generateRobotsTxt(effectiveUrl, adminRoute), 'utf8')
+  fs.writeFileSync(path.join(targetDir, 'llms.txt'), generateLlmsTxt(effectiveUrl), 'utf8')
 }

@@ -238,6 +238,31 @@
   }
 }
 
+@keyframes akvFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.akv-float-desktop {
+  animation: akvFloat 4.6s ease-in-out infinite;
+}
+
+.akv-float-slow {
+  animation: akvFloat 5.6s ease-in-out infinite;
+}
+
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  .akv-float-desktop,
+  .akv-float-slow {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .promo-popup-backdrop,
   .promo-popup-card,

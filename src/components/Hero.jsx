@@ -1,352 +1,286 @@
 import { useEffect, useRef } from 'react'
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'framer-motion'
-import useMouseParallax from '../hooks/useMouseParallax.js'
-import useIsTouch from '../hooks/useIsTouch.js'
+import { Link } from 'react-router-dom'
 import { useContent, waLink } from '../data/store.js'
 import { useLocale, t } from '../data/i18n.js'
 import Icon from './ui/Icon.jsx'
 
-const easeOut = [0.22, 0.65, 0.3, 1]
-
 export default function Hero({ onPhase }) {
   useContent() // re-render saat kontak diubah dari dashboard admin
   const locale = useLocale()
-  const reduce = useReducedMotion()
-  const isTouch = useIsTouch()
+  const isEn = locale === 'en'
   const sectionRef = useRef(null)
 
-  // Konten hero, H1, CTA, dan LCP Pegi langsung tampil di paint pertama (SEO & Core Web Vitals)
   useEffect(() => {
     onPhase?.(7)
   }, [onPhase])
 
-  // ----- mouse parallax (disabled on touch / reduced motion) -----
-  const mouseEnabled = !isTouch && !reduce
-  const { x: mx, y: my, onMouseMove, onMouseLeave } = useMouseParallax({ enabled: mouseEnabled })
+  // Lightweight desktop-only mouse parallax via CSS custom properties (0 React re-renders, 0 library overhead)
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || typeof window === 'undefined') return
+    if (!window.matchMedia('(pointer: fine)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-  // Layer offsets driven by the mouse — background slowest, foreground fastest
-  const blobX = useTransform(mx, (v) => v * -7)
-  const blobY = useTransform(my, (v) => v * -5)
-  const doodleX = useTransform(mx, (v) => v * -13)
-  const doodleY = useTransform(my, (v) => v * -9)
-  const panelX = useTransform(mx, (v) => v * -19)
-  const panelY = useTransform(my, (v) => v * -12)
-  const cardX = useTransform(mx, (v) => v * -30)
-  const cardY = useTransform(my, (v) => v * -20)
-  const pegiX = useTransform(mx, (v) => v * 9)
-  const pegiY = useTransform(my, (v) => v * 5)
+    let raf = 0
+    let targetX = 0
+    let targetY = 0
+    let curX = 0
+    let curY = 0
 
-  // ----- scroll parallax -----
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  })
-  const factor = reduce ? 0 : isTouch ? 0.45 : 1
-  const blobScrollY = useTransform(scrollYProgress, [0, 1], [0, 40 * factor])
-  const doodleScrollY = useTransform(scrollYProgress, [0, 1], [0, 90 * factor])
-  const panelScrollY = useTransform(scrollYProgress, [0, 1], [0, 150 * factor])
-  const cardScrollY = useTransform(scrollYProgress, [0, 1], [0, 220 * factor])
-  const pegiScrollY = useTransform(scrollYProgress, [0, 1], [0, 70 * factor])
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, reduce ? 1 : 0.1])
+    const tick = () => {
+      curX += (targetX - curX) * 0.1
+      curY += (targetY - curY) * 0.1
+      el.style.setProperty('--mx', curX.toFixed(3))
+      el.style.setProperty('--my', curY.toFixed(3))
+      if (Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002) {
+        raf = requestAnimationFrame(tick)
+      } else {
+        raf = 0
+      }
+    }
 
-  const contentVisible = true
-  const panelsVisible = true
+    const onMove = (e) => {
+      const rect = el.getBoundingClientRect()
+      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2
+      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+
+    const onLeave = () => {
+      targetX = 0
+      targetY = 0
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+
+    el.addEventListener('mousemove', onMove, { passive: true })
+    el.addEventListener('mouseleave', onLeave)
+    return () => {
+      el.removeEventListener('mousemove', onMove)
+      el.removeEventListener('mouseleave', onLeave)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+
+  const qSuffix = isEn ? '?locale=en' : ''
 
   return (
     <section
       id="beranda"
       ref={sectionRef}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
+      style={{ '--mx': 0, '--my': 0 }}
       className="relative flex min-h-[100svh] flex-col overflow-hidden"
       aria-label={t(locale, 'hero.ariaLabel')}
     >
-      {/* ===== Layer 1 — background: clean AKV pale canvas + crisp drafting grid ===== */}
-      <motion.div
-        aria-hidden="true"
-        className="absolute inset-0"
-        initial={false}
-        animate={{ opacity: 1 }}
-      >
+      {/* ===== Layer 1 — clean AKV pale canvas + crisp drafting grid ===== */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div
           className="absolute inset-0"
           style={{
-            background:
-              'linear-gradient(180deg, #FFFFFF 0%, #F4F8FF 62%, #DCEBFF 100%)',
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #F4F8FF 62%, #DCEBFF 100%)',
           }}
         />
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 opacity-85"
           style={{
-            backgroundImage: `
-              linear-gradient(to right, rgba(30,60,143,0.065) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(30,60,143,0.065) 1px, transparent 1px)
-            `,
-            backgroundSize: '48px 48px, 48px 48px',
-            maskImage:
-              'radial-gradient(135% 135% at 50% 25%, black 58%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(135% 135% at 50% 25%, black 58%, transparent 100%)',
+            backgroundImage:
+              'linear-gradient(to right, rgba(30,60,143,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(30,60,143,0.06) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
           }}
         />
-      </motion.div>
+      </div>
 
       {/* ===== Layer 2 — clean bottom wave divider ===== */}
-      <motion.div
+      <div
         aria-hidden="true"
-        className="absolute inset-0"
-        style={{ x: blobX, y: blobScrollY }}
-        initial={false}
-        animate={{ opacity: 1 }}
+        className="pointer-events-none absolute inset-0"
+        style={{
+          transform: 'translate3d(calc(var(--mx) * -6px), calc(var(--my) * -4px), 0)',
+        }}
       >
-        <motion.div style={{ y: blobY }} className="absolute inset-0">
-          <svg
-            className="absolute bottom-0 left-0 w-full text-akv-light"
-            viewBox="0 0 1440 120"
-            fill="currentColor"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M0 60 C 240 110 480 10 720 45 C 960 80 1200 110 1440 55 L 1440 120 L 0 120 Z" />
-          </svg>
-        </motion.div>
-      </motion.div>
+        <svg
+          className="absolute bottom-0 left-0 w-full text-akv-light"
+          viewBox="0 0 1440 120"
+          fill="currentColor"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0 60 C 240 110 480 10 720 45 C 960 80 1200 110 1440 55 L 1440 120 L 0 120 Z" />
+        </svg>
+      </div>
 
-      {/* ===== Layer 3 — drafting marks & studio vector elements ===== */}
-      <motion.div
+      {/* ===== Layer 3 — drafting marks & studio vector elements (desktop/tablet) ===== */}
+      <div
         aria-hidden="true"
-        className="absolute inset-0 hidden sm:block"
-        style={{ x: doodleX, y: doodleScrollY }}
-        initial={reduce ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.25 }}
+        className="pointer-events-none absolute inset-0 hidden text-akv-royal/30 sm:block"
+        style={{
+          transform: 'translate3d(calc(var(--mx) * -12px), calc(var(--my) * -8px), 0)',
+        }}
       >
-        <motion.div style={{ y: doodleY }} className="absolute inset-0 text-akv-royal/30">
-          {/* print registration crosshairs */}
-          <svg className="absolute left-[12%] top-[22%]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <circle cx="12" cy="12" r="5" />
-            <path d="M12 2v5M12 17v5M2 12h5M17 12h5" />
-          </svg>
-          <svg className="absolute right-[14%] top-[18%]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-          <svg className="absolute right-[9%] top-[46%]" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <circle cx="12" cy="12" r="9" />
-          </svg>
-          <svg className="absolute left-[7%] top-[52%]" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-            <path d="M12 4 20 19 4 19 Z" />
-          </svg>
-          {/* dotted registration matrix */}
-          <svg className="absolute left-[15%] top-[68%]" width="90" height="60" aria-hidden="true">
-            {Array.from({ length: 3 }).map((_, r) =>
-              Array.from({ length: 5 }).map((__, c) => (
-                <circle key={`${r}-${c}`} cx={8 + c * 18} cy={8 + r * 18} r="2" fill="currentColor" />
-              ))
-            )}
-          </svg>
-          {/* vector curve */}
-          <svg className="absolute right-[7%] bottom-[30%]" width="90" height="30" viewBox="0 0 90 30" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <path d="M4 22 C 16 6 26 6 38 20 C 50 34 62 4 86 10" />
-          </svg>
-          {/* pen tool & mata pena di pinggir hero */}
-          <img src="/assets/deco-pen-tool.webp" alt="" className="absolute right-[3%] top-[24%] w-20 select-none opacity-90 xl:w-24" loading="lazy" width="96" height="87" draggable="false" />
-          <img src="/assets/deco-nib-swash.webp" alt="" className="hidden xl:block absolute left-2 bottom-[2%] w-16 select-none opacity-75 2xl:left-[2.5%] 2xl:w-20" loading="lazy" width="80" height="70" draggable="false" />
-        </motion.div>
-      </motion.div>
+        <svg className="absolute left-[12%] top-[22%]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="5" />
+          <path d="M12 2v5M12 17v5M2 12h5M17 12h5" />
+        </svg>
+        <svg className="absolute right-[14%] top-[18%]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M12 4v16M4 12h16" />
+        </svg>
+        <svg className="absolute right-[9%] top-[46%]" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+        <svg className="absolute left-[7%] top-[52%]" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M12 4 20 19 4 19 Z" />
+        </svg>
+        <svg className="absolute left-[15%] top-[68%]" width="90" height="60" aria-hidden="true">
+          {Array.from({ length: 3 }).map((_, r) =>
+            Array.from({ length: 5 }).map((__, c) => (
+              <circle key={`${r}-${c}`} cx={8 + c * 18} cy={8 + r * 18} r="2" fill="currentColor" />
+            ))
+          )}
+        </svg>
+        <svg className="absolute right-[7%] bottom-[30%]" width="90" height="30" viewBox="0 0 90 30" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M4 22 C 16 6 26 6 38 20 C 50 34 62 4 86 10" />
+        </svg>
+        <img src="/assets/deco-pen-tool.webp" alt="" className="absolute right-[3%] top-[24%] w-20 select-none opacity-90 xl:w-24" loading="lazy" width="96" height="87" draggable="false" />
+        <img src="/assets/deco-nib-swash.webp" alt="" className="hidden xl:block absolute left-2 bottom-[2%] w-16 select-none opacity-75 2xl:left-[2.5%] 2xl:w-20" loading="lazy" width="80" height="70" draggable="false" />
+      </div>
 
       {/* ===== Hero content grid ===== */}
-      <motion.div
-        style={{ opacity: contentOpacity }}
-        className="container-akv relative z-20 flex flex-1 flex-col justify-center pb-8 pt-20 md:pb-10 md:pt-24"
-      >
+      <div className="container-akv relative z-20 flex flex-1 flex-col justify-center pb-8 pt-20 md:pb-10 md:pt-24">
         <div className="grid items-center gap-7 lg:grid-cols-12 lg:gap-4">
-          {/* --- Layer 7 (left): headline + copy (+ CTA on desktop) --- */}
-          {/* Mobile order: headline → Pegi → CTA (CTA row repeats below Pegi) */}
-          <motion.div
-            className="relative z-30 order-1 text-center lg:col-span-4 lg:text-left"
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-          >
+          {/* --- Left: headline + copy (+ CTA on desktop) --- */}
+          <div className="relative z-30 order-1 text-center lg:col-span-4 lg:text-left">
             <p className="eyebrow mb-4">{t(locale, 'hero.eyebrow')}</p>
             <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-akv-navy sm:text-[2.6rem] xl:text-[2.85rem]">
               {t(locale, 'hero.headline1')}
               <br />
               <span className="text-akv-blue">{t(locale, 'hero.headline2')}</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-akv-navy/70 sm:text-base lg:mx-0">
+            <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-akv-navy/75 sm:text-base lg:mx-0">
               {t(locale, 'hero.desc')}
             </p>
             <div className="mt-7 hidden flex-wrap gap-3 lg:flex lg:justify-start">
               <CtaButtons locale={locale} />
             </div>
             <TrustBar locale={locale} className="mt-5 hidden lg:flex lg:justify-start" />
-          </motion.div>
+          </div>
 
           {/* --- Mobile/tablet CTA — sits below Pegi --- */}
-          <motion.div
-            className="order-3 flex flex-col items-center gap-4 lg:hidden"
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-          >
+          <div className="order-3 flex flex-col items-center gap-4 lg:hidden">
             <div className="flex flex-wrap justify-center gap-3">
               <CtaButtons locale={locale} />
             </div>
             <TrustBar locale={locale} className="justify-center" />
-          </motion.div>
+          </div>
 
           {/* --- Center: Pegi + interface panels --- */}
           <div className="relative order-2 mx-auto flex w-full max-w-[460px] items-end justify-center lg:col-span-4">
             {/* Layer 4 — big design-canvas panel behind Pegi */}
-            <motion.div
+            <div
               aria-hidden="true"
               className="absolute left-1/2 top-1/2 z-0 w-full max-w-none sm:w-[108%]"
-              style={{ x: panelX, translateX: '-50%', translateY: '-56%' }}
-              initial={reduce ? false : { opacity: 0, scale: 0.9 }}
-              animate={panelsVisible ? { opacity: 1, scale: 1 } : {}}
-              transition={{ duration: 0.55, ease: easeOut }}
+              style={{
+                transform: 'translate3d(calc(-50% + var(--mx) * -16px), calc(-56% + var(--my) * -10px), 0)',
+              }}
             >
-              <motion.div style={{ y: panelScrollY }}>
-                <motion.div style={{ y: panelY }}>
-                  <BrowserPanel />
-                </motion.div>
-              </motion.div>
-            </motion.div>
+              <BrowserPanel />
+            </div>
 
-            {/* Layer 6 — Pegi mascot (LCP image, eager + fetchpriority=high) */}
-            <motion.div
+            {/* Layer 6 — Pegi mascot (LCP image, eager + fetchPriority=high) */}
+            <div
               className="relative z-10 w-[min(56vw,225px)] sm:w-[235px] lg:w-[205px] xl:w-[225px]"
-              style={reduce ? {} : { x: pegiX, y: pegiScrollY }}
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
+              style={{
+                transform: 'translate3d(calc(var(--mx) * 8px), calc(var(--my) * 4px), 0)',
+              }}
             >
-              <motion.div style={reduce ? {} : { y: pegiY }}>
-                <motion.div
-                  animate={reduce || isTouch ? {} : { y: [0, -7, 0] }}
-                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                  style={{ transformOrigin: '50% 90%' }}
-                  className="relative"
-                >
-                  <img
-                    src="/assets/pegi-present-sm.webp"
-                    srcSet="/assets/pegi-present-sm.webp 480w, /assets/pegi-present.webp 900w"
-                    sizes="(max-width: 640px) 225px, 235px"
-                    alt={t(locale, 'hero.pegiPresentAlt')}
-                    width="480"
-                    height="901"
-                    fetchPriority="high"
-                    decoding="async"
-                    draggable="false"
-                    className="h-auto w-full select-none object-contain"
-                  />
-                </motion.div>
-              </motion.div>
-              {/* ground shadow */}
+              <div className="akv-float-desktop relative">
+                <img
+                  src="/assets/pegi-present-sm.webp"
+                  srcSet="/assets/pegi-present-sm.webp 480w, /assets/pegi-present.webp 900w"
+                  sizes="(max-width: 640px) 225px, 235px"
+                  alt={t(locale, 'hero.pegiPresentAlt')}
+                  width="480"
+                  height="901"
+                  fetchPriority="high"
+                  decoding="async"
+                  draggable="false"
+                  className="h-auto w-full select-none object-contain"
+                />
+              </div>
               <div
                 aria-hidden="true"
-                className="mx-auto mt-[-14px] h-5 w-3/5 rounded-[50%] bg-akv-navy/15 blur-md"
+                className="mx-auto mt-[-14px] h-5 w-3/5 rounded-[50%] bg-akv-navy/12"
               />
-            </motion.div>
+            </div>
 
-            {/* Layer 5 — floating tool cards (fastest) */}
-            <motion.div
+            {/* Layer 5 — floating tool cards (desktop/tablet) */}
+            <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-20 hidden sm:block"
-              style={{ x: cardX }}
-              initial={reduce ? false : { opacity: 0 }}
-              animate={panelsVisible ? { opacity: 1 } : {}}
-              transition={{ duration: 0.5, delay: 0.15 }}
+              style={{
+                transform: 'translate3d(calc(var(--mx) * -24px), calc(var(--my) * -16px), 0)',
+              }}
             >
-              <motion.div style={{ y: cardScrollY }} className="absolute inset-0">
-                <motion.div style={{ y: cardY }} className="absolute inset-0">
-                  <FloatingCard className="left-[-6%] top-[6%]" delay={0}>
-                    <ToolbarCard />
-                  </FloatingCard>
-                  <FloatingCard className="right-[-8%] top-[16%]" delay={0.12}>
-                    <PaletteCard locale={locale} />
-                  </FloatingCard>
-                  <FloatingCard className="bottom-[20%] left-[-5%]" delay={0.24}>
-                    <VectorCard />
-                  </FloatingCard>
-                  <FloatingCard className="bottom-[8%] right-[-7%]" delay={0.36}>
-                    <ImageCard />
-                  </FloatingCard>
-                </motion.div>
-              </motion.div>
-            </motion.div>
+              <div className="akv-float-slow absolute left-[-6%] top-[6%]">
+                <ToolbarCard />
+              </div>
+              <div className="akv-float-desktop absolute right-[-8%] top-[16%]" style={{ animationDelay: '0.6s' }}>
+                <PaletteCard locale={locale} />
+              </div>
+              <div className="akv-float-slow absolute bottom-[20%] left-[-5%]" style={{ animationDelay: '1.2s' }}>
+                <VectorCard />
+              </div>
+              <div className="akv-float-desktop absolute bottom-[8%] right-[-7%]" style={{ animationDelay: '1.8s' }}>
+                <ImageCard />
+              </div>
+            </div>
           </div>
 
-          {/* --- Right: service highlight cards --- */}
-          <motion.div
-            className="relative z-30 order-3 hidden lg:col-span-4 lg:flex lg:flex-col lg:items-end lg:gap-4"
-            initial={reduce ? false : { opacity: 0, y: 30 }}
-            animate={contentVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.15, ease: easeOut }}
-          >
+          {/* --- Right: service highlight cards linking to commercial service pages --- */}
+          <div className="relative z-30 order-3 hidden lg:col-span-4 lg:flex lg:flex-col lg:items-end lg:gap-4">
             <HighlightCard
-              href="#portofolio"
+              to={`/layanan/jasa-desain-grafis-poster${qSuffix}`}
               icon="palette"
               title={t(locale, 'hero.card1.title')}
               desc={t(locale, 'hero.card1.desc')}
-              delay={0.08}
-              visible={contentVisible}
             />
             <HighlightCard
-              href="#layanan"
+              to={`/layanan/jasa-desain-bumper-acara${qSuffix}`}
               icon="film"
               title={t(locale, 'hero.card2.title')}
               desc={t(locale, 'hero.card2.desc')}
-              delay={0.18}
-              visible={contentVisible}
             />
             <HighlightCard
-              href="#portofolio"
+              to={`/layanan/jasa-website-ui-ux${qSuffix}`}
               icon="globe"
               title={t(locale, 'hero.card3.title')}
               desc={t(locale, 'hero.card3.desc')}
-              delay={0.28}
-              visible={contentVisible}
             />
-            <motion.a
+            <a
               href="#layanan"
-              whileHover={reduce ? undefined : { y: -2, scale: 1.02 }}
-              whileTap={reduce ? undefined : { scale: 0.98 }}
-              className="mt-1 inline-flex items-center gap-2 rounded-full border-2 border-akv-navy/10 bg-white/85 px-5 py-2.5 text-sm font-bold text-akv-navy/75 shadow-card backdrop-blur transition-colors hover:border-akv-blue/40 hover:text-akv-blue"
+              className="mt-1 inline-flex items-center gap-2 rounded-full border-2 border-akv-navy/10 bg-white/90 px-5 py-2.5 text-sm font-bold text-akv-navy/75 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-akv-blue/40 hover:text-akv-blue"
             >
               <span>{t(locale, 'hero.serviceCount')}</span>
               <Icon name="arrowRight" size={14} />
-            </motion.a>
-          </motion.div>
+            </a>
+          </div>
         </div>
 
         {/* Center bottom CTA: Lihat Portofolio -> #portofolio */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 16 }}
-          animate={contentVisible ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.25, ease: easeOut }}
-          className="relative z-30 mt-5 flex justify-center lg:mt-4"
-        >
-          <motion.a
+        <div className="relative z-30 mt-5 flex justify-center lg:mt-4">
+          <a
             href="#portofolio"
-            whileHover={reduce ? undefined : { y: -2, scale: 1.02 }}
-            whileTap={reduce ? undefined : { scale: 0.98 }}
-            className="btn-secondary !gap-2 !border-akv-blue/30 !bg-white/95 !px-5 !py-2.5 !text-sm shadow-card backdrop-blur hover:!border-akv-blue hover:!text-akv-blue"
+            className="btn-secondary !gap-2 !border-akv-blue/30 !bg-white/95 !px-5 !py-2.5 !text-sm shadow-card hover:!border-akv-blue hover:!text-akv-blue"
           >
             <Icon name="layers" size={16} className="text-akv-blue" />
             <span>{t(locale, 'hero.viewPortfolio')}</span>
             <Icon name="chevronDown" size={15} />
-          </motion.a>
-        </motion.div>
-      </motion.div>
+          </a>
+        </div>
+      </div>
     </section>
   )
 }
 
-/* ---------- shared CTA buttons (desktop: left column, mobile: below Pegi) ---------- */
+/* ---------- shared CTA buttons ---------- */
 
 function CtaButtons({ locale }) {
   return (
@@ -366,7 +300,7 @@ function TrustBar({ locale, className = '' }) {
   const items = t(locale, 'hero.trust')
   if (!Array.isArray(items)) return null
   return (
-    <ul className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-akv-navy/60 ${className}`}>
+    <ul className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-akv-navy/70 ${className}`}>
       {items.map((text) => (
         <li key={text} className="inline-flex items-center gap-1.5">
           <Icon name="check" size={13} strokeWidth={2.6} className="text-akv-blue" />
@@ -377,45 +311,23 @@ function TrustBar({ locale, className = '' }) {
   )
 }
 
-/* ---------- decorative sub-components (all pure HTML/SVG) ---------- */
-
-function FloatingCard({ children, className = '', delay = 0 }) {
-  const reduce = useReducedMotion()
-  return (
-    <motion.div
-      className={`absolute ${className}`}
-      initial={reduce ? false : { opacity: 0, y: 24, scale: 0.9 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.5, delay, ease: easeOut }}
-    >
-      <motion.div
-        animate={reduce ? {} : { y: [0, -8, 0] }}
-        transition={{ duration: 5 + delay * 4, repeat: Infinity, ease: 'easeInOut', delay: delay * 2 }}
-      >
-        {children}
-      </motion.div>
-    </motion.div>
-  )
-}
+/* ---------- decorative sub-components ---------- */
 
 function panelBase() {
-  return 'rounded-2xl border-2 border-akv-navy/10 bg-white/95 shadow-panel backdrop-blur'
+  return 'rounded-2xl border-2 border-akv-navy/10 bg-white/95 shadow-panel'
 }
 
 function BrowserPanel() {
-  const reduce = useReducedMotion()
   return (
     <div className={`${panelBase()} overflow-hidden`}>
-      {/* browser chrome */}
       <div className="flex items-center gap-2 border-b border-akv-light bg-akv-pale/80 px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-akv-sky" />
         <span className="h-2.5 w-2.5 rounded-full bg-akv-blue/50" />
         <span className="h-2.5 w-2.5 rounded-full bg-akv-royal/40" />
-        <div className="ml-3 flex h-6 flex-1 items-center rounded-full bg-white px-3 text-[10px] font-semibold tracking-wide text-akv-navy/45">
+        <div className="ml-3 flex h-6 flex-1 items-center rounded-full bg-white px-3 text-[10px] font-semibold tracking-wide text-akv-navy/55">
           akv.zakariamp.id
         </div>
       </div>
-      {/* canvas area */}
       <div className="relative grid grid-cols-[44px_1fr] gap-0">
         <div className="flex flex-col items-center gap-3 border-r border-akv-light py-4 text-akv-navy/55">
           <Icon name="pen" size={16} />
@@ -425,12 +337,7 @@ function BrowserPanel() {
           <Icon name="image" size={16} />
         </div>
         <div className="relative h-36 bg-[radial-gradient(circle,rgba(30,60,143,0.08)_1px,transparent_1px)] [background-size:14px_14px] md:h-[10.5rem]">
-          {/* artboard with selection */}
-          <motion.div
-            animate={reduce ? {} : { scale: [1, 1.03, 1] }}
-            transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute left-1/2 top-1/2 h-24 w-40 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-dashed border-akv-blue/70 bg-akv-light/40 md:h-32 md:w-52"
-          >
+          <div className="absolute left-1/2 top-1/2 h-24 w-40 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-dashed border-akv-blue/70 bg-akv-light/40 md:h-32 md:w-52">
             <span className="absolute -left-1 -top-1 h-2 w-2 rounded-sm border border-akv-blue bg-white" />
             <span className="absolute -right-1 -top-1 h-2 w-2 rounded-sm border border-akv-blue bg-white" />
             <span className="absolute -bottom-1 -left-1 h-2 w-2 rounded-sm border border-akv-blue bg-white" />
@@ -438,7 +345,7 @@ function BrowserPanel() {
             <span className="absolute -top-3 left-2 rounded bg-akv-blue px-1.5 py-0.5 text-[8px] font-extrabold tracking-wider text-white">
               800×600
             </span>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>
@@ -462,7 +369,7 @@ function ToolbarCard() {
 function PaletteCard({ locale }) {
   return (
     <div className={`${panelBase()} px-3.5 py-3`}>
-      <p className="mb-2 text-[11px] font-bold text-akv-navy/55">
+      <p className="mb-2 text-[11px] font-bold text-akv-navy/65">
         {t(locale, 'hero.paletteLabel')}
       </p>
       <div className="flex gap-1.5">
@@ -477,18 +384,14 @@ function PaletteCard({ locale }) {
 }
 
 function VectorCard() {
-  const reduce = useReducedMotion()
   return (
     <div className={`${panelBase()} px-3.5 py-3`}>
       <svg width="84" height="45" viewBox="0 0 104 56" fill="none" aria-hidden="true">
-        <motion.path
+        <path
           d="M8 44 C 32 8 66 8 96 36"
           stroke="#0B5CFF"
           strokeWidth="2.5"
           strokeLinecap="round"
-          initial={reduce ? false : { pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 1.4, delay: 0.4, ease: easeOut }}
         />
         <line x1="8" y1="44" x2="30" y2="16" stroke="#7FAEE8" strokeWidth="1.5" strokeDasharray="3 3" />
         <line x1="96" y1="36" x2="70" y2="12" stroke="#7FAEE8" strokeWidth="1.5" strokeDasharray="3 3" />
@@ -515,24 +418,19 @@ function ImageCard() {
   )
 }
 
-function HighlightCard({ href = '#layanan', icon, title, desc, delay = 0, visible = true }) {
-  const reduce = useReducedMotion()
+function HighlightCard({ to, icon, title, desc }) {
   return (
-    <motion.a
-      href={href}
-      initial={reduce ? false : { opacity: 0, x: 24 }}
-      animate={visible ? { opacity: 1, x: 0 } : {}}
-      transition={{ duration: 0.5, delay: reduce ? 0 : delay, ease: easeOut }}
-      whileHover={reduce ? undefined : { x: -4, y: -3 }}
-      className="group flex w-64 items-center gap-3 rounded-card border-2 border-akv-navy/10 bg-white/90 p-3.5 shadow-card backdrop-blur transition-colors duration-200 hover:border-akv-blue/45 hover:shadow-card-hover"
+    <Link
+      to={to}
+      className="group flex w-64 items-center gap-3 rounded-card border-2 border-akv-navy/10 bg-white/95 p-3.5 shadow-card transition-all duration-150 hover:-translate-x-1 hover:-translate-y-0.5 hover:border-akv-blue/45 hover:shadow-card-hover"
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-akv-light text-akv-blue transition-transform duration-200 group-hover:scale-110 group-hover:rotate-[-6deg] group-hover:bg-akv-blue group-hover:text-white">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-akv-light text-akv-blue transition-transform duration-150 group-hover:scale-105 group-hover:bg-akv-blue group-hover:text-white">
         <Icon name={icon} size={20} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-extrabold text-akv-navy transition-colors group-hover:text-akv-blue">{title}</span>
-        <span className="block truncate text-xs font-medium text-akv-navy/60">{desc}</span>
+        <span className="block truncate text-xs font-medium text-akv-navy/65">{desc}</span>
       </span>
-    </motion.a>
+    </Link>
   )
 }

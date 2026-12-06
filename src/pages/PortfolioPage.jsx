@@ -153,7 +153,10 @@ export default function PortfolioPage() {
   const filters = t(locale, 'portfolio.filters')
   const filterAll = filters[0]
   const [active, setActive] = useState(filterAll)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => {
+    if (typeof window === 'undefined') return ''
+    return new URLSearchParams(window.location.search).get('q') || ''
+  })
   const [viewMode, setViewMode] = useState('folder')
   const [openFolder, setOpenFolder] = useState(null)
   const [selectedItem, setSelectedItem] = useState(null)
