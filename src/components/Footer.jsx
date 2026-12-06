@@ -73,6 +73,22 @@ export default function Footer() {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    to={locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'}
+                    className="text-xs sm:text-sm font-bold text-akv-blue transition-colors duration-200 hover:underline"
+                  >
+                    {locale === 'en' ? 'Bumper Order Form' : 'Form Order Bumper'}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to={locale === 'en' ? '/lacak-order?locale=en' : '/lacak-order'}
+                    className="text-xs sm:text-sm font-bold text-akv-blue transition-colors duration-200 hover:underline"
+                  >
+                    {locale === 'en' ? 'Track Order' : 'Lacak Order'}
+                  </Link>
+                </li>
               </ul>
             </motion.nav>
 

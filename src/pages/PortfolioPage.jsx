@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Icon from '../components/ui/Icon.jsx'
 import { portfolioFolders as DEFAULT_FOLDERS } from '../data/site.js'
-import { waLink } from '../data/store.js'
+import { useContent, waLink } from '../data/store.js'
 import { useLocale, setLocale, t } from '../data/i18n.js'
 import { usePageSeo } from '../utils/seo.js'
 import { getMediaBadge, PortfolioModal, useLocalizedPortfolio } from '../components/Portfolio.jsx'
+
+const PromoPopup = lazy(() => import('../components/PromoPopup.jsx'))
 
 function computeYearSpan(items) {
   const years = [...new Set(items.map((it) => String(it.year || '').trim()).filter(Boolean))].sort()
@@ -145,6 +147,7 @@ export default function PortfolioPage() {
   const locale = useLocale()
   const isEn = locale === 'en'
   const reduce = useReducedMotion()
+  const { promoPopups } = useContent()
   const portfolioItems = useLocalizedPortfolio(locale)
 
   const filters = t(locale, 'portfolio.filters')
@@ -692,6 +695,9 @@ export default function PortfolioPage() {
       </main>
 
       <PortfolioModal item={selectedItem} locale={locale} onClose={() => setSelectedItem(null)} />
+      <Suspense fallback={null}>
+        <PromoPopup promos={promoPopups} locale={locale} suppressed={Boolean(selectedItem)} />
+      </Suspense>
     </div>
   )
 }

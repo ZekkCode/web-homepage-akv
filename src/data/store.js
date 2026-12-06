@@ -16,6 +16,7 @@ import {
   testimonials as defaultTestimonials,
   faqs as defaultFaqs,
   teamMembers as defaultTeam,
+  promoPopups as defaultPromoPopups,
 } from './site.js'
 
 const STORAGE_KEY = 'akv-content'
@@ -30,6 +31,7 @@ const defaults = () => ({
   testimonials: defaultTestimonials.map((t) => ({ ...t })),
   faqs: defaultFaqs.map((f) => ({ ...f })),
   teamMembers: defaultTeam.map((m) => ({ ...m })),
+  promoPopups: defaultPromoPopups.map((p) => ({ ...p })),
 })
 
 const LEGACY_SERVICE_TITLES = [
@@ -149,6 +151,29 @@ function normalizePackages(items) {
   }))
 }
 
+function normalizePromoPopups(items) {
+  return items
+    .map((p, idx) => {
+      const fallback = defaultPromoPopups[idx] || defaultPromoPopups[0]
+      const intervalNum = Number(p.interval_minutes ?? p.intervalMinutes ?? fallback?.interval_minutes ?? 5)
+      const sortNum = Number(p.sort_order ?? p.sortOrder ?? idx + 1)
+      return {
+        id: p.id ?? idx + 1,
+        badge_id: String(p.badge_id ?? p.badgeId ?? fallback?.badge_id ?? 'Promo AKV').trim(),
+        badge_en: String(p.badge_en ?? p.badgeEn ?? fallback?.badge_en ?? 'AKV Promo').trim(),
+        title_id: String(p.title_id ?? p.titleId ?? fallback?.title_id ?? 'Promo AKV').trim(),
+        title_en: String(p.title_en ?? p.titleEn ?? fallback?.title_en ?? 'AKV Promo').trim(),
+        cta_href: String(p.cta_href ?? p.ctaHref ?? fallback?.cta_href ?? '#kontak').trim(),
+        image_url: String(p.image_url ?? p.imageUrl ?? fallback?.image_url ?? '/assets/promo-bumper.webp').trim(),
+        interval_minutes: Number.isFinite(intervalNum) ? Math.min(1440, Math.max(1, Math.round(intervalNum))) : 5,
+        open_in_new_tab: p.open_in_new_tab !== undefined ? Boolean(p.open_in_new_tab) : true,
+        sort_order: Number.isFinite(sortNum) ? sortNum : idx + 1,
+        published: p.published !== undefined ? Boolean(p.published) : true,
+      }
+    })
+    .sort((a, b) => a.sort_order - b.sort_order)
+}
+
 /** Attempt load from localStorage (offline cache). */
 function loadLocal() {
   try {
@@ -172,6 +197,9 @@ function loadLocal() {
           ? normalizePackages(saved.pricingPackages)
           : base.pricingPackages,
       faqs: Array.isArray(saved.faqs) && saved.faqs.length > 0 ? saved.faqs : base.faqs,
+      promoPopups: Array.isArray(saved.promoPopups)
+        ? normalizePromoPopups(saved.promoPopups)
+        : base.promoPopups,
     }
   } catch {
     return defaults()
@@ -213,8 +241,8 @@ async function fetchRest(path) {
   }
 }
 
-async function fetchTableSafe(table) {
-  const data = await fetchRest(`${table}?select=*&order=id`)
+async function fetchTableSafe(table, order = 'id') {
+  const data = await fetchRest(`${table}?select=*&order=${order}`)
   return Array.isArray(data) && data.length > 0 ? data : null
 }
 
@@ -227,7 +255,7 @@ async function fetchContactSafe() {
 
 /** Fetch semua data publik dari Supabase secara independen, fallback per tabel ke static/local. */
 export async function hydrate() {
-  const [contact, services, portfolioItems, testimonials, teamMembers, pricingPackages, faqs] =
+  const [contact, services, portfolioItems, testimonials, teamMembers, pricingPackages, faqs, promoPopups] =
     await Promise.all([
       fetchContactSafe(),
       fetchTableSafe('services'),
@@ -236,6 +264,7 @@ export async function hydrate() {
       fetchTableSafe('team_members'),
       fetchTableSafe('pricing_packages'),
       fetchTableSafe('faqs'),
+      fetchTableSafe('promo_popups', 'sort_order.asc,id.asc'),
     ])
 
   const next = { ...cache }
@@ -267,6 +296,10 @@ export async function hydrate() {
   }
   if (faqs) {
     next.faqs = faqs.map(({ question, answer }) => ({ question, answer }))
+    changed = true
+  }
+  if (promoPopups) {
+    next.promoPopups = normalizePromoPopups(promoPopups)
     changed = true
   }
 
@@ -433,6 +466,25 @@ export async function saveContent(partial) {
       }))
       const r = await replaceTable(supabase, 'faqs', rows)
       if (!r.ok) warnings.push('Tabel faqs belum ada di Supabase (tersimpan di lokal). Jalankan supabase/setup.sql.')
+    }
+
+    if (partial.promoPopups) {
+      const rows = partial.promoPopups.map((p, i) => ({
+        id: i + 1,
+        badge_id: p.badge_id || 'Promo AKV',
+        badge_en: p.badge_en || 'AKV Promo',
+        title_id: p.title_id || 'Promo AKV',
+        title_en: p.title_en || 'AKV Promo',
+        cta_href: p.cta_href || '#kontak',
+        image_url: p.image_url || '/assets/promo-bumper.webp',
+        interval_minutes: Math.min(1440, Math.max(1, Math.round(Number(p.interval_minutes) || 5))),
+        open_in_new_tab: p.open_in_new_tab !== undefined ? Boolean(p.open_in_new_tab) : true,
+        sort_order: i + 1,
+        published: p.published !== undefined ? Boolean(p.published) : true,
+      }))
+      const r = await replaceTable(supabase, 'promo_popups', rows)
+      if (!r.ok)
+        warnings.push('Tabel promo_popups belum ada di Supabase (tersimpan di lokal). Jalankan supabase/setup.sql.')
     }
   } catch {
     warnings.push('Supabase sedang tidak terjangkau, perubahan tersimpan di browser lokal.')

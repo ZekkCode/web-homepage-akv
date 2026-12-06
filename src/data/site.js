@@ -754,3 +754,34 @@ export const teamMembers = [
     url: 'https://lianurkhasanah.my.id',
   },
 ]
+
+export const promoPopups = [
+  {
+    id: 1,
+    badge_id: 'Promo Desain Bumper',
+    badge_en: 'Event Bumper Promo',
+    title_id: 'Promo Jasa Desain Bumper Acara Mulai 30K',
+    title_en: 'Event Bumper Design Promo Starting From 30K',
+    cta_href:
+      'https://wa.me/62881081772005?text=Halo%20AKV!%20Saya%20mau%20klaim%20promo%20Jasa%20Desain%20Bumper%20Acara%20mulai%2030K.',
+    image_url: '/assets/promo-bumper.webp',
+    interval_minutes: 5,
+    open_in_new_tab: true,
+    sort_order: 1,
+    published: true,
+  },
+  {
+    id: 2,
+    badge_id: 'Promo Editing Video',
+    badge_en: 'Video Editing Promo',
+    title_id: 'Promo Jasa Editing Video & Reels Mulai 30K',
+    title_en: 'Video & Reels Editing Promo Starting From 30K',
+    cta_href:
+      'https://wa.me/62881081772005?text=Halo%20AKV!%20Saya%20mau%20klaim%20promo%20Jasa%20Editing%20Video%20mulai%2030K.',
+    image_url: '/assets/promo-video.webp',
+    interval_minutes: 5,
+    open_in_new_tab: true,
+    sort_order: 2,
+    published: true,
+  },
+]

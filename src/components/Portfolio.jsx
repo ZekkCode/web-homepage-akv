@@ -267,7 +267,7 @@ export function PortfolioModal({ item, locale, onClose }) {
   )
 }
 
-export default function Portfolio() {
+export default function Portfolio({ onModalChange }) {
   const locale = useLocale()
   const reduce = useReducedMotion()
   const portfolioItems = useLocalizedPortfolio(locale)
@@ -276,6 +276,10 @@ export default function Portfolio() {
   const filterAll = filters[0]
   const [active, setActive] = useState(filterAll)
   const [selectedItem, setSelectedItem] = useState(null)
+
+  useEffect(() => {
+    onModalChange?.(Boolean(selectedItem))
+  }, [selectedItem, onModalChange])
 
   useEffect(() => {
     setActive(filterAll)

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import Reveal from './ui/Reveal.jsx'
 import Icon from './ui/Icon.jsx'
 import EdgeAsset from './ui/EdgeAsset.jsx'
@@ -42,6 +43,13 @@ export default function CtaSection() {
                     {t(locale, 'cta.btn1')}
                     <Icon name="arrowRight" size={14} />
                   </a>
+                  <Link
+                    to={locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/20 active:translate-y-0 active:scale-[0.98] sm:min-h-[48px] sm:border-2 sm:px-6 sm:py-3.5 sm:text-base"
+                  >
+                    <Icon name="film" size={15} />
+                    {locale === 'en' ? 'Bumper Order Form' : 'Form Order Bumper'}
+                  </Link>
                   <a
                     href={`mailto:${contact.email}`}
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/30 px-4 py-2 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/10 active:translate-y-0 active:scale-[0.98] sm:min-h-[48px] sm:border-2 sm:px-7 sm:py-3.5 sm:text-base"

@@ -131,6 +131,121 @@
   }
 }
 
+/* Recurring Promo Popup Template (Pure 4:5 Clickable Poster - AKV Palette) */
+.promo-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(13, 27, 61, 0.64);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: akvPromoFadeIn 180ms ease-out;
+}
+
+.promo-popup-card {
+  position: relative;
+  width: min(88vw, 380px, calc(85dvh * 0.8));
+  aspect-ratio: 4 / 5;
+  background: #0d1b3d;
+  border-radius: 18px;
+  border: 1px solid rgba(127, 174, 232, 0.26);
+  overflow: hidden;
+  box-shadow:
+    0 28px 64px -16px rgba(13, 27, 61, 0.62),
+    0 8px 24px -8px rgba(11, 92, 255, 0.28);
+  animation: akvPromoPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.promo-popup-close {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  min-height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(127, 174, 232, 0.45);
+  opacity: 0.28;
+  cursor: pointer;
+  transition: opacity 160ms ease, color 160ms ease;
+}
+
+.promo-popup-close:hover {
+  opacity: 0.56;
+  color: #dcebff;
+}
+
+.promo-popup-close:focus-visible {
+  outline: 1px solid rgba(11, 92, 255, 0.72);
+  outline-offset: 2px;
+  opacity: 0.92;
+}
+
+.promo-popup-poster-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+}
+
+.promo-popup-poster-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  animation: akvPromoSwapIn 240ms ease-out;
+}
+
+@keyframes akvPromoFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes akvPromoPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes akvPromoSwapIn {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-popup-backdrop,
+  .promo-popup-card,
+  .promo-popup-poster-img {
+    animation: none;
+  }
+}
+
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;

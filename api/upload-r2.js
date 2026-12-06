@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 
 const MAX_BYTES = 4 * 1024 * 1024 // 4 MB (di bawah limit 4.5 MB Vercel Function)
-const ALLOWED_FOLDERS = new Set(['portfolio', 'team', 'assets'])
+const ALLOWED_FOLDERS = new Set(['portfolio', 'promos', 'team', 'assets'])
 const DEFAULT_ADMIN_EMAILS = ['zakariamujur6@gmail.com']
 
 function getAllowedAdminEmails() {

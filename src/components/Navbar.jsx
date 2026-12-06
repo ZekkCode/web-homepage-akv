@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useContent, waLink } from '../data/store.js'
 import { useLocale, t, setLocale } from '../data/i18n.js'
@@ -82,11 +83,18 @@ export default function Navbar({ visible }) {
             >
               {t(locale, 'lang.switch')}
             </button>
+            <Link
+              to={locale === 'en' ? '/lacak-order?locale=en' : '/lacak-order'}
+              className="hidden whitespace-nowrap items-center gap-1.5 rounded-full border-2 border-akv-navy/12 bg-white px-3.5 py-2 text-xs font-extrabold text-akv-navy/80 transition-colors hover:border-akv-blue hover:text-akv-blue lg:inline-flex"
+            >
+              <Icon name="clock" size={14} className="text-akv-blue" />
+              {locale === 'en' ? 'Track Order' : 'Lacak Order'}
+            </Link>
             <a
               href={waLink(t(locale, 'wa.default'))}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary hidden !px-5 !py-2.5 !text-sm lg:inline-flex"
+              className="btn-primary hidden whitespace-nowrap !px-5 !py-2.5 !text-sm lg:inline-flex"
             >
               {t(locale, 'nav.startProject')}
             </a>
@@ -127,6 +135,24 @@ export default function Navbar({ visible }) {
                     </a>
                   </li>
                 ))}
+                <li className="mt-1 grid grid-cols-2 gap-2">
+                  <Link
+                    to={locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-akv-blue/25 bg-akv-pale px-3 py-2 text-xs font-extrabold text-akv-blue"
+                  >
+                    <Icon name="film" size={15} />
+                    {locale === 'en' ? 'Order Bumper' : 'Form Bumper'}
+                  </Link>
+                  <Link
+                    to={locale === 'en' ? '/lacak-order?locale=en' : '/lacak-order'}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-akv-navy/12 bg-white px-3 py-2 text-xs font-extrabold text-akv-navy"
+                  >
+                    <Icon name="clock" size={15} className="text-akv-blue" />
+                    {locale === 'en' ? 'Track Order' : 'Lacak Order'}
+                  </Link>
+                </li>
                 <li className="mt-2">
                   <a
                     href={waLink(t(locale, 'wa.default'))}

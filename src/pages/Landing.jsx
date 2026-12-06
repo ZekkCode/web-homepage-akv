@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import useLenis from '../hooks/useLenis.js'
+import { useContent } from '../data/store.js'
 import { useLocale, t } from '../data/i18n.js'
 import { usePageSeo } from '../utils/seo.js'
 import Navbar from '../components/Navbar.jsx'
@@ -18,10 +19,13 @@ import CtaSection from '../components/CtaSection.jsx'
 import Footer from '../components/Footer.jsx'
 import FloatingWa from '../components/FloatingWa.jsx'
 
+const PromoPopup = lazy(() => import('../components/PromoPopup.jsx'))
+
 export default function Landing() {
   // Lenis smooth scroll + GSAP ScrollTrigger sync (khusus landing)
   useLenis()
   const locale = useLocale()
+  const { promoPopups } = useContent()
   const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
 
   usePageSeo({
@@ -33,6 +37,7 @@ export default function Landing() {
 
   // Navbar muncul saat logo intro merapat ke atas (fase 2) atau langsung jika intro sudah pernah dilihat
   const [navVisible, setNavVisible] = useState(false)
+  const [portfolioModalOpen, setPortfolioModalOpen] = useState(false)
 
   const handleHeroPhase = useCallback((phase) => {
     if (phase >= 2) setNavVisible(true)
@@ -54,7 +59,7 @@ export default function Landing() {
         <Services />
         <TapeDivider />
         <Pricing />
-        <Portfolio />
+        <Portfolio onModalChange={setPortfolioModalOpen} />
         <Process />
         <WhyAkv />
         <Testimonials />
@@ -63,6 +68,13 @@ export default function Landing() {
       </main>
       <Footer />
       <FloatingWa />
+      <Suspense fallback={null}>
+        <PromoPopup
+          promos={promoPopups}
+          locale={locale}
+          suppressed={!navVisible || portfolioModalOpen}
+        />
+      </Suspense>
     </>
   )
 }

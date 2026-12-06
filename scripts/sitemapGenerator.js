@@ -57,6 +57,8 @@ export function generateMainSitemap(baseUrl = 'https://akv.zakariamp.id') {
     { loc: `${cleanBase}/?locale=en`, priority: '0.9', changefreq: 'weekly', withAlternates: true },
     { loc: `${cleanBase}/portofolio`, priority: '0.9', changefreq: 'weekly', withAlternates: false },
     { loc: `${cleanBase}/portofolio?locale=en`, priority: '0.8', changefreq: 'weekly', withAlternates: false },
+    { loc: `${cleanBase}/order-bumper`, priority: '0.8', changefreq: 'monthly', withAlternates: false },
+    { loc: `${cleanBase}/lacak-order`, priority: '0.7', changefreq: 'monthly', withAlternates: false },
     { loc: `${cleanBase}/syarat-ketentuan`, priority: '0.5', changefreq: 'monthly', withAlternates: false },
     { loc: `${cleanBase}/privasi`, priority: '0.5', changefreq: 'monthly', withAlternates: false },
   ]

@@ -6,6 +6,8 @@ const TABS = [
   { id: 'layanan', label: 'Layanan', icon: 'palette' },
   { id: 'paket', label: 'Paket', icon: 'tag' },
   { id: 'portofolio', label: 'Portofolio', icon: 'image' },
+  { id: 'promo', label: 'Promo Popup', icon: 'megaphone' },
+  { id: 'orders', label: 'Order Bumper', icon: 'film' },
   { id: 'testimoni', label: 'Testimoni', icon: 'chat' },
   { id: 'faq', label: 'FAQ', icon: 'helpCircle' },
   { id: 'tim', label: 'Tim', icon: 'badge' },

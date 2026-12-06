@@ -7,8 +7,21 @@ import { formatBytes } from '../utils/imageWebp.js'
 import LoginForm from '../admin/LoginForm.jsx'
 import Sidebar from '../admin/Sidebar.jsx'
 import Icon from '../components/ui/Icon.jsx'
+import PromoPopup from '../components/PromoPopup.jsx'
 import { portfolioFilters, portfolioFolders } from '../data/site.js'
-import { resetContent, saveContent, useContent, useContentSyncVersion } from '../data/store.js'
+import { resetContent, saveContent, useContent, useContentSyncVersion, waLink } from '../data/store.js'
+import {
+  BUMPER_STAGES,
+  BUMPER_TYPE_OPTIONS,
+  DURATION_OPTIONS,
+  SCREEN_RATIO_OPTIONS,
+  VISUAL_STYLE_OPTIONS,
+  adminCreateManualOrder,
+  adminDeleteBumperOrder,
+  adminFetchBumperOrders,
+  adminUpdateBumperOrder,
+  buildAdminWaUpdateLink,
+} from '../utils/bumperOrders.js'
 
 const ICON_OPTIONS = [
   'palette', 'badge', 'file', 'globe', 'sparkles', 'film', 'video', 'megaphone',
@@ -70,6 +83,8 @@ function Dashboard({ onLogout }) {
         {tab === 'layanan' && <ServicesPanel key={`layanan-${resetTick}`} />}
         {tab === 'paket' && <PricingPanel key={`paket-${resetTick}`} />}
         {tab === 'portofolio' && <PortfolioPanel key={`portofolio-${resetTick}`} />}
+        {tab === 'promo' && <PromoPopupPanel key={`promo-${resetTick}`} />}
+        {tab === 'orders' && <BumperOrdersPanel key={`orders-${resetTick}`} />}
         {tab === 'testimoni' && <TestimonialsPanel key={`testimoni-${resetTick}`} />}
         {tab === 'faq' && <FaqPanel key={`faq-${resetTick}`} />}
         {tab === 'tim' && <TeamPanel key={`tim-${resetTick}`} />}
@@ -439,10 +454,18 @@ function PricingPanel() {
 
 /* ---------- uploader Cloudflare R2 + kompres WebP ---------- */
 
-function R2ImageField({ value, onChange }) {
+function R2ImageField({
+  value,
+  onChange,
+  folder = 'portfolio',
+  defaultWatermark = true,
+  previewClass = 'h-24 w-32',
+  placeholder = 'https://cdn.akv.zakariamp.id/portfolio/...',
+  label = 'URL gambar thumbnail (terisi otomatis dari R2 atau tempel manual)',
+}) {
   const inputRef = useRef(null)
   const [busy, setBusy] = useState(false)
-  const [watermark, setWatermark] = useState(true)
+  const [watermark, setWatermark] = useState(defaultWatermark)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [stats, setStats] = useState(null)
@@ -455,7 +478,7 @@ function R2ImageField({ value, onChange }) {
     const previousUrl = value
     try {
       const result = await uploadImageToR2(file, {
-        folder: 'portfolio',
+        folder,
         watermark,
         onStatus: (msg) => setStatus(msg),
       })
@@ -488,11 +511,11 @@ function R2ImageField({ value, onChange }) {
         {value ? (
           <img
             src={value}
-            alt="Pratinjau portofolio"
-            className="h-24 w-32 shrink-0 rounded-lg border border-akv-navy/10 bg-white object-cover"
+            alt="Pratinjau gambar"
+            className={`${previewClass} shrink-0 rounded-lg border border-akv-navy/10 bg-white object-cover`}
           />
         ) : (
-          <div className="flex h-24 w-32 shrink-0 flex-col items-center justify-center rounded-lg border-2 border-dashed border-akv-navy/15 bg-white text-akv-navy/35">
+          <div className={`flex ${previewClass} shrink-0 flex-col items-center justify-center rounded-lg border-2 border-dashed border-akv-navy/15 bg-white text-akv-navy/35`}>
             <Icon name="image" size={20} />
             <span className="mt-1 text-[10px] font-bold uppercase">Kosong</span>
           </div>
@@ -557,11 +580,11 @@ function R2ImageField({ value, onChange }) {
         </p>
       )}
 
-      <Field label="URL gambar thumbnail (terisi otomatis dari R2 atau tempel manual)">
+      <Field label={label}>
         <input
           className={inputCls}
           value={value ?? ''}
-          placeholder="https://cdn.akv.zakariamp.id/portfolio/..."
+          placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
         />
       </Field>
@@ -798,6 +821,653 @@ function FaqPanel() {
         )}
       />
     </PanelShell>
+  )
+}
+
+/* ---------- panel promo popup 4:5 ---------- */
+
+function PromoPopupPanel() {
+  const { promoPopups } = useContent()
+  const [items, setItems, markClean] = useSyncedDraft(promoPopups, (list) =>
+    (Array.isArray(list) ? list : []).map((p) => ({ ...p }))
+  )
+  const { saved, warning, handleSave } = useSaveState(markClean)
+  const [previewPromo, setPreviewPromo] = useState(null)
+
+  return (
+    <>
+      <PanelShell
+        title="Promo Popup (4:5)"
+        hint="Kelola poster promo vertikal rasio 4:5 yang tampil bergantian di Beranda dan /portofolio. Uji langsung lewat tombol Preview Popup atau buka /?preview_promo=1."
+        saved={saved}
+        warning={warning}
+        onSave={() =>
+          handleSave({
+            promoPopups: items.map((it, i) => ({
+              ...it,
+              id: i + 1,
+              sort_order: i + 1,
+              badge_id: it.badge_id?.trim() || 'Promo AKV',
+              badge_en: it.badge_en?.trim() || 'AKV Promo',
+              title_id: it.title_id?.trim() || `Promo AKV #${i + 1}`,
+              title_en: it.title_en?.trim() || `AKV Promo #${i + 1}`,
+              cta_href: it.cta_href?.trim() || waLink('Halo AKV! Saya mau klaim promo mulai 30K.'),
+              image_url: it.image_url?.trim() || '/assets/promo-bumper.webp',
+              interval_minutes: Math.min(1440, Math.max(1, Math.round(Number(it.interval_minutes) || 5))),
+              open_in_new_tab: it.open_in_new_tab !== false,
+              published: it.published !== false,
+            })),
+          })
+        }
+      >
+        <CrudList
+          items={items}
+          setItems={setItems}
+          addLabel="Tambah poster promo"
+          makeNew={() => ({
+            badge_id: 'Promo AKV',
+            badge_en: 'AKV Promo',
+            title_id: '',
+            title_en: '',
+            cta_href: waLink('Halo AKV! Saya mau klaim promo jasa desain & video mulai 30K.'),
+            image_url: '/assets/promo-bumper.webp',
+            interval_minutes: 5,
+            open_in_new_tab: true,
+            published: true,
+          })}
+          renderFields={(item, patch) => (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-akv-pale/70 px-3.5 py-2.5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-akv-navy">
+                    <input
+                      type="checkbox"
+                      checked={item.published !== false}
+                      onChange={(e) => patch({ published: e.target.checked })}
+                      className="h-4 w-4 accent-akv-blue"
+                    />
+                    Aktif (Tampil di situs)
+                  </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-akv-navy/75">
+                    <input
+                      type="checkbox"
+                      checked={item.open_in_new_tab !== false}
+                      onChange={(e) => patch({ open_in_new_tab: e.target.checked })}
+                      className="h-4 w-4 accent-akv-blue"
+                    />
+                    Buka link di tab baru
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPreviewPromo({ ...item })}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-akv-blue/25 bg-white px-3.5 py-1.5 text-xs font-extrabold text-akv-blue transition-colors hover:border-akv-blue hover:bg-akv-blue hover:text-white"
+                >
+                  <Icon name="eye" size={14} />
+                  Preview Popup 4:5
+                </button>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Judul / Alt Poster (ID)">
+                  <input
+                    className={inputCls}
+                    value={item.title_id || ''}
+                    placeholder="Promo Jasa Desain Bumper Acara Mulai 30K"
+                    onChange={(e) => patch({ title_id: e.target.value })}
+                  />
+                </Field>
+                <Field label="Judul / Alt Poster (EN)">
+                  <input
+                    className={inputCls}
+                    value={item.title_en || ''}
+                    placeholder="Event Bumper Design Promo Starting From 30K"
+                    onChange={(e) => patch({ title_en: e.target.value })}
+                  />
+                </Field>
+                <Field label="Label Singkat (ID)">
+                  <input
+                    className={inputCls}
+                    value={item.badge_id || ''}
+                    placeholder="Promo Desain Bumper"
+                    onChange={(e) => patch({ badge_id: e.target.value })}
+                  />
+                </Field>
+                <Field label="Interval Rotasi (menit)">
+                  <input
+                    type="number"
+                    min={1}
+                    max={1440}
+                    className={inputCls}
+                    value={item.interval_minutes ?? 5}
+                    onChange={(e) => patch({ interval_minutes: Number(e.target.value) || 5 })}
+                  />
+                </Field>
+                <div className="sm:col-span-2">
+                  <Field label="Link Tujuan Saat Poster Diklik (WhatsApp / URL)">
+                    <input
+                      className={inputCls}
+                      value={item.cta_href || ''}
+                      placeholder="https://wa.me/62881081772005?text=..."
+                      onChange={(e) => patch({ cta_href: e.target.value })}
+                    />
+                  </Field>
+                </div>
+                <div className="sm:col-span-2">
+                  <R2ImageField
+                    value={item.image_url || ''}
+                    onChange={(url) => patch({ image_url: url })}
+                    folder="promos"
+                    defaultWatermark={false}
+                    previewClass="h-32 w-[102px]"
+                    placeholder="https://cdn.akv.zakariamp.id/promos/..."
+                    label="URL Poster 4:5 (disarankan rasio 4:5 mis. 880x1100 atau 1080x1350 WebP)"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        />
+      </PanelShell>
+
+      <PromoPopup
+        promo={previewPromo}
+        locale="id"
+        forceOpen={Boolean(previewPromo)}
+        onClosePreview={() => setPreviewPromo(null)}
+      />
+    </>
+  )
+}
+
+/* ---------- panel order bumper & lacak kode ---------- */
+
+function BumperOrdersPanel() {
+  const [orders, setOrders] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [notice, setNotice] = useState('')
+  const [warning, setWarning] = useState('')
+  const [filterStage, setFilterStage] = useState('all')
+  const [query, setQuery] = useState('')
+  const [showManualForm, setShowManualForm] = useState(false)
+  const [savingCode, setSavingCode] = useState('')
+  const [copiedCode, setCopiedCode] = useState('')
+
+  const [manual, setManual] = useState({
+    buyer_name: '',
+    buyer_whatsapp: '',
+    organization: '',
+    event_name: '',
+    event_date: '',
+    deadline_date: '',
+    bumper_type: BUMPER_TYPE_OPTIONS[0],
+    screen_ratio: SCREEN_RATIO_OPTIONS[0],
+    duration: DURATION_OPTIONS[1],
+    visual_style: VISUAL_STYLE_OPTIONS[0],
+    color_palette: '',
+    must_include_text: '',
+    storyboard_flow: '',
+    reference_link: '',
+    assets_drive_link: '',
+    buyer_questions: '',
+    stage_step: 2,
+    estimated_finish: '',
+    admin_notes: 'Order masuk dari WhatsApp, DP terkonfirmasi dan masuk antrean produksi.',
+    admin_reply: '',
+  })
+
+  const reload = async () => {
+    setLoading(true)
+    const res = await adminFetchBumperOrders()
+    setOrders(res.orders || [])
+    setWarning(res.warning || '')
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    reload()
+  }, [])
+
+  const patchOrderLocal = (orderCode, patch) => {
+    setOrders((prev) => prev.map((it) => (it.order_code === orderCode ? { ...it, ...patch } : it)))
+  }
+
+  const handleSaveOrder = async (order) => {
+    setSavingCode(order.order_code)
+    setNotice('')
+    const res = await adminUpdateBumperOrder(order)
+    if (res.warning) setWarning(res.warning)
+    if (res.order) {
+      patchOrderLocal(order.order_code, res.order)
+    }
+    setNotice(`Progres ${order.order_code} tersimpan.`)
+    setSavingCode('')
+    setTimeout(() => setNotice(''), 2500)
+  }
+
+  const handleDeleteOrder = async (orderCode) => {
+    if (!window.confirm(`Hapus order bumper ${orderCode}?`)) return
+    await adminDeleteBumperOrder(orderCode)
+    setOrders((prev) => prev.filter((it) => it.order_code !== orderCode))
+    setNotice(`Order ${orderCode} dihapus.`)
+    setTimeout(() => setNotice(''), 2200)
+  }
+
+  const handleCreateManual = async (e) => {
+    e.preventDefault()
+    if (!manual.buyer_name.trim() || !manual.event_name.trim()) {
+      setWarning('Nama pemesan dan nama acara wajib diisi.')
+      return
+    }
+    const res = await adminCreateManualOrder(manual)
+    if (res.warning) setWarning(res.warning)
+    if (res.order) {
+      setOrders((prev) => [res.order, ...prev])
+      setShowManualForm(false)
+      setNotice(`Order manual dibuat: ${res.order.order_code}`)
+      setManual((prev) => ({
+        ...prev,
+        buyer_name: '',
+        buyer_whatsapp: '',
+        organization: '',
+        event_name: '',
+        event_date: '',
+        deadline_date: '',
+        color_palette: '',
+        must_include_text: '',
+        storyboard_flow: '',
+        reference_link: '',
+        assets_drive_link: '',
+        buyer_questions: '',
+        estimated_finish: '',
+        admin_reply: '',
+      }))
+      setTimeout(() => setNotice(''), 3000)
+    }
+  }
+
+  const handleCopyTrackLink = async (orderCode) => {
+    const url = `${window.location.origin}/lacak-order/${encodeURIComponent(orderCode)}`
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopiedCode(orderCode)
+      setTimeout(() => setCopiedCode(''), 2000)
+    } catch {
+      // Abaikan
+    }
+  }
+
+  const cleanQ = query.trim().toLowerCase()
+  const filtered = orders.filter((ord) => {
+    if (filterStage !== 'all' && Number(ord.stage_step) !== Number(filterStage)) return false
+    if (!cleanQ) return true
+    return (
+      String(ord.order_code || '').toLowerCase().includes(cleanQ) ||
+      String(ord.buyer_name || '').toLowerCase().includes(cleanQ) ||
+      String(ord.event_name || '').toLowerCase().includes(cleanQ) ||
+      String(ord.organization || '').toLowerCase().includes(cleanQ)
+    )
+  })
+
+  return (
+    <div className="max-w-4xl">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-akv-navy">Order Bumper Design</h1>
+          <p className="mt-1 text-sm text-akv-navy/60">
+            Pantau brief buyer dari /order-bumper, buat order manual untuk klien WhatsApp, perbarui 6 tahap progres, dan jawab pertanyaan buyer.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowManualForm((v) => !v)}
+            className="btn-primary !py-2.5 !text-xs sm:!text-sm"
+          >
+            {showManualForm ? 'Tutup Form Manual' : '+ Buat Order Manual'}
+          </button>
+          <button
+            type="button"
+            onClick={reload}
+            className="btn-secondary !py-2.5 !text-xs sm:!text-sm"
+          >
+            Muat Ulang
+          </button>
+        </div>
+      </div>
+
+      {notice && (
+        <div className="mb-4 rounded-xl border border-akv-blue/25 bg-akv-light/70 px-4 py-2.5 text-xs font-extrabold text-akv-blue">
+          {notice}
+        </div>
+      )}
+      {warning && (
+        <div className="mb-4 rounded-xl border border-akv-blue/20 bg-white px-4 py-2.5 text-xs font-semibold text-akv-royal">
+          {warning}
+        </div>
+      )}
+
+      {/* Form Tambah Order Manual (Hybrid WA Workflow) */}
+      {showManualForm && (
+        <form
+          onSubmit={handleCreateManual}
+          className="mb-6 rounded-2xl border-2 border-akv-blue/25 bg-white p-5 shadow-soft"
+        >
+          <h2 className="text-base font-extrabold text-akv-navy">
+            Buat Order Manual (Klien Deal via WhatsApp)
+          </h2>
+          <p className="mt-0.5 text-xs text-akv-navy/60">
+            Kode order format AKV-BLNNN-XXXX akan dibuat otomatis saat disimpan.
+          </p>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <Field label="Nama Pemesan / PIC *">
+              <input
+                required
+                className={inputCls}
+                value={manual.buyer_name}
+                placeholder="Contoh: Nadia Kusuma"
+                onChange={(e) => setManual((m) => ({ ...m, buyer_name: e.target.value }))}
+              />
+            </Field>
+            <Field label="No. WhatsApp Buyer">
+              <input
+                className={inputCls}
+                value={manual.buyer_whatsapp}
+                placeholder="Contoh: 081234567890"
+                onChange={(e) => setManual((m) => ({ ...m, buyer_whatsapp: e.target.value }))}
+              />
+            </Field>
+            <Field label="Instansi / Brand">
+              <input
+                className={inputCls}
+                value={manual.organization}
+                placeholder="Contoh: Poltekkes Tasikmalaya"
+                onChange={(e) => setManual((m) => ({ ...m, organization: e.target.value }))}
+              />
+            </Field>
+            <Field label="Nama Acara / Proyek *">
+              <input
+                required
+                className={inputCls}
+                value={manual.event_name}
+                placeholder="Contoh: Kuliah Tamu Nasional Gizi 2026"
+                onChange={(e) => setManual((m) => ({ ...m, event_name: e.target.value }))}
+              />
+            </Field>
+            <Field label="Jenis Bumper">
+              <select
+                className={inputCls}
+                value={manual.bumper_type}
+                onChange={(e) => setManual((m) => ({ ...m, bumper_type: e.target.value }))}
+              >
+                {BUMPER_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Target Deadline">
+              <input
+                className={inputCls}
+                value={manual.deadline_date}
+                placeholder="Contoh: 18 Des 2026"
+                onChange={(e) => setManual((m) => ({ ...m, deadline_date: e.target.value }))}
+              />
+            </Field>
+            <Field label="Tahap Awal">
+              <select
+                className={inputCls}
+                value={manual.stage_step}
+                onChange={(e) => setManual((m) => ({ ...m, stage_step: Number(e.target.value) }))}
+              >
+                {BUMPER_STAGES.map((st) => (
+                  <option key={st.step} value={st.step}>{st.step}. {st.labelId}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Estimasi Selesai">
+              <input
+                className={inputCls}
+                value={manual.estimated_finish}
+                placeholder="Contoh: 2 hari kerja (16 Des 2026)"
+                onChange={(e) => setManual((m) => ({ ...m, estimated_finish: e.target.value }))}
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <Field label="Alur Adegan / Referensi / Catatan Singkat">
+                <textarea
+                  rows={2}
+                  className={inputCls}
+                  value={manual.storyboard_flow}
+                  placeholder="Ringkasan alur atau permintaan klien dari chat WA..."
+                  onChange={(e) => setManual((m) => ({ ...m, storyboard_flow: e.target.value }))}
+                />
+              </Field>
+            </div>
+            <Field label="Link Referensi (opsional)">
+              <input
+                className={inputCls}
+                value={manual.reference_link}
+                placeholder="https://youtu.be/..."
+                onChange={(e) => setManual((m) => ({ ...m, reference_link: e.target.value }))}
+              />
+            </Field>
+            <Field label="Link Drive Aset (opsional)">
+              <input
+                className={inputCls}
+                value={manual.assets_drive_link}
+                placeholder="https://drive.google.com/..."
+                onChange={(e) => setManual((m) => ({ ...m, assets_drive_link: e.target.value }))}
+              />
+            </Field>
+          </div>
+
+          <div className="mt-4 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowManualForm(false)}
+              className="btn-secondary !py-2 !text-xs"
+            >
+              Batal
+            </button>
+            <button type="submit" className="btn-primary !py-2 !text-xs">
+              Simpan & Buat Kode Order
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Filter & Search Bar */}
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cari kode order, nama buyer, atau acara..."
+          className={`${inputCls} sm:flex-1`}
+        />
+        <select
+          className={`${inputCls} sm:w-64`}
+          value={filterStage}
+          onChange={(e) => setFilterStage(e.target.value)}
+        >
+          <option value="all">Semua Tahap ({orders.length})</option>
+          {BUMPER_STAGES.map((st) => (
+            <option key={st.step} value={st.step}>
+              Tahap {st.step}: {st.labelId}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Order Cards */}
+      {loading ? (
+        <div className="rounded-2xl border border-akv-navy/10 bg-white p-8 text-center text-sm font-bold text-akv-navy/50">
+          Memuat daftar order bumper...
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-2xl border border-akv-navy/10 bg-white p-8 text-center text-sm text-akv-navy/60">
+          Belum ada order bumper yang sesuai filter. Bagikan <span className="font-bold text-akv-blue">/order-bumper</span> ke buyer atau klik "+ Buat Order Manual".
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {filtered.map((ord) => {
+            const trackUrl = `${window.location.origin}/lacak-order/${encodeURIComponent(ord.order_code)}`
+            const stageObj = BUMPER_STAGES.find((s) => s.step === Number(ord.stage_step)) || BUMPER_STAGES[0]
+            return (
+              <div
+                key={ord.order_code}
+                className="rounded-2xl border border-akv-navy/10 bg-white p-5 shadow-soft"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-akv-navy/10 pb-3.5">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-akv-blue/10 px-3 py-1 font-mono text-xs font-extrabold text-akv-blue">
+                        {ord.order_code}
+                      </span>
+                      <span className="rounded-full bg-akv-navy px-2.5 py-0.5 text-[11px] font-bold text-white">
+                        {stageObj.step}/6 · {stageObj.labelId}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-base font-extrabold text-akv-navy">{ord.event_name}</h3>
+                    <p className="text-xs font-semibold text-akv-navy/65">
+                      {ord.buyer_name} · WA: <span className="font-mono text-akv-navy">{ord.buyer_whatsapp || '-'}</span>
+                      {ord.organization ? ` · ${ord.organization}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyTrackLink(ord.order_code)}
+                      className="rounded-full border border-akv-navy/15 bg-akv-pale/70 px-3 py-1.5 text-[11px] font-extrabold text-akv-navy hover:border-akv-blue hover:text-akv-blue"
+                    >
+                      {copiedCode === ord.order_code ? 'Link Disalin!' : 'Salin Link Lacak'}
+                    </button>
+                    <a
+                      href={buildAdminWaUpdateLink(ord, trackUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-akv-blue px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-akv-blue-dark"
+                    >
+                      <Icon name="whatsapp" size={13} />
+                      Kirim Update WA
+                    </a>
+                  </div>
+                </div>
+
+                {/* Brief & Links Full View (Admin Only) */}
+                <div className="mt-3.5 grid gap-2.5 rounded-xl bg-akv-pale/60 p-3.5 text-xs sm:grid-cols-2">
+                  <div><span className="font-bold text-akv-navy/55">Jenis:</span> <span className="font-semibold text-akv-navy">{ord.bumper_type || '-'}</span></div>
+                  <div><span className="font-bold text-akv-navy/55">Deadline:</span> <span className="font-semibold text-akv-navy">{ord.deadline_date || '-'}</span></div>
+                  <div><span className="font-bold text-akv-navy/55">Rasio / Durasi:</span> <span className="font-semibold text-akv-navy">{[ord.screen_ratio, ord.duration].filter(Boolean).join(' · ') || '-'}</span></div>
+                  <div><span className="font-bold text-akv-navy/55">Gaya / Warna:</span> <span className="font-semibold text-akv-navy">{[ord.visual_style, ord.color_palette].filter(Boolean).join(' · ') || '-'}</span></div>
+                  {ord.must_include_text && (
+                    <div className="sm:col-span-2">
+                      <span className="font-bold text-akv-navy/55">Teks Wajib:</span>{' '}
+                      <span className="whitespace-pre-line font-semibold text-akv-navy">{ord.must_include_text}</span>
+                    </div>
+                  )}
+                  {ord.storyboard_flow && (
+                    <div className="sm:col-span-2">
+                      <span className="font-bold text-akv-navy/55">Alur Adegan:</span>{' '}
+                      <span className="whitespace-pre-line font-semibold text-akv-navy">{ord.storyboard_flow}</span>
+                    </div>
+                  )}
+                  <div>
+                    <span className="font-bold text-akv-navy/55">Link Referensi: </span>
+                    {ord.reference_link ? (
+                      <a href={ord.reference_link} target="_blank" rel="noopener noreferrer" className="font-bold text-akv-blue underline break-all">
+                        {ord.reference_link}
+                      </a>
+                    ) : (
+                      <span className="text-akv-navy/45">-</span>
+                    )}
+                  </div>
+                  <div>
+                    <span className="font-bold text-akv-navy/55">Link Drive Aset: </span>
+                    {ord.assets_drive_link ? (
+                      <a href={ord.assets_drive_link} target="_blank" rel="noopener noreferrer" className="font-bold text-akv-blue underline break-all">
+                        {ord.assets_drive_link}
+                      </a>
+                    ) : (
+                      <span className="text-akv-navy/45">-</span>
+                    )}
+                  </div>
+                  {ord.buyer_questions && (
+                    <div className="sm:col-span-2 rounded-lg border border-akv-blue/20 bg-white p-2.5">
+                      <span className="font-extrabold text-akv-blue">Pertanyaan Buyer: </span>
+                      <span className="whitespace-pre-line font-semibold text-akv-navy">{ord.buyer_questions}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Progress Update Controls */}
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <Field label="Tahap Progres (1-6)">
+                    <select
+                      className={inputCls}
+                      value={ord.stage_step}
+                      onChange={(e) => patchOrderLocal(ord.order_code, { stage_step: Number(e.target.value) })}
+                    >
+                      {BUMPER_STAGES.map((st) => (
+                        <option key={st.step} value={st.step}>{st.step}. {st.labelId}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Estimasi Selesai">
+                    <input
+                      className={inputCls}
+                      value={ord.estimated_finish || ''}
+                      placeholder="Contoh: 18 Des 2026 sore / 2 hari kerja"
+                      onChange={(e) => patchOrderLocal(ord.order_code, { estimated_finish: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Catatan Progres Tim (tampil di halaman lacak)">
+                    <textarea
+                      rows={2}
+                      className={inputCls}
+                      value={ord.admin_notes || ''}
+                      placeholder="Contoh: Storyboard oke, sedang tahap render animasi intro..."
+                      onChange={(e) => patchOrderLocal(ord.order_code, { admin_notes: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Jawaban Pertanyaan Buyer (tampil di halaman lacak)">
+                    <textarea
+                      rows={2}
+                      className={inputCls}
+                      value={ord.admin_reply || ''}
+                      placeholder="Contoh: Bisa kak, versi loop tanpa suara sudah termasuk bonus paket..."
+                      onChange={(e) => patchOrderLocal(ord.order_code, { admin_reply: e.target.value })}
+                    />
+                  </Field>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-akv-navy/8 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteOrder(ord.order_code)}
+                    className="text-xs font-bold text-akv-navy/45 hover:text-akv-royal"
+                  >
+                    Hapus order
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingCode === ord.order_code}
+                    onClick={() => handleSaveOrder(ord)}
+                    className="btn-primary !px-5 !py-2 !text-xs disabled:opacity-60"
+                  >
+                    {savingCode === ord.order_code ? 'Menyimpan...' : 'Simpan Progres'}
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
   )
 }
 

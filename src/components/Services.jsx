@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import SectionHeading from './ui/SectionHeading.jsx'
 import Icon from './ui/Icon.jsx'
@@ -21,6 +22,10 @@ export default function Services() {
     const pricePart = service.price ? ` (${service.price})` : ''
     return waLink(`${waPrefix} ${service.title}${pricePart}. Boleh diskusi brief?`)
   }
+
+  const isBumperService = (service) =>
+    service.icon === 'video' || /bumper/i.test(String(service.title || ''))
+  const bumperFormPath = locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'
 
   return (
     <section id="layanan" className="relative overflow-hidden bg-akv-pale py-14 sm:py-20 md:py-28" aria-labelledby="layanan-heading">
@@ -65,15 +70,25 @@ export default function Services() {
                 {service.price && (
                   <p className="text-xs font-extrabold text-akv-blue">{service.price}</p>
                 )}
-                <a
-                  href={buildOrderUrl(service)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-akv-navy transition-colors hover:text-akv-blue"
-                >
-                  {orderBtn}
-                  <Icon name="arrowRight" size={13} />
-                </a>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a
+                    href={buildOrderUrl(service)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-akv-navy transition-colors hover:text-akv-blue"
+                  >
+                    {orderBtn}
+                    <Icon name="arrowRight" size={13} />
+                  </a>
+                  {isBumperService(service) && (
+                    <Link
+                      to={bumperFormPath}
+                      className="inline-flex items-center gap-1 rounded-full bg-akv-light px-2.5 py-0.5 text-[11px] font-extrabold text-akv-blue transition-colors hover:bg-akv-blue hover:text-white"
+                    >
+                      {locale === 'en' ? 'Brief Form' : 'Form Bumper'}
+                    </Link>
+                  )}
+                </div>
               </div>
             </motion.li>
           ))}
@@ -108,7 +123,7 @@ export default function Services() {
               </div>
               <h3 className="text-lg font-extrabold text-akv-navy transition-colors group-hover:text-akv-blue">{service.title}</h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-akv-navy/65">{service.desc}</p>
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-akv-light pt-3.5">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-akv-light pt-3.5">
                 {service.price ? (
                   <span className="rounded-full bg-akv-pale px-2.5 py-1 text-xs font-extrabold text-akv-blue transition-colors group-hover:bg-akv-blue group-hover:text-white">
                     {service.price}
@@ -116,15 +131,25 @@ export default function Services() {
                 ) : (
                   <span />
                 )}
-                <a
-                  href={buildOrderUrl(service)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-extrabold text-akv-navy transition-colors hover:text-akv-blue"
-                >
-                  {orderBtn}
-                  <Icon name="arrowRight" size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
-                </a>
+                <div className="flex items-center gap-2">
+                  {isBumperService(service) && (
+                    <Link
+                      to={bumperFormPath}
+                      className="inline-flex items-center rounded-full border border-akv-blue/25 bg-akv-pale px-2.5 py-1 text-[11px] font-extrabold text-akv-blue transition-colors hover:border-akv-blue hover:bg-akv-blue hover:text-white"
+                    >
+                      {locale === 'en' ? 'Brief Form' : 'Form Bumper'}
+                    </Link>
+                  )}
+                  <a
+                    href={buildOrderUrl(service)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-extrabold text-akv-navy transition-colors hover:text-akv-blue"
+                  >
+                    {orderBtn}
+                    <Icon name="arrowRight" size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </a>
+                </div>
               </div>
             </motion.li>
           ))}
