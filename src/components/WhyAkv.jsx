@@ -4,10 +4,12 @@ import Icon from './ui/Icon.jsx'
 import EdgeAsset from './ui/EdgeAsset.jsx'
 import { useLocale, t } from '../data/i18n.js'
 import { useInfiniteHorizontalScroll } from '../hooks/useInfiniteHorizontalScroll.js'
+import useMediaQuery from '../hooks/useMediaQuery.js'
 
 export default function WhyAkv() {
   const locale = useLocale()
   const reduce = useReducedMotion()
+  const isMobile = useMediaQuery('(max-width: 639px)')
   const benefits = t(locale, 'why.benefits')
   const tripleBenefits = [...benefits, ...benefits, ...benefits]
   const scrollRef = useInfiniteHorizontalScroll([benefits.length])
@@ -22,11 +24,12 @@ export default function WhyAkv() {
           desc={t(locale, 'why.desc')}
         />
 
-        {/* Mobile: Infinite Bi-Directional Horizontal Carousel (Left & Right Swipe from State 0) */}
+        {isMobile ? (
+        /* Mobile: Infinite Bi-Directional Horizontal Carousel (Left & Right Swipe from State 0) */
         <ul
           ref={scrollRef}
           data-lenis-prevent
-          className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-3 no-scrollbar sm:hidden touch-pan-x overscroll-x-contain"
+          className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-3 no-scrollbar touch-pan-x overscroll-x-contain"
         >
           {tripleBenefits.map((benefit, i) => (
             <motion.li
@@ -45,9 +48,9 @@ export default function WhyAkv() {
             </motion.li>
           ))}
         </ul>
-
-        {/* Desktop: Standard Grid */}
-        <ul className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
+        ) : (
+        /* Desktop: Standard Grid */
+        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-5">
           {benefits.map((benefit, i) => (
             <motion.li
               key={benefit.title}
@@ -65,6 +68,7 @@ export default function WhyAkv() {
             </motion.li>
           ))}
         </ul>
+        )}
       </div>
     </section>
   )

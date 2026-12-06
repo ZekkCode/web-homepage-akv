@@ -137,6 +137,7 @@ export default function Terms() {
     title: copy.seoTitle,
     description: copy.seoDesc,
     canonical: locale === 'en' ? `${siteUrl}/syarat-ketentuan?locale=en` : `${siteUrl}/syarat-ketentuan`,
+    alternates: { id: `${siteUrl}/syarat-ketentuan`, en: `${siteUrl}/syarat-ketentuan?locale=en` },
     locale,
   })
 

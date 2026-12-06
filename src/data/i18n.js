@@ -63,8 +63,8 @@ export function useLocale() {
 const strings = {
   id: {
     // SEO
-    'seo.title': 'AKV - Arah Karya Visual | Jasa Desain Grafis, Branding & Website',
-    'seo.description': 'AKV (Arah Karya Visual) oleh Zakaria Mujur Prasetyo & Lia Nur Khasanah. Jasa desain grafis, branding, logo, CV & portofolio, website, video, dan animasi AI.',
+    'seo.title': 'Jasa Desain Grafis, Bumper Video & Website | AKV Visual',
+    'seo.description': 'Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, CV ATS, dan website mulai Rp 30rb. Cek 33+ portofolio.',
 
     // Navbar
     'nav.startProject': 'Mulai Proyek',
@@ -334,8 +334,8 @@ const strings = {
 
   en: {
     // SEO
-    'seo.title': 'AKV - Arah Karya Visual | Graphic Design, Branding & Website Studio',
-    'seo.description': 'AKV (Arah Karya Visual) by Zakaria Mujur Prasetyo & Lia Nur Khasanah. Graphic design, branding & logo, CV & portfolio, websites, video editing, and AI animation.',
+    'seo.title': 'Graphic Design, Event Bumper Video & Web Studio | AKV',
+    'seo.description': 'AKV (Arah Karya Visual) creative studio: graphic design, event bumpers, video editing, ATS CVs, and websites from IDR 30k. Browse 33+ deliverables.',
 
     // Navbar
     'nav.startProject': 'Start Project',

@@ -101,7 +101,7 @@ function TestimonialCard({ t, className = '' }) {
         </span>
         <span className="min-w-0">
           <span className="block truncate text-xs font-extrabold text-akv-navy sm:text-sm">{t.name}</span>
-          <span className="block truncate text-[10px] font-medium text-akv-navy/55 sm:text-xs">{t.role}</span>
+          <span className="block truncate text-[11px] font-medium text-akv-navy/70 sm:text-xs">{t.role}</span>
         </span>
       </figcaption>
     </figure>

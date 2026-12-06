@@ -13,6 +13,8 @@ gsap.registerPlugin(ScrollTrigger)
 export default function useLenis() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // Di perangkat sentuh / mobile (<1024px), scroll native lebih hemat CPU (Core Web Vitals TBT)
+    if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 1024) return
 
     const lenis = new Lenis({
       lerp: 0.11,

@@ -7,6 +7,7 @@ import EdgeAsset from './ui/EdgeAsset.jsx'
 import { useContent, waLink } from '../data/store.js'
 import { useLocale, t } from '../data/i18n.js'
 import { useInfiniteHorizontalScroll } from '../hooks/useInfiniteHorizontalScroll.js'
+import useMediaQuery from '../hooks/useMediaQuery.js'
 import { parseProofMedia, MEDIA_TYPE_LABELS } from '../utils/mediaLinks.js'
 
 const CATEGORY_EN_MAP = {
@@ -270,6 +271,7 @@ export function PortfolioModal({ item, locale, onClose }) {
 export default function Portfolio({ onModalChange }) {
   const locale = useLocale()
   const reduce = useReducedMotion()
+  const isMobile = useMediaQuery('(max-width: 639px)')
   const portfolioItems = useLocalizedPortfolio(locale)
 
   const filters = t(locale, 'portfolio.filters')
@@ -342,11 +344,12 @@ export default function Portfolio({ onModalChange }) {
           })}
         </div>
 
-        {/* Mobile: Infinite Bi-Directional Horizontal Carousel (maks 12 item) */}
+        {isMobile ? (
+        /* Mobile: Infinite Bi-Directional Horizontal Carousel (maks 12 item) */
         <ul
           ref={scrollRef}
           data-lenis-prevent
-          className="flex overflow-x-auto snap-x snap-mandatory gap-3 px-5 -mx-5 pb-4 pt-1 no-scrollbar sm:hidden touch-pan-x overscroll-x-contain"
+          className="flex overflow-x-auto snap-x snap-mandatory gap-3 px-5 -mx-5 pb-4 pt-1 no-scrollbar touch-pan-x overscroll-x-contain"
         >
           {tripleItems.map((item, i) => {
             const badge = getMediaBadge(locale, item.mediaType)
@@ -362,7 +365,6 @@ export default function Portfolio({ onModalChange }) {
                   type="button"
                   onClick={() => setSelectedItem(item)}
                   className="relative block w-full text-left"
-                  aria-label={`${t(locale, 'portfolio.viewDetailAria')} ${item.title}`}
                 >
                   {item.image ? (
                     <img
@@ -384,19 +386,22 @@ export default function Portfolio({ onModalChange }) {
                     </div>
                   )}
 
-                  <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-akv-navy/85 px-2 py-0.5 text-[9px] font-bold text-white backdrop-blur-sm">
+                  <span aria-hidden="true" className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-akv-navy/85 px-2 py-0.5 text-[9px] font-bold text-white backdrop-blur-sm">
                     <Icon name={badge.icon} size={10} />
                     {badge.label}
                   </span>
 
                   <div className="flex items-center justify-between px-3 py-2.5">
                     <div className="min-w-0 pr-1">
-                      <p className="text-[11px] font-bold text-akv-blue">
+                      <p aria-hidden="true" className="text-[11px] font-bold text-akv-blue">
                         {item.category}
                       </p>
-                      <h3 className="text-sm font-extrabold text-akv-navy truncate">{item.title}</h3>
+                      <h3 className="text-sm font-extrabold text-akv-navy truncate">
+                        <span className="sr-only">{t(locale, 'portfolio.viewDetailAria')} </span>
+                        {item.title}
+                      </h3>
                     </div>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-akv-light text-akv-blue shrink-0">
+                    <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-akv-light text-akv-blue shrink-0">
                       <Icon name="eye" size={14} />
                     </span>
                   </div>
@@ -405,9 +410,9 @@ export default function Portfolio({ onModalChange }) {
             )
           })}
         </ul>
-
-        {/* Desktop: Standard Grid (maks 12 gambar di halaman beranda) */}
-        <motion.ul layout={!reduce} className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
+        ) : (
+        /* Desktop: Standard Grid (maks 12 gambar di halaman beranda) */
+        <motion.ul layout={!reduce} className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           <AnimatePresence mode="popLayout">
             {visibleItems.map((item) => {
               const badge = getMediaBadge(locale, item.mediaType)
@@ -468,6 +473,7 @@ export default function Portfolio({ onModalChange }) {
             })}
           </AnimatePresence>
         </motion.ul>
+        )}
 
         {/* Link ke halaman /portofolio penuh */}
         <div className="mt-8 flex justify-center">

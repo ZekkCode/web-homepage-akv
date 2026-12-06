@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import useMediaQuery from '../../hooks/useMediaQuery.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -24,8 +25,10 @@ export default function EdgeAsset({
   className = '',
 }) {
   const ref = useRef(null)
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
 
   useEffect(() => {
+    if (!isDesktop) return
     const el = ref.current
     if (!el) return
 
@@ -66,7 +69,9 @@ export default function EdgeAsset({
     })
 
     return () => mm.revert()
-  }, [src, side, speed, rotate, opacity])
+  }, [isDesktop, src, side, speed, rotate, opacity])
+
+  if (!isDesktop) return null
 
   const pos = {}
   if (top) pos.top = top

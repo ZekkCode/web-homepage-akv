@@ -6,11 +6,13 @@ import EdgeAsset from './ui/EdgeAsset.jsx'
 import { useContent, waLink } from '../data/store.js'
 import { useLocale, t } from '../data/i18n.js'
 import { useInfiniteHorizontalScroll } from '../hooks/useInfiniteHorizontalScroll.js'
+import useMediaQuery from '../hooks/useMediaQuery.js'
 
 export default function Services() {
   const { services: adminServices } = useContent()
   const locale = useLocale()
   const reduce = useReducedMotion()
+  const isMobile = useMediaQuery('(max-width: 639px)')
 
   const services = locale === 'id' ? adminServices : t(locale, 'services.items')
   const tripleServices = [...services, ...services, ...services]
@@ -38,11 +40,12 @@ export default function Services() {
           desc={t(locale, 'services.desc')}
         />
 
-        {/* Mobile View: Bi-Directional Infinite Horizontal Carousel */}
+        {isMobile ? (
+        /* Mobile View: Bi-Directional Infinite Horizontal Carousel */
         <ul
           ref={scrollRef}
           data-lenis-prevent
-          className="flex overflow-x-auto snap-x snap-mandatory gap-3 px-5 -mx-5 pb-4 pt-1 no-scrollbar sm:hidden touch-pan-x overscroll-x-contain"
+          className="flex overflow-x-auto snap-x snap-mandatory gap-3 px-5 -mx-5 pb-4 pt-1 no-scrollbar touch-pan-x overscroll-x-contain"
         >
           {tripleServices.map((service, i) => (
             <motion.li
@@ -93,9 +96,9 @@ export default function Services() {
             </motion.li>
           ))}
         </ul>
-
-        {/* Desktop View: Standard Grid */}
-        <ul className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
+        ) : (
+        /* Desktop View: Standard Grid */
+        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-5">
           {services.map((service, i) => (
             <motion.li
               key={service.title}
@@ -154,6 +157,7 @@ export default function Services() {
             </motion.li>
           ))}
         </ul>
+        )}
       </div>
     </section>
   )

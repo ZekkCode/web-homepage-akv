@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from './ui/Icon.jsx'
+import { hydratePromoPopups } from '../data/store.js'
 
 const LAST_SHOWN_KEY = 'akv:promo-popup:last-shown'
 const ROTATION_INDEX_KEY = 'akv:promo-popup:rotation-index'
@@ -114,6 +115,7 @@ export default function PromoPopup({
     }
 
     const timer = window.setTimeout(() => {
+      hydratePromoPopups()
       setDueSlot(nextSlot)
     }, waitMs)
 

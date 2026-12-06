@@ -20,8 +20,8 @@ function xmlEscape(str = '') {
 }
 
 /**
- * Sitemap Index (sitemap.xml) mengikuti arsitektur zakariamp.my.id & zekktech.biz.id:
- * memisahkan peta halaman utama (hreflang) dan peta gambar (Google Image Indexing).
+ * Sitemap Index (sitemap.xml):
+ * memisahkan peta halaman utama (hreflang resiprokal) dan peta gambar (Google Image Indexing).
  */
 export function generateSitemapIndex(baseUrl = 'https://akv.zakariamp.id') {
   const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
@@ -42,36 +42,47 @@ export function generateSitemapIndex(baseUrl = 'https://akv.zakariamp.id') {
 }
 
 /**
- * Sitemap halaman kanonik (tanpa #fragment) dengan dukungan hreflang en-US, x-default.
+ * Sitemap halaman kanonik (tanpa #fragment) dengan hreflang resiprokal id-ID / en-US / x-default
+ * di seluruh halaman publik.
  */
 export function generateMainSitemap(baseUrl = 'https://akv.zakariamp.id') {
   const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
   const lastmod = getLastModISO()
 
-  const alternates = `    <xhtml:link rel="alternate" hreflang="id-ID" href="${xmlEscape(`${cleanBase}/`)}"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="${xmlEscape(`${cleanBase}/?locale=en`)}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(`${cleanBase}/`)}"/>`
-
-  const urls = [
-    { loc: `${cleanBase}/`, priority: '1.0', changefreq: 'weekly', withAlternates: true },
-    { loc: `${cleanBase}/?locale=en`, priority: '0.9', changefreq: 'weekly', withAlternates: true },
-    { loc: `${cleanBase}/portofolio`, priority: '0.9', changefreq: 'weekly', withAlternates: false },
-    { loc: `${cleanBase}/portofolio?locale=en`, priority: '0.8', changefreq: 'weekly', withAlternates: false },
-    { loc: `${cleanBase}/order-bumper`, priority: '0.8', changefreq: 'monthly', withAlternates: false },
-    { loc: `${cleanBase}/lacak-order`, priority: '0.7', changefreq: 'monthly', withAlternates: false },
-    { loc: `${cleanBase}/syarat-ketentuan`, priority: '0.5', changefreq: 'monthly', withAlternates: false },
-    { loc: `${cleanBase}/privasi`, priority: '0.5', changefreq: 'monthly', withAlternates: false },
+  const pages = [
+    { path: '/', priorityId: '1.0', priorityEn: '0.9', changefreq: 'weekly' },
+    { path: '/portofolio', priorityId: '0.9', priorityEn: '0.8', changefreq: 'weekly' },
+    { path: '/order-bumper', priorityId: '0.8', priorityEn: '0.7', changefreq: 'monthly' },
+    { path: '/lacak-order', priorityId: '0.7', priorityEn: '0.6', changefreq: 'monthly' },
+    { path: '/syarat-ketentuan', priorityId: '0.5', priorityEn: '0.4', changefreq: 'monthly' },
+    { path: '/privasi', priorityId: '0.5', priorityEn: '0.4', changefreq: 'monthly' },
   ]
 
-  const entries = urls
-    .map(
-      (page) => `  <url>
-    <loc>${xmlEscape(page.loc)}</loc>
+  const entries = pages
+    .flatMap((page) => {
+      const idUrl = page.path === '/' ? `${cleanBase}/` : `${cleanBase}${page.path}`
+      const enUrl = page.path === '/' ? `${cleanBase}/?locale=en` : `${cleanBase}${page.path}?locale=en`
+      const alts = `    <xhtml:link rel="alternate" hreflang="id-ID" href="${xmlEscape(idUrl)}"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="${xmlEscape(enUrl)}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(idUrl)}"/>`
+
+      return [
+        `  <url>
+    <loc>${xmlEscape(idUrl)}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priority}</priority>${page.withAlternates ? `\n${alternates}` : ''}
-  </url>`
-    )
+    <priority>${page.priorityId}</priority>
+${alts}
+  </url>`,
+        `  <url>
+    <loc>${xmlEscape(enUrl)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priorityEn}</priority>
+${alts}
+  </url>`,
+      ]
+    })
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -82,17 +93,39 @@ ${entries}
 </urlset>`
 }
 
+function renderImagesXml(images) {
+  return images
+    .map(
+      (img) => `    <image:image>
+      <image:loc>${xmlEscape(img.loc)}</image:loc>
+      <image:title>${xmlEscape(img.title)}</image:title>
+      <image:caption>${xmlEscape(img.caption)}</image:caption>
+    </image:image>`
+    )
+    .join('\n')
+}
+
 /**
- * Sitemap Gambar (Google Image Indexing) untuk seluruh aset resmi brand AKV & maskot Pegi.
+ * Sitemap Gambar (Google Image Indexing) dipetakan akurat per halaman:
+ * - `/` memuat aset brand, maskot Pegi, poster promo, dan 12 portofolio pilihan
+ * - `/portofolio` memuat seluruh 33 karya portofolio AKV
  */
 export function generateImagesSitemap(baseUrl = 'https://akv.zakariamp.id') {
   const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
   const lastmod = getLastModISO()
 
-  const images = [
+  const validPortfolio = portfolioItems
+    .filter((item) => item.image && item.image.startsWith('/assets/portfolio/'))
+    .map((item) => ({
+      loc: `${cleanBase}${item.image}`,
+      title: `Portofolio ${item.title} - AKV`,
+      caption: `${item.description || item.category} (Arah Karya Visual)`,
+    }))
+
+  const homeImages = [
     {
       loc: `${cleanBase}/assets/og-akv.webp`,
-      title: 'AKV - Arah Karya Visual | Jasa Desain Grafis, Branding & Website',
+      title: 'AKV - Arah Karya Visual | Jasa Desain Grafis, Bumper Video & Website',
       caption: 'Banner resmi AKV (Arah Karya Visual) oleh Zakaria Mujur Prasetyo dan Lia Nur Khasanah. Arahkan Konten, Urus Visual.',
     },
     {
@@ -118,31 +151,20 @@ export function generateImagesSitemap(baseUrl = 'https://akv.zakariamp.id') {
     {
       loc: `${cleanBase}/assets/pegi-megaphone.webp`,
       title: 'Pegi Megafon - Mulai Proyek Kreatif Bersama AKV',
-      caption: 'Pegi mengajak kolaborasi proyek desain, CV, portofolio, website, dan animasi AI di AKV',
+      caption: 'Pegi mengajak kolaborasi proyek desain, bumper video, CV, portofolio, dan website di AKV',
     },
     {
-      loc: `${cleanBase}/assets/pegi-point.webp`,
-      title: 'Pegi Menunjuk - Maskot AKV',
-      caption: 'Ilustrasi resmi Pegi maskot AKV (Arah Karya Visual)',
+      loc: `${cleanBase}/assets/promo-bumper.webp`,
+      title: 'Promo Jasa Desain Bumper Acara Mulai 30K - AKV',
+      caption: 'Promo bumper acara 16:9 LED panggung, seminar kampus, dan acara korporat dari AKV',
     },
-    ...portfolioItems
-      .filter((item) => item.image && item.image.startsWith('/assets/portfolio/'))
-      .map((item) => ({
-        loc: `${cleanBase}${item.image}`,
-        title: `Portofolio ${item.title} - AKV`,
-        caption: `${item.description || item.category} (Arah Karya Visual)`,
-      })),
+    {
+      loc: `${cleanBase}/assets/promo-video.webp`,
+      title: 'Promo Jasa Editing Video & Reels Mulai 30K - AKV',
+      caption: 'Promo editing video Reels, TikTok, dan profil brand dari AKV (Arah Karya Visual)',
+    },
+    ...validPortfolio.slice(0, 12),
   ]
-
-  const imageXml = images
-    .map(
-      (img) => `    <image:image>
-      <image:loc>${xmlEscape(img.loc)}</image:loc>
-      <image:title>${xmlEscape(img.title)}</image:title>
-      <image:caption>${xmlEscape(img.caption)}</image:caption>
-    </image:image>`
-    )
-    .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
@@ -153,7 +175,14 @@ export function generateImagesSitemap(baseUrl = 'https://akv.zakariamp.id') {
     <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-${imageXml}
+${renderImagesXml(homeImages)}
+  </url>
+  <url>
+    <loc>${xmlEscape(`${cleanBase}/portofolio`)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+${renderImagesXml(validPortfolio)}
   </url>
 </urlset>`
 }
@@ -162,13 +191,13 @@ ${imageXml}
 export const generateSitemap = generateSitemapIndex
 
 /**
- * Generator robots.txt mengikuti pola zakariamp.my.id.
+ * Generator robots.txt sesuai standar Google Search (tanpa direktif non-standar Host:).
  */
 export function generateRobotsTxt(baseUrl = 'https://akv.zakariamp.id', adminRoute = '/admin-akv') {
   const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
   const cleanAdmin = (adminRoute || '/admin-akv').replace(/\/$/, '')
 
-  return `User-Agent: *
+  return `User-agent: *
 Allow: /
 Disallow: ${cleanAdmin}
 Disallow: ${cleanAdmin}/
@@ -178,25 +207,6 @@ Disallow: /login
 Disallow: /api/
 Disallow: /private/
 
-User-Agent: Googlebot
-User-Agent: Googlebot-Image
-User-Agent: Bingbot
-User-Agent: Slurp
-User-Agent: DuckDuckBot
-User-Agent: Baiduspider
-User-Agent: YandexBot
-User-Agent: Applebot
-User-Agent: Bravebot
-Allow: /
-Disallow: ${cleanAdmin}
-Disallow: ${cleanAdmin}/
-Disallow: /admin
-Disallow: /admin/
-Disallow: /login
-Disallow: /api/
-Disallow: /private/
-
-Host: ${cleanBase}
 Sitemap: ${cleanBase}/sitemap.xml
 `
 }

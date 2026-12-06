@@ -117,6 +117,7 @@ export default function Privacy() {
     title: copy.seoTitle,
     description: copy.seoDesc,
     canonical: locale === 'en' ? `${siteUrl}/privasi?locale=en` : `${siteUrl}/privasi`,
+    alternates: { id: `${siteUrl}/privasi`, en: `${siteUrl}/privasi?locale=en` },
     locale,
   })
 

@@ -164,7 +164,25 @@ export default function PortfolioPage() {
     title: t(locale, 'portfolioPage.seoTitle'),
     description: t(locale, 'portfolioPage.seoDesc'),
     canonical: isEn ? `${siteUrl}/portofolio?locale=en` : `${siteUrl}/portofolio`,
+    alternates: { id: `${siteUrl}/portofolio`, en: `${siteUrl}/portofolio?locale=en` },
     locale,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': `${siteUrl}/portofolio#webpage`,
+      url: `${siteUrl}/portofolio`,
+      name: t(locale, 'portfolioPage.seoTitle'),
+      description: t(locale, 'portfolioPage.seoDesc'),
+      inLanguage: isEn ? 'en-US' : 'id-ID',
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: isEn ? 'Home' : 'Beranda', item: `${siteUrl}/` },
+          { '@type': 'ListItem', position: 2, name: isEn ? 'Portfolio' : 'Portofolio', item: `${siteUrl}/portofolio` },
+        ],
+      },
+    },
   })
 
   useEffect(() => {
@@ -257,11 +275,12 @@ export default function PortfolioPage() {
         <div className="container-akv flex h-14 items-center justify-between gap-3 md:h-16">
           <Link to={isEn ? '/?locale=en' : '/'} className="flex shrink-0 items-center gap-2" aria-label="AKV Beranda">
             <img
-              src="/assets/logo-akv.webp"
+              src="/assets/logo-akv-sm.webp"
               alt="Logo AKV, Arah Karya Visual"
               className="h-8 w-auto select-none md:h-9"
               width="120"
-              height="40"
+              height="71"
+              decoding="async"
               draggable="false"
             />
           </Link>
@@ -270,8 +289,8 @@ export default function PortfolioPage() {
             <button
               type="button"
               onClick={() => setLocale(isEn ? 'id' : 'en')}
-              aria-label={isEn ? 'Ganti ke Bahasa Indonesia' : 'Switch to English'}
-              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/70 transition-colors hover:border-akv-blue hover:text-akv-blue"
+              aria-label={isEn ? 'ID: Ganti ke Bahasa Indonesia' : 'EN: Switch to English'}
+              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/75 transition-colors hover:border-akv-blue hover:text-akv-blue"
             >
               {isEn ? 'ID' : 'EN'}
             </button>

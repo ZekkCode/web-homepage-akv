@@ -253,9 +253,9 @@ async function fetchContactSafe() {
   return rest
 }
 
-/** Fetch semua data publik dari Supabase secara independen, fallback per tabel ke static/local. */
+/** Fetch semua data inti publik dari Supabase setelah first paint, fallback per tabel ke static/local. */
 export async function hydrate() {
-  const [contact, services, portfolioItems, testimonials, teamMembers, pricingPackages, faqs, promoPopups] =
+  const [contact, services, portfolioItems, testimonials, teamMembers, pricingPackages, faqs] =
     await Promise.all([
       fetchContactSafe(),
       fetchTableSafe('services'),
@@ -264,7 +264,6 @@ export async function hydrate() {
       fetchTableSafe('team_members'),
       fetchTableSafe('pricing_packages'),
       fetchTableSafe('faqs'),
-      fetchTableSafe('promo_popups', 'sort_order.asc,id.asc'),
     ])
 
   const next = { ...cache }
@@ -298,10 +297,6 @@ export async function hydrate() {
     next.faqs = faqs.map(({ question, answer }) => ({ question, answer }))
     changed = true
   }
-  if (promoPopups) {
-    next.promoPopups = normalizePromoPopups(promoPopups)
-    changed = true
-  }
 
   if (changed) {
     cache = next
@@ -311,8 +306,32 @@ export async function hydrate() {
   }
 }
 
-// Hydrate saat module load (non-blocking)
-hydrate()
+let promoHydrateAttempted = false
+
+/** Lazy-hydrate promo_popups saat popup dijadwalkan tampil atau saat admin membuka panel Promo. */
+export async function hydratePromoPopups(force = false) {
+  if (promoHydrateAttempted && !force) return
+  promoHydrateAttempted = true
+  const promoPopups = await fetchTableSafe('promo_popups', 'sort_order.asc,id.asc')
+  if (promoPopups) {
+    cache = { ...cache, promoPopups: normalizePromoPopups(promoPopups) }
+    syncVersion += 1
+    persistLocal(cache)
+    emit()
+  }
+}
+
+// Hydrate saat browser idle setelah first paint agar tidak menghambat LCP mobile
+if (typeof window !== 'undefined') {
+  const runHydrate = () => {
+    hydrate()
+  }
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(runHydrate, { timeout: 1500 })
+  } else {
+    window.setTimeout(runHydrate, 900)
+  }
+}
 
 // --- Public API ---
 

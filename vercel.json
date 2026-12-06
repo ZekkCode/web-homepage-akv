@@ -2,6 +2,8 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -22,6 +24,12 @@
       "source": "/(admin-akv|admin|login)(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    },
+    {
+      "source": "/lacak-order/(.+)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     },
     {
@@ -52,10 +60,33 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/portfolio",
+      "destination": "/portofolio",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "source": "/lacak-order/:code",
+      "destination": "/lacak-order-detail.html"
+    },
+    {
+      "source": "/admin-akv",
+      "destination": "/admin-shell.html"
+    },
+    {
+      "source": "/admin-akv/:path*",
+      "destination": "/admin-shell.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin-shell.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/admin-shell.html"
     }
   ]
 }

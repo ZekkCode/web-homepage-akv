@@ -24,11 +24,12 @@ export default function LegalLayout({ active, eyebrow, title, subtitle, updatedA
         <div className="container-akv flex h-14 items-center justify-between gap-3 md:h-16">
           <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="AKV Beranda">
             <img
-              src="/assets/logo-akv.webp"
+              src="/assets/logo-akv-sm.webp"
               alt="Logo AKV, Arah Karya Visual"
               className="h-8 w-auto select-none md:h-9"
               width="120"
-              height="40"
+              height="71"
+              decoding="async"
               draggable="false"
             />
           </Link>
@@ -37,8 +38,8 @@ export default function LegalLayout({ active, eyebrow, title, subtitle, updatedA
             <button
               type="button"
               onClick={() => setLocale(isEn ? 'id' : 'en')}
-              aria-label={isEn ? 'Ganti ke Bahasa Indonesia' : 'Switch to English'}
-              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/70 transition-colors hover:border-akv-blue hover:text-akv-blue"
+              aria-label={isEn ? 'ID: Ganti ke Bahasa Indonesia' : 'EN: Switch to English'}
+              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/75 transition-colors hover:border-akv-blue hover:text-akv-blue"
             >
               {isEn ? 'ID' : 'EN'}
             </button>
@@ -89,7 +90,7 @@ export default function LegalLayout({ active, eyebrow, title, subtitle, updatedA
           <p className="mt-3 text-sm leading-relaxed text-akv-navy/70 sm:text-base">
             {subtitle}
           </p>
-          <p className="mt-3 text-xs font-bold text-akv-navy/45">
+          <p className="mt-3 text-xs font-bold text-akv-navy/65">
             {isEn ? 'Last updated:' : 'Terakhir diperbarui:'} {updatedAt}
           </p>
 

@@ -4,9 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
 
-    <!-- Preload critical LCP assets -->
-    <link rel="preload" as="image" href="/assets/logo-akv.webp" type="image/webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/assets/pegi-wave.webp" type="image/webp" />
+    <!-- Preload critical above-the-fold LCP assets -->
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/pegi-present-sm.webp"
+      imagesrcset="/assets/pegi-present-sm.webp 480w, /assets/pegi-present.webp 900w"
+      imagesizes="(max-width: 640px) 225px, 235px"
+      type="image/webp"
+      fetchpriority="high"
+    />
+    <link rel="preload" as="image" href="/assets/logo-akv-sm.webp" type="image/webp" />
 
     <!-- Favicon, Icons & Web App Manifest (WebP only) -->
     <link rel="icon" type="image/webp" sizes="96x96" href="/favicon.webp" />
@@ -16,16 +24,12 @@
     <link rel="manifest" href="/manifest.webmanifest" />
 
     <!-- Primary Meta -->
-    <title>AKV - Arah Karya Visual | Jasa Desain Grafis, Branding &amp; Website</title>
+    <title>Jasa Desain Grafis, Bumper Video &amp; Website | AKV Visual</title>
     <meta
       name="description"
-      content="AKV (Arah Karya Visual) oleh Zakaria Mujur Prasetyo &amp; Lia Nur Khasanah. Jasa desain grafis, branding, logo, CV &amp; portofolio, website, video, dan animasi AI."
+      content="Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, CV ATS, dan website mulai Rp 30rb. Cek 33+ portofolio."
     />
     <meta name="application-name" content="AKV - Arah Karya Visual" />
-    <meta
-      name="keywords"
-      content="AKV, Arah Karya Visual, AKU.visual, Zakaria Mujur Prasetyo, ZakariaMP, ZekkTech, ZekkCode, Lia Nur Khasanah, zakariamp.id, zakariamp.my.id, zekktech.biz.id, lianurkhasanah.my.id, jasa desain grafis, jasa branding, jasa pembuatan logo, jasa CV ATS, jasa portofolio, jasa website portofolio, jasa landing page UMKM, AI visual branding, animasi AI, editing video, konten media sosial, studio desain kreatif Indonesia, Mojokerto"
-    />
     <link rel="author" href="https://zakariamp.id" />
     <link rel="author" href="https://www.zakariamp.my.id" />
     <link rel="author" href="https://zekktech.biz.id" />
@@ -34,8 +38,6 @@
     <meta name="creator" content="Zakaria Mujur Prasetyo (ZakariaMP)" />
     <meta name="publisher" content="AKV - Arah Karya Visual" />
     <meta name="referrer" content="origin-when-cross-origin" />
-    <meta name="category" content="design" />
-    <meta name="classification" content="Creative Agency &amp; Visual Design Studio" />
     <meta name="format-detection" content="telephone=no, address=no, email=no" />
 
     <!-- Crawling & Indexing Directives -->
@@ -63,17 +65,17 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://akv.zakariamp.id/" />
     <meta property="og:site_name" content="AKV - Arah Karya Visual" />
-    <meta property="og:title" content="AKV - Arah Karya Visual | Jasa Desain Grafis, Branding &amp; Website" />
+    <meta property="og:title" content="Jasa Desain Grafis, Bumper Video &amp; Website | AKV Visual" />
     <meta
       property="og:description"
-      content="Jasa desain grafis, branding &amp; logo, CV &amp; portofolio, website, editing video, dan animasi AI oleh Zakaria Mujur Prasetyo (Owner) &amp; Lia Nur Khasanah (Co-Founder). Arahkan Konten, Urus Visual."
+      content="Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, CV ATS, dan website mulai Rp 30rb. Cek 33+ portofolio."
     />
     <meta property="og:image" content="https://akv.zakariamp.id/assets/og-akv.webp" />
     <meta property="og:image:secure_url" content="https://akv.zakariamp.id/assets/og-akv.webp" />
     <meta property="og:image:type" content="image/webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="AKV - Arah Karya Visual: Jasa Desain Grafis, Branding, Website &amp; Animasi AI" />
+    <meta property="og:image:alt" content="AKV - Arah Karya Visual: Jasa Desain Grafis, Bumper Acara, Video &amp; Website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:locale:alternate" content="en_US" />
 
@@ -81,15 +83,15 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@zakariamp" />
     <meta name="twitter:url" content="https://akv.zakariamp.id/" />
-    <meta name="twitter:title" content="AKV - Arah Karya Visual | Jasa Desain Grafis, Branding &amp; Website" />
+    <meta name="twitter:title" content="Jasa Desain Grafis, Bumper Video &amp; Website | AKV Visual" />
     <meta
       name="twitter:description"
-      content="Jasa desain grafis, branding &amp; logo, CV &amp; portofolio, website, editing video, dan animasi AI oleh Zakaria Mujur Prasetyo &amp; Lia Nur Khasanah. Arahkan Konten, Urus Visual."
+      content="Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, CV ATS, dan website mulai Rp 30rb. Cek 33+ portofolio."
     />
     <meta name="twitter:image" content="https://akv.zakariamp.id/assets/og-akv.webp" />
-    <meta name="twitter:image:alt" content="AKV - Arah Karya Visual: Jasa Desain Grafis, Branding, Website &amp; Animasi AI" />
+    <meta name="twitter:image:alt" content="AKV - Arah Karya Visual: Jasa Desain Grafis, Bumper Acara, Video &amp; Website" />
 
-    <!-- JSON-LD Structured Data (@graph terhubung ke ekosistem zakariamp.id, zakariamp.my.id, zekktech.biz.id & lianurkhasanah.my.id) -->
+    <!-- JSON-LD Structured Data (@graph sinkron dengan 8 layanan aktif, harga IDR, FAQ & ekosistem pendiri) -->
     <script id="structured-data" type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -100,7 +102,7 @@
           "url": "https://akv.zakariamp.id/",
           "name": "AKV - Arah Karya Visual",
           "alternateName": ["AKV", "Arah Karya Visual", "AKU.visual"],
-          "description": "AKV (Arah Karya Visual) oleh Zakaria Mujur Prasetyo & Lia Nur Khasanah. Jasa desain grafis, branding, logo, CV & portofolio, website, video, dan animasi AI.",
+          "description": "Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, CV ATS, dokumen riset, dan website mulai Rp 30rb.",
           "inLanguage": ["id-ID", "en-US"],
           "publisher": { "@id": "https://akv.zakariamp.id/#organization" },
           "author": { "@id": "https://www.zakariamp.my.id/#person" }
@@ -109,8 +111,8 @@
           "@type": "WebPage",
           "@id": "https://akv.zakariamp.id/#webpage",
           "url": "https://akv.zakariamp.id/",
-          "name": "AKV - Arah Karya Visual | Jasa Desain Grafis, Branding & Website",
-          "description": "Jasa desain grafis, branding & logo, CV & portofolio, website, editing video, dan animasi AI untuk pelajar, mahasiswa, organisasi, UMKM, dan personal brand.",
+          "name": "Jasa Desain Grafis, Bumper Video & Website | AKV Visual",
+          "description": "Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, CV ATS, dan website mulai Rp 30rb. Cek 33+ portofolio.",
           "inLanguage": "id-ID",
           "isPartOf": { "@id": "https://akv.zakariamp.id/#website" },
           "about": { "@id": "https://akv.zakariamp.id/#organization" },
@@ -129,6 +131,7 @@
           "alternateName": ["AKV", "Arah Karya Visual", "AKU.visual"],
           "slogan": "Arahkan Konten, Urus Visual.",
           "url": "https://akv.zakariamp.id/",
+          "priceRange": "Rp 30.000 - Rp 450.000",
           "logo": {
             "@type": "ImageObject",
             "url": "https://akv.zakariamp.id/assets/logo-akv.webp",
@@ -140,7 +143,7 @@
             "https://akv.zakariamp.id/assets/logo-akv.webp",
             "https://akv.zakariamp.id/assets/pegi-present.webp"
           ],
-          "description": "AKV (Arah Karya Visual) adalah studio jasa kreatif Indonesia yang didirikan oleh Zakaria Mujur Prasetyo (Owner & Founder) bersama Lia Nur Khasanah (Co-Founder). Melayani desain grafis, branding & logo, CV & portofolio, website, AI visual branding, animasi AI, editing video, dan konten media sosial.",
+          "description": "AKV (Arah Karya Visual) adalah studio jasa kreatif Indonesia sejak 2023 yang didirikan oleh Zakaria Mujur Prasetyo dan Lia Nur Khasanah. Melayani desain grafis, peta 3D, bumper acara, editing video, dokumen CSR & PPT, CV ATS, branding logo, dan website.",
           "foundingDate": "2023",
           "email": "zakariamujur6@gmail.com",
           "telephone": "+62881081772005",
@@ -159,13 +162,13 @@
             { "@id": "https://lianurkhasanah.my.id/#person" }
           ],
           "serviceType": [
-            "Desain Grafis",
+            "Desain Grafis & Peta 3D",
+            "Bumper Acara & Editing Video",
+            "Dokumen, Laporan CSR, PPT & CV ATS",
+            "Website & UI/UX Sistem",
             "Branding dan Logo",
-            "CV dan Portofolio",
-            "Website Portofolio",
-            "AI Visual Branding",
-            "Animasi AI",
-            "Editing Video",
+            "Animasi AI & Motion",
+            "Visual Kampanye & Konsep",
             "Konten Media Sosial"
           ],
           "hasOfferCatalog": {
@@ -174,66 +177,83 @@
             "itemListElement": [
               {
                 "@type": "Offer",
+                "priceCurrency": "IDR",
+                "price": "35000",
                 "itemOffered": {
                   "@type": "Service",
-                  "name": "Desain Grafis",
-                  "description": "Poster, banner, feed, dan kebutuhan visual harian yang rapi dan konsisten."
+                  "name": "Desain Grafis & Peta 3D",
+                  "description": "Poster edukasi, infografis, kemasan dieline, banner event, hingga peta ilustrasi 3D."
                 }
               },
               {
                 "@type": "Offer",
+                "priceCurrency": "IDR",
+                "price": "30000",
+                "url": "https://akv.zakariamp.id/order-bumper",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Bumper & Editing Video",
+                  "description": "Bumper acara korporat, seminar kampus, reels produk 9:16, dan video profil siap tayang."
+                }
+              },
+              {
+                "@type": "Offer",
+                "priceCurrency": "IDR",
+                "price": "50000",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Dokumen, Laporan & PPT",
+                  "description": "Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, serta CV ATS & kreatif."
+                }
+              },
+              {
+                "@type": "Offer",
+                "priceCurrency": "IDR",
+                "price": "350000",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Website & UI/UX Sistem",
+                  "description": "Landing page bisnis, website portofolio, hingga desain UI dashboard & sistem kasir."
+                }
+              },
+              {
+                "@type": "Offer",
+                "priceCurrency": "IDR",
+                "price": "150000",
                 "itemOffered": {
                   "@type": "Service",
                   "name": "Branding dan Logo",
-                  "description": "Identitas visual lengkap: logo, warna, dan guideline yang siap dipakai."
+                  "description": "Logo utama, palet warna, dan panduan pemakaian agar brand konsisten di cetak maupun digital."
                 }
               },
               {
                 "@type": "Offer",
+                "priceCurrency": "IDR",
+                "price": "120000",
                 "itemOffered": {
                   "@type": "Service",
-                  "name": "CV dan Portofolio",
-                  "description": "CV ATS-friendly dan portofolio yang bikin profilmu tampil menonjol."
+                  "name": "Animasi AI & Motion",
+                  "description": "Animasi cerita edukasi 3D dan motion graphic untuk pembuka acara atau intro brand."
                 }
               },
               {
                 "@type": "Offer",
+                "priceCurrency": "IDR",
+                "price": "75000",
                 "itemOffered": {
                   "@type": "Service",
-                  "name": "Website Portofolio",
-                  "description": "Website personal atau bisnis yang responsif, cepat, dan mudah dikelola."
+                  "name": "Visual Kampanye & Konsep",
+                  "description": "Eksplorasi visual konsep kampanye dan key visual produk dengan arahan warna dan layout dari desainer."
                 }
               },
               {
                 "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "AI Visual Branding",
-                  "description": "Eksplorasi visual berbasis AI yang tetap diarahkan dengan sentuhan desainer."
-                }
-              },
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "Animasi AI",
-                  "description": "Animasi pendek untuk intro brand, konten, dan presentasi yang hidup."
-                }
-              },
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "Editing Video",
-                  "description": "Editing reels, konten pendek, dan video promosi dengan pacing yang pas."
-                }
-              },
-              {
-                "@type": "Offer",
+                "priceCurrency": "IDR",
+                "price": "150000",
                 "itemOffered": {
                   "@type": "Service",
                   "name": "Konten Media Sosial",
-                  "description": "Template feed dan konten sosial media yang terarah dan on-brand."
+                  "description": "Desain feed carousel dan materi promo Instagram atau TikTok sesuai palet warna brand."
                 }
               }
             ]
@@ -329,11 +349,11 @@
           "itemListOrder": "https://schema.org/ItemListOrderAscending",
           "numberOfItems": 5,
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Diskusi dan Brief", "description": "Ceritakan kebutuhan dan tujuanmu, kami dengarkan dan catat detailnya." },
-            { "@type": "ListItem", "position": 2, "name": "Riset dan Konsep", "description": "Kami riset referensi dan susun arah visual yang paling pas." },
-            { "@type": "ListItem", "position": 3, "name": "Proses Visual", "description": "Eksekusi desain dimulai, progres selalu kami komunikasikan." },
-            { "@type": "ListItem", "position": 4, "name": "Revisi", "description": "Masukanmu kami rapikan sampai hasilnya benar-benar sesuai." },
-            { "@type": "ListItem", "position": 5, "name": "Final dan Delivery", "description": "File final dikirim lengkap dengan format yang siap dipakai." }
+            { "@type": "ListItem", "position": 1, "name": "Diskusi dan Brief", "description": "Kirim detail acara, ukuran media, dan deadline lewat WhatsApp atau form brief." },
+            { "@type": "ListItem", "position": 2, "name": "Riset dan Konsep", "description": "Kami kumpulkan referensi gaya dan ajukan arah layout serta palet warna." },
+            { "@type": "ListItem", "position": 3, "name": "Proses Visual", "description": "Pengerjaan dimulai dan pratinjau progres dikirim sebelum lanjut ke tahap akhir." },
+            { "@type": "ListItem", "position": 4, "name": "Revisi", "description": "Semua catatan teks, warna, atau komposisi dirapikan sampai sesuai brief." },
+            { "@type": "ListItem", "position": 5, "name": "Final dan Delivery", "description": "File final resolusi tinggi dikirim dalam format cetak, layar, atau web siap pakai." }
           ]
         },
         {
@@ -386,7 +406,7 @@
               "name": "Apakah AKV melayani proyek pelajar, UMKM, dan deadline mendadak?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Ya, AKV memang fokus membantu pelajar, mahasiswa, organisasi, UMKM, dan personal brand dengan biaya yang ramah. Jika butuh pengerjaan lebih cepat, beri tahu tanggal deadlinemu saat diskusi brief agar kami cek ketersediaan slot."
+                "text": "Ya, AKV melayani kebutuhan pelajar, mahasiswa, organisasi, UMKM, hingga korporasi dengan biaya transparan. Jika butuh pengerjaan lebih cepat, beri tahu tanggal deadlinemu saat diskusi brief agar kami cek ketersediaan slot."
               }
             }
           ]
@@ -407,13 +427,21 @@
     }
     </script>
 
-    <!-- Font: preconnect + stylesheet -->
+    <!-- Font: preconnect + non-blocking preload (hanya weight aktif 500-800) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
@@ -427,12 +455,19 @@
         </p>
         <h2>Layanan Kreatif AKV</h2>
         <ul>
-          <li>Desain Grafis: Poster, banner, feed, dan kebutuhan visual harian yang rapi dan konsisten.</li>
-          <li>Branding dan Logo: Identitas visual lengkap, logo, warna, dan guideline.</li>
-          <li>CV dan Portofolio: CV ATS-friendly dan portofolio profesional.</li>
-          <li>Website Portofolio: Website personal atau bisnis yang responsif dan cepat.</li>
-          <li>AI Visual Branding dan Animasi AI.</li>
-          <li>Editing Video dan Konten Media Sosial.</li>
+          <li>Desain Grafis &amp; Peta 3D (Mulai Rp 35rb): Poster, infografis, kemasan dieline, banner event, dan peta 3D.</li>
+          <li>Bumper Acara &amp; Editing Video (Promo mulai Rp 30rb): Bumper panggung LED 16:9, seminar kampus, dan reels 9:16.</li>
+          <li>Dokumen, Laporan CSR, PPT &amp; CV ATS (Mulai Rp 50rb): Tata letak proposal, jurnal IMRAD, slide riset, dan CV.</li>
+          <li>Website &amp; UI/UX Sistem (Mulai Rp 350rb): Landing page bisnis, website portofolio, dan dashboard UI.</li>
+          <li>Branding dan Logo (Mulai Rp 150rb) serta Animasi AI &amp; Motion (Mulai Rp 120rb).</li>
+        </ul>
+        <h2>Halaman Utama AKV</h2>
+        <ul>
+          <li><a href="/portofolio">Katalog 33+ Portofolio AKV (2024-2026)</a></li>
+          <li><a href="/order-bumper">Form Order Jasa Desain Bumper Acara</a></li>
+          <li><a href="/lacak-order">Lacak Status &amp; Alur Order Bumper</a></li>
+          <li><a href="/syarat-ketentuan">Syarat &amp; Ketentuan Order</a></li>
+          <li><a href="/privasi">Kebijakan Privasi</a></li>
         </ul>
         <h2>Pendiri &amp; Ekosistem</h2>
         <ul>
@@ -441,7 +476,6 @@
           <li><a href="https://zekktech.biz.id">ZekkTech Blog Teknologi - zekktech.biz.id</a></li>
           <li><a href="https://lianurkhasanah.my.id">Lia Nur Khasanah (Co-Founder &amp; Creative Director) - lianurkhasanah.my.id</a></li>
         </ul>
-        <p>Aktifkan JavaScript di browser kamu untuk menikmati pengalaman interaktif penuh di situs AKV.</p>
       </main>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>

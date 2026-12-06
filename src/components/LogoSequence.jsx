@@ -4,6 +4,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import ScrollHint from './ui/ScrollHint.jsx'
 import { useLocale } from '../data/i18n.js'
+import useMediaQuery from '../hooks/useMediaQuery.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -18,8 +19,10 @@ export default function LogoSequence() {
   const sceneRef = useRef(null)
   const locale = useLocale()
   const reduce = useReducedMotion()
+  const isTabletUp = useMediaQuery('(min-width: 768px)')
 
   useEffect(() => {
+    if (!isTabletUp) return
     const section = sectionRef.current
     if (!section) return
 
@@ -87,18 +90,18 @@ export default function LogoSequence() {
     })
 
     return () => mm.revert()
-  }, [])
+  }, [isTabletUp])
 
-  return (
-    <>
-      {/* Mobile (<768px): showcase brand ringkas tanpa scroll trap */}
+  if (!isTabletUp) {
+    return (
+      /* Mobile (<768px): showcase brand ringkas tanpa scroll trap */
       <section
         aria-label={locale === 'en' ? 'AKV brand highlight' : 'Sorotan brand AKV'}
-        className="relative overflow-hidden bg-gradient-to-b from-akv-light via-akv-pale to-white py-10 md:hidden"
+        className="relative overflow-hidden bg-gradient-to-b from-akv-light via-akv-pale to-white py-10"
       >
         <div className="container-akv relative z-10 flex flex-col items-center text-center">
           <motion.img
-            src="/assets/logo-akv.webp"
+            src="/assets/logo-akv-sm.webp"
             alt="Logo AKV, Arah Karya Visual"
             width="240"
             height="142"
@@ -121,12 +124,15 @@ export default function LogoSequence() {
           </motion.p>
         </div>
       </section>
+    )
+  }
 
-      {/* Tablet & Desktop (>=768px): sekuens scroll-scrub pinned penuh */}
+  return (
+      /* Tablet & Desktop (>=768px): sekuens scroll-scrub pinned penuh */
       <section
         ref={sectionRef}
         aria-label={locale === 'en' ? 'AKV scroll-driven brand sequence' : 'Animasi brand AKV yang bergerak mengikuti scroll'}
-        className="relative hidden h-[100svh] overflow-hidden bg-gradient-to-b from-akv-light via-akv-pale to-white md:block"
+        className="relative h-[100svh] overflow-hidden bg-gradient-to-b from-akv-light via-akv-pale to-white"
       >
         <div ref={sceneRef} className="relative h-full w-full">
           {/* grid drafting latar */}
@@ -166,9 +172,9 @@ export default function LogoSequence() {
               src="/assets/logo-akv.webp"
               alt=""
               draggable="false"
-              className="w-[min(58vw,460px)] select-none"
+              className="h-auto w-[min(58vw,460px)] select-none"
               width="460"
-              height="460"
+              height="272"
             />
           </div>
 
@@ -206,6 +212,5 @@ export default function LogoSequence() {
           </div>
         </div>
       </section>
-    </>
   )
 }

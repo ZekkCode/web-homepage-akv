@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import {
-  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
@@ -12,33 +11,6 @@ import { useContent, waLink } from '../data/store.js'
 import { useLocale, t } from '../data/i18n.js'
 import Icon from './ui/Icon.jsx'
 
-/**
- * Intro phases:
- * 0 bg fade-in · 1 big centered logo · 2 logo docks to navbar
- * 3 Pegi enters from below (wave pose) · 4 Pegi waves
- * 5 Pegi switches to presentation pose · 6 interface panels pop in
- * 7 done — hero fully interactive (mouse + scroll parallax)
- */
-const INTRO_SEEN_KEY = 'akv-intro-seen'
-
-const PHASE_TIMINGS = [
-  [1, 80],
-  [2, 550],
-  [3, 800],
-  [4, 1050],
-  [5, 1300],
-  [6, 1450],
-  [7, 1850],
-]
-
-function hasSeenIntro() {
-  try {
-    return typeof window !== 'undefined' && window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
 const easeOut = [0.22, 0.65, 0.3, 1]
 
 export default function Hero({ onPhase }) {
@@ -46,55 +18,15 @@ export default function Hero({ onPhase }) {
   const locale = useLocale()
   const reduce = useReducedMotion()
   const isTouch = useIsTouch()
-  const skipIntro = reduce || hasSeenIntro()
-  const [phase, setPhase] = useState(skipIntro ? 7 : 0)
   const sectionRef = useRef(null)
 
-  // ----- intro sequence -----
-  // Cepat (~1.5s) dan hanya diputar sekali per sesi tab agar pengunjung langsung melihat penawaran & CTA.
+  // Konten hero, H1, CTA, dan LCP Pegi langsung tampil di paint pertama (SEO & Core Web Vitals)
   useEffect(() => {
-    if (skipIntro) {
-      onPhase?.(7)
-      return
-    }
-    let timers = []
-    const start = () => {
-      timers = PHASE_TIMINGS.map(([p, ms]) =>
-        setTimeout(() => {
-          setPhase(p)
-          onPhase?.(p)
-          if (p >= 6) {
-            try {
-              window.sessionStorage.setItem(INTRO_SEEN_KEY, '1')
-            } catch {
-              /* ignore storage block */
-            }
-          }
-        }, ms)
-      )
-    }
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') {
-        document.removeEventListener('visibilitychange', onVisible)
-        start()
-      }
-    }
-    if (document.visibilityState === 'visible') start()
-    else document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      document.removeEventListener('visibilitychange', onVisible)
-      timers.forEach(clearTimeout)
-    }
-  }, [skipIntro, onPhase])
-
-  // Preload the second Pegi pose so the crossfade never flashes
-  useEffect(() => {
-    const img = new Image()
-    img.src = '/assets/pegi-present.webp'
-  }, [])
+    onPhase?.(7)
+  }, [onPhase])
 
   // ----- mouse parallax (disabled on touch / reduced motion) -----
-  const mouseEnabled = !isTouch && !reduce && phase >= 6
+  const mouseEnabled = !isTouch && !reduce
   const { x: mx, y: my, onMouseMove, onMouseLeave } = useMouseParallax({ enabled: mouseEnabled })
 
   // Layer offsets driven by the mouse — background slowest, foreground fastest
@@ -122,8 +54,8 @@ export default function Hero({ onPhase }) {
   const pegiScrollY = useTransform(scrollYProgress, [0, 1], [0, 70 * factor])
   const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, reduce ? 1 : 0.1])
 
-  const contentVisible = phase >= 6
-  const panelsVisible = phase >= 6
+  const contentVisible = true
+  const panelsVisible = true
 
   return (
     <section
@@ -138,9 +70,8 @@ export default function Hero({ onPhase }) {
       <motion.div
         aria-hidden="true"
         className="absolute inset-0"
-        initial={reduce ? false : { opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.7 }}
       >
         <div
           className="absolute inset-0"
@@ -170,9 +101,8 @@ export default function Hero({ onPhase }) {
         aria-hidden="true"
         className="absolute inset-0"
         style={{ x: blobX, y: blobScrollY }}
-        initial={reduce ? false : { opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.1 }}
       >
         <motion.div style={{ y: blobY }} className="absolute inset-0">
           <svg
@@ -229,33 +159,6 @@ export default function Hero({ onPhase }) {
         </motion.div>
       </motion.div>
 
-      {/* ===== Big intro logo (docks into the navbar) ===== */}
-      <AnimatePresence>
-        {!reduce && phase >= 1 && phase < 3 && (
-          <motion.div
-            key="intro-logo"
-            className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center"
-            initial={{ opacity: 0, scale: 0.82 }}
-            animate={
-              phase >= 2
-                ? { opacity: 0, scale: 0.22, y: '-42vh' }
-                : { opacity: 1, scale: 1, y: 0 }
-            }
-            exit={{ opacity: 0 }}
-            transition={{ duration: phase >= 2 ? 0.7 : 0.6, ease: easeOut }}
-          >
-            <img
-              src="/assets/logo-akv.webp"
-              alt=""
-              className="w-[min(64vw,420px)] select-none"
-              width="420"
-              height="420"
-              draggable="false"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* ===== Hero content grid ===== */}
       <motion.div
         style={{ opacity: contentOpacity }}
@@ -266,9 +169,8 @@ export default function Hero({ onPhase }) {
           {/* Mobile order: headline → Pegi → CTA (CTA row repeats below Pegi) */}
           <motion.div
             className="relative z-30 order-1 text-center lg:col-span-4 lg:text-left"
-            initial={reduce ? false : { opacity: 0, y: 30 }}
-            animate={contentVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease: easeOut }}
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
           >
             <p className="eyebrow mb-4">{t(locale, 'hero.eyebrow')}</p>
             <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-akv-navy sm:text-[2.6rem] xl:text-[2.85rem]">
@@ -288,9 +190,8 @@ export default function Hero({ onPhase }) {
           {/* --- Mobile/tablet CTA — sits below Pegi --- */}
           <motion.div
             className="order-3 flex flex-col items-center gap-4 lg:hidden"
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            animate={contentVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1, ease: easeOut }}
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
           >
             <div className="flex flex-wrap justify-center gap-3">
               <CtaButtons locale={locale} />
@@ -316,55 +217,31 @@ export default function Hero({ onPhase }) {
               </motion.div>
             </motion.div>
 
-            {/* Layer 6 — Pegi mascot */}
+            {/* Layer 6 — Pegi mascot (LCP image, eager + fetchpriority=high) */}
             <motion.div
               className="relative z-10 w-[min(56vw,225px)] sm:w-[235px] lg:w-[205px] xl:w-[225px]"
               style={reduce ? {} : { x: pegiX, y: pegiScrollY }}
-              initial={reduce ? false : { opacity: 0, y: 160 }}
-              animate={phase >= 3 ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7, ease: easeOut }}
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
             >
               <motion.div style={reduce ? {} : { y: pegiY }}>
                 <motion.div
-                  animate={
-                    reduce
-                      ? {}
-                      : phase === 4
-                        ? { rotate: [0, -3.5, 3, -3.5, 0] }
-                        : phase >= 7
-                          ? { y: [0, -7, 0] }
-                          : {}
-                  }
-                  transition={
-                    phase === 4
-                      ? { duration: 1.15, ease: 'easeInOut' }
-                      : { duration: 4.5, repeat: Infinity, ease: 'easeInOut' }
-                  }
+                  animate={reduce || isTouch ? {} : { y: [0, -7, 0] }}
+                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
                   style={{ transformOrigin: '50% 90%' }}
                   className="relative"
                 >
-                  {/* Wave pose (intro) */}
                   <img
-                    src="/assets/pegi-wave.webp"
-                    alt={t(locale, 'hero.pegiWaveAlt')}
-                    width="600"
-                    height="1080"
-                    draggable="false"
-                    className={`w-full select-none transition-opacity duration-500 ${
-                      phase >= 5 ? 'opacity-0' : 'opacity-100'
-                    }`}
-                  />
-                  {/* Presentation pose (final) */}
-                  <img
-                    src="/assets/pegi-present.webp"
+                    src="/assets/pegi-present-sm.webp"
+                    srcSet="/assets/pegi-present-sm.webp 480w, /assets/pegi-present.webp 900w"
+                    sizes="(max-width: 640px) 225px, 235px"
                     alt={t(locale, 'hero.pegiPresentAlt')}
-                    width="600"
-                    height="1080"
-                    loading="lazy"
+                    width="480"
+                    height="901"
+                    fetchPriority="high"
+                    decoding="async"
                     draggable="false"
-                    className={`absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-500 ${
-                      phase >= 5 ? 'opacity-100' : 'opacity-0'
-                    }`}
+                    className="h-auto w-full select-none object-contain"
                   />
                 </motion.div>
               </motion.div>

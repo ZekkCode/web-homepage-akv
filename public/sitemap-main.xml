@@ -4,7 +4,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://akv.zakariamp.id/</loc>
-    <lastmod>2026-12-06T17:58:01.773Z</lastmod>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/"/>
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/?locale=en</loc>
-    <lastmod>2026-12-06T17:58:01.773Z</lastmod>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/"/>
@@ -22,38 +22,92 @@
   </url>
   <url>
     <loc>https://akv.zakariamp.id/portofolio</loc>
-    <lastmod>2026-12-06T17:58:01.773Z</lastmod>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/portofolio"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/portofolio?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/portofolio"/>
   </url>
   <url>
     <loc>https://akv.zakariamp.id/portofolio?locale=en</loc>
-    <lastmod>2026-12-06T17:58:01.773Z</lastmod>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/portofolio"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/portofolio?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/portofolio"/>
   </url>
   <url>
     <loc>https://akv.zakariamp.id/order-bumper</loc>
-    <lastmod>2026-12-06T17:58:01.773Z</lastmod>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/order-bumper"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/order-bumper?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/order-bumper"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/order-bumper?locale=en</loc>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/order-bumper"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/order-bumper?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/order-bumper"/>
   </url>
   <url>
     <loc>https://akv.zakariamp.id/lacak-order</loc>
-    <lastmod>2026-12-06T17:58:01.773Z</lastmod>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/lacak-order"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/lacak-order?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/lacak-order"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/lacak-order?locale=en</loc>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/lacak-order"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/lacak-order?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/lacak-order"/>
   </url>
   <url>
     <loc>https://akv.zakariamp.id/syarat-ketentuan</loc>
-    <lastmod>2026-12-06T17:58:01.773Z</lastmod>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/syarat-ketentuan"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/syarat-ketentuan?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/syarat-ketentuan"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/syarat-ketentuan?locale=en</loc>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/syarat-ketentuan"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/syarat-ketentuan?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/syarat-ketentuan"/>
   </url>
   <url>
     <loc>https://akv.zakariamp.id/privasi</loc>
-    <lastmod>2026-12-06T17:58:01.773Z</lastmod>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/privasi"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/privasi?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/privasi"/>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/privasi?locale=en</loc>
+    <lastmod>2026-12-06T18:23:29.403Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://akv.zakariamp.id/privasi"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://akv.zakariamp.id/privasi?locale=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://akv.zakariamp.id/privasi"/>
   </url>
 </urlset>

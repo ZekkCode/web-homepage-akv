@@ -43,12 +43,13 @@ export default function Footer() {
           {/* Brand */}
           <motion.div variants={itemVariants} className="max-w-xs">
             <img
-              src="/assets/logo-akv.webp"
+              src="/assets/logo-akv-sm.webp"
               alt="Logo AKV, Arah Karya Visual"
               className="h-12 w-auto select-none"
               width="144"
-              height="48"
+              height="85"
               loading="lazy"
+              decoding="async"
               draggable="false"
             />
             <p className="mt-4 text-[13px] leading-relaxed text-akv-navy/65 sm:text-sm">
@@ -131,7 +132,7 @@ export default function Footer() {
           variants={itemVariants}
           className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
         >
-          <p className="text-xs font-medium text-akv-navy/55">
+          <p className="text-xs font-medium text-akv-navy/70">
             © {year} AKV Arah Karya Visual. {t(locale, 'footer.copyright')}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-akv-navy/60">

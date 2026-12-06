@@ -7,6 +7,7 @@ import {
   generateRobotsTxt,
   writeStaticSitemaps,
 } from './scripts/sitemapGenerator.js'
+import { writePrerenderedRoutes } from './scripts/prerenderRoutes.js'
 
 function sitemapPlugin() {
   return {
@@ -44,6 +45,7 @@ function sitemapPlugin() {
       const prodUrl = process.env.VITE_SITE_URL || 'https://akv.zakariamp.id'
       const adminRoute = process.env.VITE_ADMIN_ROUTE || '/admin-akv'
       writeStaticSitemaps('./dist', prodUrl, adminRoute)
+      writePrerenderedRoutes('./dist', prodUrl)
     },
   }
 }
@@ -111,7 +113,8 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: {
             'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-            'vendor-animation': ['framer-motion', 'gsap', 'lenis'],
+            'vendor-motion': ['framer-motion'],
+            'vendor-scroll': ['gsap', 'lenis'],
             'vendor-supabase': ['@supabase/supabase-js'],
           },
         },

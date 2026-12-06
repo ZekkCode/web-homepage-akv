@@ -50,11 +50,12 @@ export default function Navbar({ visible }) {
         >
           <a href="#beranda" className="flex shrink-0 items-center gap-2" aria-label="AKV">
             <img
-              src="/assets/logo-akv.webp"
+              src="/assets/logo-akv-sm.webp"
               alt="Logo AKV, Arah Karya Visual"
               className="h-8 w-auto select-none md:h-9"
               width="120"
-              height="40"
+              height="71"
+              decoding="async"
               draggable="false"
             />
           </a>
@@ -78,8 +79,8 @@ export default function Navbar({ visible }) {
             <button
               type="button"
               onClick={toggleLocale}
-              aria-label={locale === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
-              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/70 transition-all duration-200 hover:border-akv-blue hover:text-akv-blue"
+              aria-label={locale === 'id' ? 'EN: Switch to English' : 'ID: Ganti ke Bahasa Indonesia'}
+              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/75 transition-all duration-200 hover:border-akv-blue hover:text-akv-blue"
             >
               {t(locale, 'lang.switch')}
             </button>

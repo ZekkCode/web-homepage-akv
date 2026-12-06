@@ -9,7 +9,7 @@ import Sidebar from '../admin/Sidebar.jsx'
 import Icon from '../components/ui/Icon.jsx'
 import PromoPopup from '../components/PromoPopup.jsx'
 import { portfolioFilters, portfolioFolders } from '../data/site.js'
-import { resetContent, saveContent, useContent, useContentSyncVersion, waLink } from '../data/store.js'
+import { hydratePromoPopups, resetContent, saveContent, useContent, useContentSyncVersion, waLink } from '../data/store.js'
 import {
   BUMPER_STAGES,
   BUMPER_TYPE_OPTIONS,
@@ -41,6 +41,7 @@ export default function Admin() {
     isAuthed().then((ok) => {
       setAuthed(ok)
       setChecking(false)
+      if (ok) hydratePromoPopups(true)
     })
   }, [])
 

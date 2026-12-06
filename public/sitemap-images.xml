@@ -4,12 +4,12 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://akv.zakariamp.id/</loc>
-    <lastmod>2026-12-06T17:58:01.778Z</lastmod>
+    <lastmod>2026-12-06T18:23:29.405Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://akv.zakariamp.id/assets/og-akv.webp</image:loc>
-      <image:title>AKV - Arah Karya Visual | Jasa Desain Grafis, Branding &amp; Website</image:title>
+      <image:title>AKV - Arah Karya Visual | Jasa Desain Grafis, Bumper Video &amp; Website</image:title>
       <image:caption>Banner resmi AKV (Arah Karya Visual) oleh Zakaria Mujur Prasetyo dan Lia Nur Khasanah. Arahkan Konten, Urus Visual.</image:caption>
     </image:image>
     <image:image>
@@ -35,13 +35,84 @@
     <image:image>
       <image:loc>https://akv.zakariamp.id/assets/pegi-megaphone.webp</image:loc>
       <image:title>Pegi Megafon - Mulai Proyek Kreatif Bersama AKV</image:title>
-      <image:caption>Pegi mengajak kolaborasi proyek desain, CV, portofolio, website, dan animasi AI di AKV</image:caption>
+      <image:caption>Pegi mengajak kolaborasi proyek desain, bumper video, CV, portofolio, dan website di AKV</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://akv.zakariamp.id/assets/pegi-point.webp</image:loc>
-      <image:title>Pegi Menunjuk - Maskot AKV</image:title>
-      <image:caption>Ilustrasi resmi Pegi maskot AKV (Arah Karya Visual)</image:caption>
+      <image:loc>https://akv.zakariamp.id/assets/promo-bumper.webp</image:loc>
+      <image:title>Promo Jasa Desain Bumper Acara Mulai 30K - AKV</image:title>
+      <image:caption>Promo bumper acara 16:9 LED panggung, seminar kampus, dan acara korporat dari AKV</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/promo-video.webp</image:loc>
+      <image:title>Promo Jasa Editing Video &amp; Reels Mulai 30K - AKV</image:title>
+      <image:caption>Promo editing video Reels, TikTok, dan profil brand dari AKV (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/bumper-pt-smelting.webp</image:loc>
+      <image:title>Portofolio Bumper Korporat PT Smelting x PT Kussan - AKV</image:title>
+      <image:caption>Video bumper pembuka dan holding screen 16:9 berdurasi 30 detik yang berulang mulus untuk layar LED panggung acara PT Smelting Gresik dan PT Kussan. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/bumper-biosync-udayana.webp</image:loc>
+      <image:title>Portofolio Bumper Seminar BIOSYNC Universitas Udayana - AKV</image:title>
+      <image:caption>Motion graphics pembuka dan key visual resmi seminar nasional BIOSYNC 2026 Fakultas Kedokteran Universitas Udayana di Bali. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/animasi-ai-kerajaan-gigi.webp</image:loc>
+      <image:title>Portofolio Film Animasi AI Edukasi Kerajaan Gigi - AKV</image:title>
+      <image:caption>Film pendek animasi edukasi kesehatan gigi anak berdurasi penuh 4 menit dengan konsistensi karakter, sulih suara narasi, dan subtitle. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/video-reel-skincare.webp</image:loc>
+      <image:title>Portofolio Video Reel Promosi Produk Everderm - AKV</image:title>
+      <image:caption>Video iklan vertikal 9:16 untuk Instagram Reels dan TikTok dengan ritme cepat, tipografi kinetik, serta sorotan manfaat produk skincare. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/peta-3d-botani.webp</image:loc>
+      <image:title>Portofolio Peta 3D Isometrik Taman Botani Sukorambi - AKV</image:title>
+      <image:caption>Ilustrasi peta panduan pengunjung bergaya 3D isometrik beresolusi tinggi yang memetakan jalur wisata dan wahana Taman Botani Sukorambi. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/poster-sampling-plankton.webp</image:loc>
+      <image:title>Portofolio Infografis Sains Sampling Plankton &amp; Benthos - AKV</image:title>
+      <image:caption>Poster infografis kuliah lapangan Biologi Perairan yang merangkum prosedur pengambilan sampel plankton, alat ukur, serta parameter pengamatan. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/logo-sefis.webp</image:loc>
+      <image:title>Portofolio Logo Identitas SEFIS - AKV</image:title>
+      <image:caption>Perancangan logo utama SEFIS berbasis vektor presisi agar mudah terbaca pada atribut resmi organisasi, sertifikat, merchandise, dan media sosial. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/uiux-dashboard-pemilik.webp</image:loc>
+      <image:title>Portofolio UI/UX Dashboard Analitik Pemilik Usaha - AKV</image:title>
+      <image:caption>Antarmuka dashboard khusus pemilik usaha F&amp;B untuk memantau total penjualan, status stok bahan, laporan harian, dan pengaturan hak akses tim. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/dokumen-laporan-csr.webp</image:loc>
+      <image:title>Portofolio Laporan Program CSR Korporat PT Zebra - AKV</image:title>
+      <image:caption>Desain sampul dan tata letak dokumen proposal kerja sama Corporate Social Responsibility multi-halaman dengan struktur eksekutif formal siap cetak. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/dokumen-jurnal-imrad.webp</image:loc>
+      <image:title>Portofolio Manuskrip Artikel Riset Format IMRAD - AKV</image:title>
+      <image:caption>Penyusunan naskah ilmiah struktur IMRAD membahas personalisasi algoritma dengan tabel ringkasan temuan, kotak catatan, dan sitasi terstandar. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/presentasi-lembaga-budaya.webp</image:loc>
+      <image:title>Portofolio Slide Deck Presentasi Kelembagaan &amp; Budaya - AKV</image:title>
+      <image:caption>Dek presentasi 16:9 bertema sosiologi kelembagaan dan kebudayaan dengan hierarki judul kontras, poin terstruktur, dan komposisi slide ringkas. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://akv.zakariamp.id/assets/portfolio/cv-ats-profesional.webp</image:loc>
+      <image:title>Portofolio CV Standar ATS Rapi Profesional - AKV</image:title>
+      <image:caption>Penyusunan CV satu kolom ramah mesin seleksi ATS dengan penataan riwayat pengalaman kerja, keahlian teknis, dan poin capaian yang terukur. (Arah Karya Visual)</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://akv.zakariamp.id/portofolio</loc>
+    <lastmod>2026-12-06T18:23:29.405Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
     <image:image>
       <image:loc>https://akv.zakariamp.id/assets/portfolio/bumper-pt-smelting.webp</image:loc>
       <image:title>Portofolio Bumper Korporat PT Smelting x PT Kussan - AKV</image:title>
