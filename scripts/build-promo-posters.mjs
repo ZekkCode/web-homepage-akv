@@ -186,23 +186,22 @@ function buildPosterHtml({
     z-index: 9;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px 20px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.96);
-    border: 3px solid #7FAEE8;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 3px solid #0B5CFF;
     color: #0D1B3D;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
-    letter-spacing: 0.03em;
-    box-shadow: 0 14px 28px rgba(13, 27, 61, 0.36);
+    letter-spacing: 0.02em;
+    box-shadow: 0 10px 24px rgba(13, 27, 61, 0.34);
   }
-  .chip-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 999px;
-    background: #0B5CFF;
-    box-shadow: 0 0 0 4px rgba(11, 92, 255, 0.22);
+  .chip-icon {
+    width: 18px;
+    height: 18px;
+    color: #0B5CFF;
+    flex-shrink: 0;
   }
   .chip-1 { top: 392px; left: 44px; transform: rotate(-7deg); }
   .chip-2 { top: 478px; left: 32px; transform: rotate(4deg); background: #DCEBFF; border-color: #FFFFFF; }
@@ -490,10 +489,10 @@ function buildPosterHtml({
       <circle cx="238" cy="472" r="8" fill="#DCEBFF" opacity="0.85"/>
     </svg>
 
-    <!-- Floating studio feature badges -->
-    <div class="chip chip-1"><span class="chip-dot"></span>${badges[0]}</div>
-    <div class="chip chip-2"><span class="chip-dot"></span>${badges[1]}</div>
-    <div class="chip chip-3"><span class="chip-dot"></span>${badges[2]}</div>
+    <!-- Floating studio spec tags -->
+    <div class="chip chip-1"><svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${badges[0]}</div>
+    <div class="chip chip-2"><svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${badges[1]}</div>
+    <div class="chip chip-3"><svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${badges[2]}</div>
 
     <!-- Official transparent Pegi mascot -->
     <div class="pegi-stage">
@@ -565,7 +564,7 @@ const POSTERS = [
       priceValue: '30K!',
       priceNote: '*S&K Berlaku · Fast Response',
       copyText:
-        'Bumper korporat, seminar kampus, dan acara panggung tampil lebih megah dan siap putar tanpa ribet.',
+        'Bumper panggung, seminar kampus, dan acara korporat siap putar di layar LED Full HD.',
       ctaHint: 'Klaim Promo via WA',
       bgVariant: 'bumper',
     }),
@@ -586,7 +585,7 @@ const POSTERS = [
       priceValue: '30K!',
       priceNote: '*S&K Berlaku · Revisi Terarah',
       copyText:
-        'Editing video promosi, Reels, TikTok, hingga profil brand biar audiens betah nonton sampai habis.',
+        'Editing Reels, TikTok, dan video profil brand dengan potongan rapi, subtitle jelas, dan audio bersih.',
       ctaHint: 'Order Editing via WA',
       bgVariant: 'video',
     }),

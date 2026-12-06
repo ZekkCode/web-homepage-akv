@@ -18,16 +18,21 @@ export default function CtaSection() {
       <div className="container-akv relative z-10">
         <Reveal>
           {/* Panel tanpa overflow-hidden supaya Pegi bisa "keluar" dari kartu */}
-          <div className="relative rounded-[32px] bg-gradient-to-br from-akv-navy via-akv-navy-soft to-akv-royal px-5 py-8 text-white sm:px-12 md:px-16 md:py-16">
-            {/* blob dekoratif tetap terpotong rapi di dalam panel */}
-            <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[32px]">
-              <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-akv-blue/20 blur-3xl" />
-              <div className="absolute -bottom-32 right-10 h-80 w-80 rounded-full bg-akv-sky/15 blur-3xl" />
-            </div>
+          <div className="relative rounded-[32px] border border-white/10 bg-gradient-to-br from-akv-navy via-akv-navy-soft to-akv-royal px-5 py-8 text-white sm:px-12 md:px-16 md:py-16">
+            {/* crisp hairline drafting grid inside dark surface (zero AI blur blobs) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgba(220,235,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(220,235,255,0.06) 1px, transparent 1px)',
+                backgroundSize: '40px 40px',
+              }}
+            />
 
             <div className="relative z-10 grid grid-cols-12 items-center gap-4 pr-20 sm:pr-56 lg:pr-80">
               <div className="col-span-12 text-left">
-                <h2 id="cta-heading" className="text-xl font-extrabold uppercase tracking-tight sm:text-4xl">
+                <h2 id="cta-heading" className="text-2xl font-extrabold tracking-tight sm:text-4xl">
                   {t(locale, 'cta.title')}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-white/70 sm:mt-4 sm:text-lg">

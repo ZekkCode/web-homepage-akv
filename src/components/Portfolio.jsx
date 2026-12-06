@@ -175,7 +175,7 @@ export function PortfolioModal({ item, locale, onClose }) {
 
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[11px] font-extrabold uppercase tracking-widest text-akv-blue">
+                <p className="text-xs font-bold text-akv-blue">
                   {item.category}
                 </p>
                 {item.folder && item.folder !== item.category && (
@@ -185,7 +185,7 @@ export function PortfolioModal({ item, locale, onClose }) {
                   </span>
                 )}
                 {item.year && (
-                  <span className="inline-flex items-center rounded-full border border-akv-navy/10 bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-akv-navy/70">
+                  <span className="inline-flex items-center rounded-full border border-akv-navy/10 bg-white px-2.5 py-0.5 text-[10px] font-extrabold tabular-nums text-akv-navy/70">
                     {item.year}
                   </span>
                 )}
@@ -391,7 +391,7 @@ export default function Portfolio({ onModalChange }) {
 
                   <div className="flex items-center justify-between px-3 py-2.5">
                     <div className="min-w-0 pr-1">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-akv-blue">
+                      <p className="text-[11px] font-bold text-akv-blue">
                         {item.category}
                       </p>
                       <h3 className="text-sm font-extrabold text-akv-navy truncate">{item.title}</h3>
@@ -449,7 +449,7 @@ export default function Portfolio({ onModalChange }) {
 
                   <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-akv-navy/95 via-akv-navy/45 to-transparent p-5 opacity-0 transition-all duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
                     <div className="translate-y-2 transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0">
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-akv-sky">
+                      <p className="text-xs font-bold text-akv-sky">
                         {item.category}
                       </p>
                       <h3 className="mt-1 text-lg font-extrabold leading-snug text-white">{item.title}</h3>

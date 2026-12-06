@@ -10,7 +10,7 @@ const CONTENT = {
     eyebrow: 'Legal & Transparansi',
     title: 'Syarat & Ketentuan Order',
     subtitle:
-      'Panduan ringkas agar kerja sama proyek antara kamu dan tim AKV (Arah Karya Visual) berjalan nyaman, jelas, dan tepat waktu sejak awal.',
+      'Aturan kerja sama antara kamu dan tim AKV (Arah Karya Visual) soal brief, pembayaran, revisi, dan pengiriman file.',
     updatedAt: 'November 2026',
     sections: [
       {
@@ -74,7 +74,7 @@ const CONTENT = {
     eyebrow: 'Legal & Transparency',
     title: 'Terms of Order',
     subtitle:
-      'Clear guidelines so every creative project between you and AKV (Arah Karya Visual) runs smoothly, transparently, and on schedule.',
+      'Working rules between you and AKV (Arah Karya Visual) covering briefs, deposits, revisions, and file handover.',
     updatedAt: 'November 2026',
     sections: [
       {

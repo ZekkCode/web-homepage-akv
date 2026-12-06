@@ -370,7 +370,7 @@ export async function saveContent(partial) {
     if (partial.services) {
       const fullRows = partial.services.map((s, i) => ({
         id: i + 1,
-        icon: s.icon || 'sparkles',
+        icon: s.icon || 'layers',
         title: s.title || '',
         desc: s.desc || '',
         price: s.price || '',
@@ -378,7 +378,7 @@ export async function saveContent(partial) {
       }))
       const baseRows = partial.services.map((s, i) => ({
         id: i + 1,
-        icon: s.icon || 'sparkles',
+        icon: s.icon || 'layers',
         title: s.title || '',
         desc: s.desc || '',
       }))

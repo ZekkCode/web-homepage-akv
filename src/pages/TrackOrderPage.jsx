@@ -257,27 +257,27 @@ export default function TrackOrderPage() {
                 {/* Progress Bar + Meta */}
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   <div className="rounded-2xl bg-akv-pale/80 p-3.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-akv-navy/50">
+                    <p className="text-xs font-bold text-akv-navy/55">
                       {isEn ? 'Target Deadline' : 'Target Deadline'}
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-akv-navy">
+                    <p className="mt-1 text-sm font-extrabold tabular-nums text-akv-navy">
                       {order.deadline_date || '-'}
                     </p>
                   </div>
                   <div className="rounded-2xl bg-akv-pale/80 p-3.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-akv-navy/50">
+                    <p className="text-xs font-bold text-akv-navy/55">
                       {isEn ? 'Estimated Finish' : 'Estimasi Selesai'}
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-akv-blue">
+                    <p className="mt-1 text-sm font-extrabold tabular-nums text-akv-blue">
                       {order.estimated_finish ||
                         (isEn ? 'Confirmed after DP' : 'Diinfo setelah konfirmasi DP')}
                     </p>
                   </div>
                   <div className="rounded-2xl bg-akv-pale/80 p-3.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-akv-navy/50">
+                    <p className="text-xs font-bold text-akv-navy/55">
                       {isEn ? 'Last Updated' : 'Update Terakhir'}
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-akv-navy">
+                    <p className="mt-1 text-sm font-extrabold tabular-nums text-akv-navy">
                       {formatDateTime(order.updated_at, isEn)}
                     </p>
                   </div>
@@ -288,7 +288,7 @@ export default function TrackOrderPage() {
                   <div className="mt-5 space-y-3 rounded-2xl border border-akv-blue/20 bg-akv-light/45 p-4">
                     {order.admin_notes && (
                       <div>
-                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-akv-blue">
+                        <p className="text-xs font-extrabold text-akv-blue">
                           {isEn ? 'Latest Team Note' : 'Catatan Progres Tim AKV'}
                         </p>
                         <p className="mt-1 text-sm leading-relaxed text-akv-navy/85">
@@ -298,7 +298,7 @@ export default function TrackOrderPage() {
                     )}
                     {order.admin_reply && (
                       <div className={order.admin_notes ? 'border-t border-akv-blue/15 pt-3' : ''}>
-                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-akv-royal">
+                        <p className="text-xs font-extrabold text-akv-royal">
                           {isEn ? 'Reply to Your Question' : 'Jawaban Atas Pertanyaan Buyer'}
                         </p>
                         <p className="mt-1 text-sm leading-relaxed text-akv-navy/85">
@@ -323,7 +323,7 @@ export default function TrackOrderPage() {
                       <li key={stage.step} className="flex items-start gap-3.5">
                         <div className="flex flex-col items-center">
                           <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold transition-colors ${
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold tabular-nums transition-colors ${
                               isDone
                                 ? 'bg-akv-blue text-white'
                                 : isCurrent

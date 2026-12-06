@@ -68,7 +68,7 @@ export default function Services() {
               <p className="mt-1.5 flex-1 text-xs leading-relaxed text-akv-navy/65">{service.desc}</p>
               <div className="mt-3.5 border-t border-akv-light pt-3">
                 {service.price && (
-                  <p className="text-xs font-extrabold text-akv-blue">{service.price}</p>
+                  <p className="text-xs font-extrabold tabular-nums text-akv-blue">{service.price}</p>
                 )}
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                   <a
@@ -115,7 +115,7 @@ export default function Services() {
                   <Icon name={service.icon} size={22} />
                 </span>
                 {service.duration && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-akv-pale px-2.5 py-1 text-[11px] font-bold text-akv-navy/65">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-akv-pale px-2.5 py-1 text-[11px] font-bold tabular-nums text-akv-navy/65">
                     <Icon name="clock" size={12} />
                     {service.duration}
                   </span>
@@ -125,7 +125,7 @@ export default function Services() {
               <p className="mt-2 flex-1 text-sm leading-relaxed text-akv-navy/65">{service.desc}</p>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-akv-light pt-3.5">
                 {service.price ? (
-                  <span className="rounded-full bg-akv-pale px-2.5 py-1 text-xs font-extrabold text-akv-blue transition-colors group-hover:bg-akv-blue group-hover:text-white">
+                  <span className="rounded-full bg-akv-pale px-2.5 py-1 text-xs font-extrabold tabular-nums text-akv-blue transition-colors group-hover:bg-akv-blue group-hover:text-white">
                     {service.price}
                   </span>
                 ) : (

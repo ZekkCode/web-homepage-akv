@@ -7,7 +7,7 @@
 export default function TapeDivider({ className = '' }) {
   const label = 'ARAH KARYA VISUAL'
   /* Repeat teks cukup banyak supaya menutup 160vw */
-  const repeated = Array(20).fill(label).join(' ✦ ')
+  const repeated = Array(20).fill(label).join(' / ')
 
   const tapeBase =
     'absolute left-1/2 -translate-x-1/2 pointer-events-none select-none flex items-center whitespace-nowrap overflow-hidden'

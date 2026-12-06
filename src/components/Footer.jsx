@@ -34,7 +34,7 @@ export default function Footer() {
         {/* Jargon brand */}
         <motion.p
           variants={itemVariants}
-          className="mb-8 text-xs font-extrabold uppercase tracking-[0.22em] text-akv-blue"
+          className="mb-8 text-xs font-extrabold tracking-[0.06em] text-akv-blue"
         >
           {t(locale, 'footer.tagline')}
         </motion.p>
@@ -59,7 +59,7 @@ export default function Footer() {
           {/* Kolom link */}
           <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:gap-x-16">
             <motion.nav variants={itemVariants} aria-label={locale === 'id' ? 'Navigasi footer' : 'Footer navigation'}>
-              <p className="mb-2.5 text-[11px] sm:text-[11px] font-extrabold uppercase tracking-widest text-akv-navy/45">
+              <p className="mb-2.5 text-xs font-extrabold text-akv-navy/55">
                 {t(locale, 'footer.navCol')}
               </p>
               <ul className="flex flex-col gap-1.5 sm:gap-2.5">
@@ -93,7 +93,7 @@ export default function Footer() {
             </motion.nav>
 
             <motion.div variants={itemVariants}>
-              <p className="mb-2.5 text-[11px] sm:text-[11px] font-extrabold uppercase tracking-widest text-akv-navy/45">
+              <p className="mb-2.5 text-xs font-extrabold text-akv-navy/55">
                 {t(locale, 'footer.servicesCol')}
               </p>
               <ul className="flex flex-col gap-1.5 sm:gap-2.5">
@@ -113,7 +113,7 @@ export default function Footer() {
 
           {/* Sosial */}
           <motion.div variants={itemVariants} className="md:text-right">
-            <p className="mb-2.5 sm:mb-4 text-[11px] sm:text-[11px] font-extrabold uppercase tracking-widest text-akv-navy/45">
+            <p className="mb-2.5 sm:mb-4 text-xs font-extrabold text-akv-navy/55">
               {t(locale, 'footer.socialCol')}
             </p>
             <ul className="flex items-center gap-3 md:justify-end" aria-label={locale === 'id' ? 'Media sosial AKV' : 'AKV social media'}>

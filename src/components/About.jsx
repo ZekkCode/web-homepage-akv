@@ -30,8 +30,8 @@ export default function About() {
               className="relative z-10 mx-auto w-4/5 select-none drop-shadow-xl sm:w-4/5"
             />
             <div className="absolute -bottom-2 -left-1 sm:bottom-6 sm:left-0 z-20 rounded-xl border border-akv-navy/10 bg-white px-3 py-2 sm:px-4 sm:py-3 shadow-card sm:border-2">
-              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-akv-navy/45">{t(locale, 'about.since')}</p>
-              <p className="text-base sm:text-2xl font-extrabold text-akv-blue">2023</p>
+              <p className="text-[10px] sm:text-xs font-bold tracking-wide text-akv-navy/50">{t(locale, 'about.since')}</p>
+              <p className="text-base sm:text-2xl font-extrabold tabular-nums text-akv-blue">2023</p>
             </div>
           </Reveal>
 
@@ -58,7 +58,7 @@ export default function About() {
             {/* Founder credits — inline after copy */}
             <Reveal delay={0.26}>
               <div className="mt-5 sm:mt-7">
-                <p className="text-[11px] font-extrabold uppercase tracking-widest text-akv-navy/45 mb-2.5">
+                <p className="text-xs font-bold text-akv-navy/55 mb-2.5">
                   {locale === 'id' ? 'Pendiri & Tim Kreatif' : 'Founders & Creative Team'}
                 </p>
                 <ul className="flex flex-wrap gap-x-5 gap-y-3 sm:gap-x-7">

@@ -14,11 +14,11 @@ export default function Process() {
       <div className="container-akv relative z-10">
         <div className="mx-auto mb-5 max-w-2xl text-center sm:mb-12 md:mb-16">
           <p className="mb-2 sm:mb-4">
-            <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-akv-sky">
+            <span className="inline-block rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wide text-akv-sky">
               {t(locale, 'process.eyebrow')}
             </span>
           </p>
-          <h2 id="proses-heading" className="text-2xl font-extrabold uppercase tracking-tight sm:text-[2.1rem] lg:text-[2.4rem]">
+          <h2 id="proses-heading" className="text-2xl font-extrabold tracking-tight sm:text-[2.1rem] lg:text-[2.4rem]">
             {t(locale, 'process.title')}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-white/65 sm:mt-4 sm:text-lg">
@@ -44,7 +44,7 @@ export default function Process() {
                 className="relative flex items-start gap-3 z-10"
               >
                 {/* Rundown Step Badge */}
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-akv-navy border border-akv-sky/70 text-akv-sky font-extrabold text-[10px] shadow-sm">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-akv-sky/70 bg-akv-navy font-extrabold tabular-nums text-[10px] text-akv-sky shadow-sm">
                   {step.num}
                 </span>
 
@@ -69,7 +69,7 @@ export default function Process() {
               transition={{ duration: 0.5, delay: reduce ? 0 : i * 0.12, ease: [0.22, 0.65, 0.3, 1] }}
               className="relative rounded-feature border-2 border-white/10 bg-white/[0.06] p-6 backdrop-blur-sm transition-colors duration-200 hover:border-akv-sky/50 hover:bg-white/10"
             >
-              <span className="text-3xl font-extrabold text-akv-sky/90">{step.num}</span>
+              <span className="text-3xl font-extrabold tabular-nums text-akv-sky/90">{step.num}</span>
               <h3 className="mt-3 text-lg font-extrabold">{step.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-white/60">{step.desc}</p>
               {i < processSteps.length - 1 && (

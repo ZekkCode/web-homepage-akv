@@ -10,7 +10,7 @@ export default function SectionHeading({ eyebrow, title, desc, align = 'center' 
         </Reveal>
       )}
       <Reveal delay={0.08}>
-        <h2 className="text-2xl font-extrabold uppercase tracking-tight text-akv-navy sm:text-[2.1rem] lg:text-[2.4rem] lg:leading-[1.15]">
+        <h2 className="text-2xl font-extrabold tracking-tight text-akv-navy sm:text-[2.1rem] lg:text-[2.4rem] lg:leading-[1.15]">
           {title}
         </h2>
       </Reveal>

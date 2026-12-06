@@ -38,7 +38,7 @@ export default function LogoSequence() {
           y: logoLift(),
           scale: 0.48,
         })
-        gsap.set(q('[data-seq="pegi-b"], [data-seq="sparkle"]'), { autoAlpha: 1 })
+        gsap.set(q('[data-seq="pegi-b"], [data-seq="mark"]'), { autoAlpha: 1 })
         return
       }
 
@@ -77,8 +77,8 @@ export default function LogoSequence() {
       tl.to(q('[data-seq="pegi-a"]'), { autoAlpha: 0, duration: 0.07 }, 0.82)
       tl.fromTo(q('[data-seq="pegi-b"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.07 }, 0.82)
       tl.fromTo(
-        q('[data-seq="sparkle"]'),
-        { autoAlpha: 0, scale: 0.3 },
+        q('[data-seq="mark"]'),
+        { autoAlpha: 0, scale: 0.45 },
         { autoAlpha: 1, scale: 1, duration: 0.1, stagger: 0.02, ease: 'power1.out' },
         0.88
       )
@@ -115,7 +115,7 @@ export default function LogoSequence() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, margin: '-30px' }}
             transition={{ duration: 0.4, delay: reduce ? 0 : 0.08 }}
-            className="mt-3 text-xs font-extrabold uppercase tracking-[0.18em] text-akv-blue"
+            className="mt-3 text-xs font-extrabold tracking-[0.04em] text-akv-blue"
           >
             {locale === 'en' ? 'Direct Your Content, We Handle the Visuals.' : 'Arahkan Konten, Urus Visual.'}
           </motion.p>
@@ -129,13 +129,16 @@ export default function LogoSequence() {
         className="relative hidden h-[100svh] overflow-hidden bg-gradient-to-b from-akv-light via-akv-pale to-white md:block"
       >
         <div ref={sceneRef} className="relative h-full w-full">
-          {/* blob latar */}
-          <div data-seq="bg" className="absolute inset-0 opacity-0">
-            <div className="absolute -left-24 -top-24 h-[45vmin] w-[45vmin] rounded-[45%] bg-akv-light/80" />
-            <div className="absolute -right-28 top-[10%] h-[50vmin] w-[50vmin] rounded-[45%] bg-akv-sky/25" />
-            <div className="absolute -left-20 bottom-[-10%] h-[40vmin] w-[40vmin] rounded-[45%] bg-akv-sky/20" />
-            <div className="absolute -right-24 bottom-[-14%] h-[46vmin] w-[46vmin] rounded-[45%] bg-akv-light/80" />
-          </div>
+          {/* grid drafting latar */}
+          <div
+            data-seq="bg"
+            className="pointer-events-none absolute inset-0 opacity-0"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(30,60,143,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(30,60,143,0.05) 1px, transparent 1px)',
+              backgroundSize: '48px 48px',
+            }}
+          />
 
           {/* doodle kiri */}
           <div data-seq="drift-l" className="absolute inset-0 text-akv-royal/40">
@@ -192,9 +195,9 @@ export default function LogoSequence() {
                 height="1080"
                 loading="lazy"
               />
-              <svg data-seq="sparkle" className="absolute -left-14 top-[18%] text-akv-blue opacity-0" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 4.8 2.4 6.9 8 8-5.6 1.1-7.4 3.2-8 8-.6-4.8-2.4-6.9-8-8 5.6-1.1 7.4-3.2 8-8Z" /></svg>
-              <svg data-seq="sparkle" className="absolute -right-16 top-[30%] text-akv-sky opacity-0" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 4.8 2.4 6.9 8 8-5.6 1.1-7.4 3.2-8 8-.6-4.8-2.4-6.9-8-8 5.6-1.1 7.4-3.2 8-8Z" /></svg>
-              <svg data-seq="sparkle" className="absolute -right-10 bottom-[24%] text-akv-blue opacity-0" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 4.8 2.4 6.9 8 8-5.6 1.1-7.4 3.2-8 8-.6-4.8-2.4-6.9-8-8 5.6-1.1 7.4-3.2 8-8Z" /></svg>
+              <svg data-seq="mark" className="absolute -left-14 top-[18%] text-akv-blue opacity-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="5" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>
+              <svg data-seq="mark" className="absolute -right-16 top-[28%] text-akv-royal/70 opacity-0" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 10V4h6M16 10v6h-6" /></svg>
+              <svg data-seq="mark" className="absolute -right-10 bottom-[24%] text-akv-blue opacity-0" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="4" width="8" height="8" rx="1.5" /></svg>
             </div>
           </div>
 

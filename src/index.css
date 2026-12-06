@@ -119,15 +119,15 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-akv-blue px-6 py-3 text-[0.95rem] font-bold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-akv-blue-dark hover:shadow-card-hover active:translate-y-0 active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-akv-blue px-6 py-3 text-[0.95rem] font-bold text-white shadow-card transition-all duration-150 ease-out hover:-translate-y-0.5 hover:bg-akv-blue-dark hover:shadow-card-hover active:translate-y-0 active:scale-[0.97];
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-akv-navy/15 bg-white px-6 py-3 text-[0.95rem] font-bold text-akv-navy transition-all duration-200 hover:-translate-y-0.5 hover:border-akv-blue hover:text-akv-blue active:translate-y-0 active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-akv-navy/15 bg-white px-6 py-3 text-[0.95rem] font-bold text-akv-navy transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-akv-blue hover:text-akv-blue active:translate-y-0 active:scale-[0.97];
   }
 
   .eyebrow {
-    @apply inline-block rounded-full bg-akv-light px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-akv-blue;
+    @apply inline-block rounded-full border border-akv-blue/15 bg-akv-light/85 px-3.5 py-1 text-xs font-bold tracking-[0.03em] text-akv-blue;
   }
 }
 

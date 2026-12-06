@@ -442,10 +442,10 @@ insert into public.services (id, icon, title, "desc", price, duration) values
   (2, 'video',     'Bumper & Editing Video',   'Bumper acara korporat, seminar kampus, reels produk 9:16, dan video profil siap tayang.', 'Mulai Rp 75rb',  '1-3 hari'),
   (3, 'file',      'Dokumen, Laporan & PPT',   'Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, serta CV ATS & kreatif.',   'Mulai Rp 50rb',  '1-3 hari'),
   (4, 'globe',     'Website & UI/UX Sistem',   'Landing page bisnis, website portofolio, hingga desain UI dashboard & sistem kasir.',     'Mulai Rp 350rb', '3-7 hari'),
-  (5, 'badge',     'Branding dan Logo',        'Identitas visual lengkap: logo, warna, dan guideline yang siap dipakai.',                 'Mulai Rp 150rb', '3-5 hari'),
-  (6, 'film',      'Animasi AI & Motion',      'Animasi cerita 3D berbasis AI dan motion graphic untuk edukasi maupun intro brand.',      'Mulai Rp 120rb', '2-4 hari'),
-  (7, 'sparkles',  'AI Visual Branding',       'Eksplorasi visual berbasis AI yang tetap diarahkan dengan sentuhan desainer.',            'Mulai Rp 75rb',  '1-3 hari'),
-  (8, 'megaphone', 'Konten Media Sosial',      'Template feed carousel dan konten media sosial yang terarah dan on-brand.',               'Mulai Rp 150rb', '2-4 hari')
+  (5, 'badge',     'Branding dan Logo',        'Logo utama, palet warna, dan panduan pemakaian agar brand konsisten di cetak maupun digital.', 'Mulai Rp 150rb', '3-5 hari'),
+  (6, 'film',      'Animasi AI & Motion',      'Animasi cerita edukasi 3D dan motion graphic untuk pembuka acara atau intro brand.',           'Mulai Rp 120rb', '2-4 hari'),
+  (7, 'layers',    'Visual Kampanye & Konsep', 'Eksplorasi visual konsep kampanye dan key visual produk dengan arahan warna dan layout dari desainer.', 'Mulai Rp 75rb', '1-3 hari'),
+  (8, 'megaphone', 'Konten Media Sosial',      'Desain feed carousel dan materi promo Instagram atau TikTok sesuai palet warna brand.',        'Mulai Rp 150rb', '2-4 hari')
 on conflict (id) do update
 set
   icon     = case when public.services.title in ('Desain Grafis','Branding dan Logo','CV dan Portofolio','Website Portofolio','AI Visual Branding','Animasi AI','Editing Video','Konten Media Sosial') then excluded.icon     else public.services.icon end,
@@ -536,12 +536,12 @@ set
   media_type  = case when public.portfolio_items.image is null or public.portfolio_items.image like '/assets/portfolio/%' then excluded.media_type else public.portfolio_items.media_type end;
 
 insert into public.testimonials (id, name, role, project, quote) values
-  (1, 'Sam***', 'Tim Acara Korporat',       'Bumper & Holding Screen', 'Bumper pembuka dan holding screen 16:9 mulus saat diputar berulang di panggung acara. Revisi visual cepat ditangani sebelum hari-H.'),
-  (2, 'Bi***',  'Panitia Seminar Nasional',  'Bumper Seminar BIOSYNC',  'Motion dan key visual seminar tampil seragam dari publikasi sampai layar LED panggung. Alur diskusi brief dari awal jelas.'),
-  (3, 'Ad***',  'Peneliti Mahasiswa',        'Tata Letak Jurnal IMRAD', 'Artikel IMRAD, tabel ringkasan, hingga slide presentasi disusun terstruktur rapi sehingga lebih siap saat dipresentasikan.'),
-  (4, 'Ta***',  'Pengelola Kawasan Wisata',  'Peta 3D Isometrik',       'Ilustrasi peta 3D isometrik membantu pengunjung langsung paham rute wahana wisata dengan tampilan yang segar dan bersih.'),
-  (5, 'Ma***',  'Kandidat Fresh Graduate',   'Paket CV ATS & Kreatif',  'Dapat dua versi sekaligus, CV ATS yang ramah sistem rekrutmen dan CV Kreatif untuk portofolio. Penulisan pengalamannya jauh lebih terarah.'),
-  (6, 'Ma***',  'Owner Brand Skincare',      'Video Reel Produk 9:16',  'Video reel produk 9:16 terasa dinamis dengan highlight manfaat yang langsung terbaca tanpa terlihat ramai di layar ponsel.')
+  (1, 'Sam***', 'Tim Acara Korporat',       'Bumper & Holding Screen', 'Bumper pembuka dan holding screen 16:9 lancar diputar berulang di panggung. Revisi sebelum hari-H juga cepat beres.'),
+  (2, 'Bi***',  'Panitia Seminar Nasional',  'Bumper Seminar BIOSYNC',  'Desain poster sampai bumper LED panggung warnanya nyambung semua. Dari diskusi brief awal sampai file final enak komunikasinya.'),
+  (3, 'Ad***',  'Peneliti Mahasiswa',        'Tata Letak Jurnal IMRAD', 'Naskah IMRAD, tabel ringkasan, sampai slide presentasi dirapikan sesuai format kampus dan siap langsung dipakai sidang.'),
+  (4, 'Ta***',  'Pengelola Kawasan Wisata',  'Peta 3D Isometrik',       'Peta 3D isometriknya jelas dibaca pengunjung. Rute wahana dan petunjuk area langsung kelihatan tanpa bikin pusing.'),
+  (5, 'Ma***',  'Kandidat Fresh Graduate',   'Paket CV ATS & Kreatif',  'Dapat dua versi: CV ATS satu kolom buat daftar kerja dan CV Kreatif buat portofolio. Susunan pengalamannya jauh lebih enak dibaca.'),
+  (6, 'Ma***',  'Owner Brand Skincare',      'Video Reel Produk 9:16',  'Reel 9:16-nya pas di layar HP. Teks keunggulan produk kebaca jelas dan potongannya enak ditonton sampai akhir.')
 on conflict (id) do update
 set
   name    = case when public.testimonials.name in ('Naj***','Az**','Ra***','Di**','Fa***','Sal**') or public.testimonials.project = '' then excluded.name    else public.testimonials.name end,

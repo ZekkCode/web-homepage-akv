@@ -134,58 +134,47 @@ export default function Hero({ onPhase }) {
       className="relative flex min-h-[100svh] flex-col overflow-hidden"
       aria-label={t(locale, 'hero.ariaLabel')}
     >
-      {/* ===== Layer 1 — background: radial gradient + grid kotak + glow biru AKV ===== */}
+      {/* ===== Layer 1 — background: clean AKV pale canvas + crisp drafting grid ===== */}
       <motion.div
         aria-hidden="true"
         className="absolute inset-0"
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.9 }}
+        transition={{ duration: 0.7 }}
       >
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(125% 125% at 50% 10%, #FFFFFF 40%, #DCEBFF 100%)',
+              'linear-gradient(180deg, #FFFFFF 0%, #F4F8FF 62%, #DCEBFF 100%)',
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             backgroundImage: `
-              linear-gradient(to right, rgba(30,60,143,0.07) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(30,60,143,0.07) 1px, transparent 1px),
-              radial-gradient(circle 520px at 18% 82%, rgba(11,92,255,0.10), transparent),
-              radial-gradient(circle 520px at 82% 18%, rgba(127,174,232,0.20), transparent)
+              linear-gradient(to right, rgba(30,60,143,0.065) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(30,60,143,0.065) 1px, transparent 1px)
             `,
-            backgroundSize: '48px 48px, 48px 48px, 100% 100%, 100% 100%',
+            backgroundSize: '48px 48px, 48px 48px',
             maskImage:
-              'radial-gradient(140% 140% at 50% 20%, black 55%, transparent 100%)',
+              'radial-gradient(135% 135% at 50% 25%, black 58%, transparent 100%)',
             WebkitMaskImage:
-              'radial-gradient(140% 140% at 50% 20%, black 55%, transparent 100%)',
+              'radial-gradient(135% 135% at 50% 25%, black 58%, transparent 100%)',
           }}
         />
       </motion.div>
 
-      {/* ===== Layer 2 — soft blobs & waves (slowest) ===== */}
+      {/* ===== Layer 2 — clean bottom wave divider ===== */}
       <motion.div
         aria-hidden="true"
         className="absolute inset-0"
         style={{ x: blobX, y: blobScrollY }}
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.2, delay: 0.15 }}
+        transition={{ duration: 0.8, delay: 0.1 }}
       >
-        <motion.div
-          style={{ y: blobY }}
-          animate={reduce ? {} : { y: [0, -14, 0], scale: [1, 1.03, 1] }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute inset-0"
-        >
-          <div className="absolute -left-32 top-[8%] h-[440px] w-[440px] rounded-full bg-akv-sky/25 blur-3xl" />
-          <div className="absolute -right-40 top-[30%] h-[520px] w-[520px] rounded-full bg-akv-blue/15 blur-3xl" />
-          <div className="absolute bottom-[-12%] left-[22%] h-[400px] w-[560px] rounded-[48%] bg-akv-light/70 blur-2xl" />
-          {/* soft wave at the bottom */}
+        <motion.div style={{ y: blobY }} className="absolute inset-0">
           <svg
             className="absolute bottom-0 left-0 w-full text-akv-light"
             viewBox="0 0 1440 120"
@@ -198,38 +187,40 @@ export default function Hero({ onPhase }) {
         </motion.div>
       </motion.div>
 
-      {/* ===== Layer 3 — doodles: dots, sparkles, shapes ===== */}
+      {/* ===== Layer 3 — drafting marks & studio vector elements ===== */}
       <motion.div
         aria-hidden="true"
         className="absolute inset-0 hidden sm:block"
         style={{ x: doodleX, y: doodleScrollY }}
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 0.35 }}
+        transition={{ duration: 0.8, delay: 0.25 }}
       >
-        <motion.div style={{ y: doodleY }} className="absolute inset-0 text-akv-royal/35">
-          <Sparkle className="absolute left-[12%] top-[22%]" size={22} />
-          <Sparkle className="absolute right-[14%] top-[18%]" size={16} />
-          <Sparkle className="absolute left-[20%] bottom-[24%]" size={14} />
-          <svg className="absolute right-[9%] top-[46%]" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <motion.div style={{ y: doodleY }} className="absolute inset-0 text-akv-royal/30">
+          {/* print registration crosshairs */}
+          <svg className="absolute left-[12%] top-[22%]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 2v5M12 17v5M2 12h5M17 12h5" />
+          </svg>
+          <svg className="absolute right-[14%] top-[18%]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+          <svg className="absolute right-[9%] top-[46%]" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="12" cy="12" r="9" />
           </svg>
-          <svg className="absolute left-[7%] top-[52%]" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+          <svg className="absolute left-[7%] top-[52%]" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
             <path d="M12 4 20 19 4 19 Z" />
           </svg>
-          <svg className="absolute right-[22%] bottom-[18%]" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          {/* dotted grid */}
+          {/* dotted registration matrix */}
           <svg className="absolute left-[15%] top-[68%]" width="90" height="60" aria-hidden="true">
             {Array.from({ length: 3 }).map((_, r) =>
               Array.from({ length: 5 }).map((__, c) => (
-                <circle key={`${r}-${c}`} cx={8 + c * 18} cy={8 + r * 18} r="2.2" fill="currentColor" />
+                <circle key={`${r}-${c}`} cx={8 + c * 18} cy={8 + r * 18} r="2" fill="currentColor" />
               ))
             )}
           </svg>
-          {/* squiggle */}
-          <svg className="absolute right-[7%] bottom-[30%]" width="90" height="30" viewBox="0 0 90 30" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          {/* vector curve */}
+          <svg className="absolute right-[7%] bottom-[30%]" width="90" height="30" viewBox="0 0 90 30" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <path d="M4 22 C 16 6 26 6 38 20 C 50 34 62 4 86 10" />
           </svg>
           {/* pen tool & mata pena di pinggir hero */}
@@ -511,14 +502,6 @@ function TrustBar({ locale, className = '' }) {
 
 /* ---------- decorative sub-components (all pure HTML/SVG) ---------- */
 
-function Sparkle({ className = '', size = 18 }) {
-  return (
-    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 2c.6 4.8 2.4 6.9 8 8-5.6 1.1-7.4 3.2-8 8-.6-4.8-2.4-6.9-8-8 5.6-1.1 7.4-3.2 8-8Z" />
-    </svg>
-  )
-}
-
 function FloatingCard({ children, className = '', delay = 0 }) {
   const reduce = useReducedMotion()
   return (
@@ -602,7 +585,7 @@ function ToolbarCard() {
 function PaletteCard({ locale }) {
   return (
     <div className={`${panelBase()} px-3.5 py-3`}>
-      <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-akv-navy/45">
+      <p className="mb-2 text-[11px] font-bold text-akv-navy/55">
         {t(locale, 'hero.paletteLabel')}
       </p>
       <div className="flex gap-1.5">

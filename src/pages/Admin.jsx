@@ -288,7 +288,7 @@ function ServicesPanel() {
         items={items}
         setItems={setItems}
         addLabel="Tambah layanan"
-        makeNew={() => ({ icon: 'sparkles', title: '', desc: '', price: '', duration: '' })}
+        makeNew={() => ({ icon: 'layers', title: '', desc: '', price: '', duration: '' })}
         renderFields={(item, patch) => (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="sm:col-span-2">

@@ -19,7 +19,7 @@ const inputCls =
 function FormField({ label, required = false, example, children }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-akv-navy/75">
+      <span className="mb-1.5 flex items-center gap-1 text-xs font-bold text-akv-navy/80">
         <span>{label}</span>
         {required && <span className="text-akv-blue">*</span>}
       </span>
@@ -199,7 +199,7 @@ export default function OrderBumperPage() {
               {/* Big Order Code Box */}
               <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl border-2 border-akv-blue/25 bg-akv-pale/80 p-5 sm:flex-row sm:items-center">
                 <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-akv-navy/55">
+                  <p className="text-xs font-bold text-akv-navy/60">
                     {isEn ? 'Your Order Code' : 'Kode Orderan AKV'}
                   </p>
                   <p
@@ -299,7 +299,7 @@ export default function OrderBumperPage() {
               {/* BLOK 1: IDENTITAS BUYER & INFO ACARA */}
               <section className="rounded-3xl border border-akv-navy/10 bg-white p-5 shadow-soft sm:p-7">
                 <div className="mb-5 flex items-center gap-3 border-b border-akv-navy/10 pb-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-blue text-sm font-extrabold text-white">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-blue text-sm font-extrabold tabular-nums text-white">
                     01
                   </span>
                   <div>
@@ -406,7 +406,7 @@ export default function OrderBumperPage() {
               {/* BLOK 2: SPESIFIKASI TEKNIS BUMPER */}
               <section className="rounded-3xl border border-akv-navy/10 bg-white p-5 shadow-soft sm:p-7">
                 <div className="mb-5 flex items-center gap-3 border-b border-akv-navy/10 pb-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-blue text-sm font-extrabold text-white">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-blue text-sm font-extrabold tabular-nums text-white">
                     02
                   </span>
                   <div>
@@ -502,7 +502,7 @@ export default function OrderBumperPage() {
               {/* BLOK 3: REFERENSI, ALUR ADEGAN, ASET DRIVE & PERTANYAAN BUYER */}
               <section className="rounded-3xl border border-akv-navy/10 bg-white p-5 shadow-soft sm:p-7">
                 <div className="mb-5 flex items-center gap-3 border-b border-akv-navy/10 pb-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-blue text-sm font-extrabold text-white">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-blue text-sm font-extrabold tabular-nums text-white">
                     03
                   </span>
                   <div>

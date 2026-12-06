@@ -56,28 +56,28 @@ export const services = [
   {
     icon: 'badge',
     title: 'Branding dan Logo',
-    desc: 'Identitas visual lengkap: logo, warna, dan guideline yang siap dipakai.',
+    desc: 'Logo utama, palet warna, dan panduan pemakaian agar brand konsisten di cetak maupun digital.',
     price: 'Mulai Rp 150rb',
     duration: '3-5 hari',
   },
   {
     icon: 'film',
     title: 'Animasi AI & Motion',
-    desc: 'Animasi cerita 3D berbasis AI dan motion graphic untuk edukasi maupun intro brand.',
+    desc: 'Animasi cerita edukasi 3D dan motion graphic untuk pembuka acara atau intro brand.',
     price: 'Mulai Rp 120rb',
     duration: '2-4 hari',
   },
   {
-    icon: 'sparkles',
-    title: 'AI Visual Branding',
-    desc: 'Eksplorasi visual berbasis AI yang tetap diarahkan dengan sentuhan desainer.',
+    icon: 'layers',
+    title: 'Visual Kampanye & Konsep',
+    desc: 'Eksplorasi visual konsep kampanye dan key visual produk dengan arahan warna dan layout dari desainer.',
     price: 'Mulai Rp 75rb',
     duration: '1-3 hari',
   },
   {
     icon: 'megaphone',
     title: 'Konten Media Sosial',
-    desc: 'Template feed carousel dan konten media sosial yang terarah dan on-brand.',
+    desc: 'Desain feed carousel dan materi promo Instagram atau TikTok sesuai palet warna brand.',
     price: 'Mulai Rp 150rb',
     duration: '2-4 hari',
   },
@@ -89,14 +89,14 @@ export const pricingPackages = [
     badge: 'Pelajar & Mahasiswa',
     price: 'Mulai Rp 50rb',
     unit: 'per proyek',
-    desc: 'Cocok untuk kebutuhan satuan yang rapi, jelas, dan cepat siap pakai.',
+    desc: 'Untuk pesanan satuan seperti poster, CV ATS, slide presentasi, atau portofolio ringkas.',
     featured: false,
     ctaLabel: 'Pesan Paket Starter',
     features: [
-      'Pilih: Desain Grafis/Poster, CV ATS-friendly, Dokumen/PPT, atau Portofolio ringkas',
-      'Estimasi pengerjaan 1-3 hari kerja',
+      'Pilih satu: Poster/Grafis, CV ATS, Dokumen/PPT, atau Portofolio ringkas',
+      'Estimasi selesai 1-3 hari kerja',
       '2x revisi minor gratis',
-      'File final resolusi tinggi siap pakai (PNG, PDF, WebP, atau MP4)',
+      'File resolusi tinggi siap pakai (PNG, PDF, WebP, atau MP4)',
       'Konsultasi brief gratis via WhatsApp',
     ],
   },
@@ -105,15 +105,15 @@ export const pricingPackages = [
     badge: 'Paling Diminati',
     price: 'Mulai Rp 250rb',
     unit: 'per paket',
-    desc: 'Pas untuk bisnis, acara kampus, dan konten rutin agar tampil konsisten.',
+    desc: 'Untuk bisnis, panitia acara kampus, dan konten rutin yang butuh tampilan seragam.',
     featured: true,
     ctaLabel: 'Pilih UMKM & Kreator',
     features: [
-      'Paket desain konten media sosial, bumper acara, atau editing video promosi',
-      'Estimasi pengerjaan 3-5 hari kerja',
-      '3x revisi terarah sampai hasil sesuai',
-      'File siap unggah plus file editable/source sesuai kebutuhan',
-      'Arahan konsep visual dan palet warna yang seragam',
+      'Paket konten media sosial, bumper acara, atau editing video promo',
+      'Estimasi selesai 3-5 hari kerja',
+      '3x revisi sesuai brief awal',
+      'File siap unggah ditambah file sumber sesuai kebutuhan',
+      'Palet warna dan tata letak seragam di tiap konten',
     ],
   },
   {
@@ -121,15 +121,15 @@ export const pricingPackages = [
     badge: 'Skala Penuh',
     price: 'Mulai Rp 500rb',
     unit: 'per proyek',
-    desc: 'Solusi menyeluruh untuk identitas brand lengkap dan website siap jualan.',
+    desc: 'Paket identitas brand lengkap beserta landing page atau website portofolio siap online.',
     featured: false,
     ctaLabel: 'Diskusi Paket Custom',
     features: [
-      'Logo dan brand guideline lengkap dan/atau website & UI sistem SEO-ready',
-      'Estimasi pengerjaan 5-10 hari kerja',
-      'Revisi bertahap per tahap progres',
-      'File master lengkap plus bantuan publikasi online',
-      'Dukungan penyesuaian awal setelah proyek selesai',
+      'Logo dan panduan brand dan/atau website responsif siap SEO',
+      'Estimasi selesai 5-10 hari kerja',
+      'Revisi bertahap di tiap progres pengerjaan',
+      'File master lengkap plus bantuan deploy online',
+      'Penyesuaian awal setelah website tayang',
     ],
   },
 ]
@@ -643,23 +643,23 @@ export const processSteps = [
 export const benefits = [
   {
     icon: 'compass',
-    title: 'Strategi Visual',
-    desc: 'Setiap karya dimulai dari arah yang jelas, bukan sekadar bagus dilihat.',
+    title: 'Brief Jelas di Awal',
+    desc: 'Kami mulai dari tujuan acara, target audiens, dan ukuran layar sebelum masuk tahap desain.',
   },
   {
     icon: 'gem',
-    title: 'Desain Berkualitas',
-    desc: 'Detail dirapikan, hierarki dijaga, hasil akhir konsisten dengan brand.',
+    title: 'Siap Cetak & Tayang',
+    desc: 'Proporsi teks, kontras warna, dan resolusi file kami cek ulang sebelum serah terima.',
   },
   {
     icon: 'chat',
-    title: 'Komunikasi Jelas',
-    desc: 'Progres transparan dan bahasa yang mudah, tanpa jargon berbelit.',
+    title: 'Progres Terpantau',
+    desc: 'Update pengerjaan dikirim lewat WhatsApp dan order bumper bisa dilacak langsung pakai kode order.',
   },
   {
     icon: 'zap',
-    title: 'Proses Efisien',
-    desc: 'Alur kerja ringkas sehingga project selesai tepat waktu.',
+    title: 'Jadwal Disepakati',
+    desc: 'Estimasi tanggal selesai kami kunci sejak DP masuk dan dijaga sampai file master diterima.',
   },
 ]
 
@@ -670,42 +670,42 @@ export const testimonials = [
     role: 'Tim Acara Korporat',
     project: 'Bumper & Holding Screen',
     quote:
-      'Bumper pembuka dan holding screen 16:9 mulus saat diputar berulang di panggung acara. Revisi visual cepat ditangani sebelum hari-H.',
+      'Bumper pembuka dan holding screen 16:9 lancar diputar berulang di panggung. Revisi sebelum hari-H juga cepat beres.',
   },
   {
     name: 'Bi***',
     role: 'Panitia Seminar Nasional',
     project: 'Bumper Seminar BIOSYNC',
     quote:
-      'Motion dan key visual seminar tampil seragam dari publikasi sampai layar LED panggung. Alur diskusi brief dari awal jelas.',
+      'Desain poster sampai bumper LED panggung warnanya nyambung semua. Dari diskusi brief awal sampai file final enak komunikasinya.',
   },
   {
     name: 'Ad***',
     role: 'Peneliti Mahasiswa',
     project: 'Tata Letak Jurnal IMRAD',
     quote:
-      'Artikel IMRAD, tabel ringkasan, hingga slide presentasi disusun terstruktur rapi sehingga lebih siap saat dipresentasikan.',
+      'Naskah IMRAD, tabel ringkasan, sampai slide presentasi dirapikan sesuai format kampus dan siap langsung dipakai sidang.',
   },
   {
     name: 'Ta***',
     role: 'Pengelola Kawasan Wisata',
     project: 'Peta 3D Isometrik',
     quote:
-      'Ilustrasi peta 3D isometrik membantu pengunjung langsung paham rute wahana wisata dengan tampilan yang segar dan bersih.',
+      'Peta 3D isometriknya jelas dibaca pengunjung. Rute wahana dan petunjuk area langsung kelihatan tanpa bikin pusing.',
   },
   {
     name: 'Ma***',
     role: 'Kandidat Fresh Graduate',
     project: 'Paket CV ATS & Kreatif',
     quote:
-      'Dapat dua versi sekaligus, CV ATS yang ramah sistem rekrutmen dan CV Kreatif untuk portofolio. Penulisan pengalamannya jauh lebih terarah.',
+      'Dapat dua versi: CV ATS satu kolom buat daftar kerja dan CV Kreatif buat portofolio. Susunan pengalamannya jauh lebih enak dibaca.',
   },
   {
     name: 'Ma***',
     role: 'Owner Brand Skincare',
     project: 'Video Reel Produk 9:16',
     quote:
-      'Video reel produk 9:16 terasa dinamis dengan highlight manfaat yang langsung terbaca tanpa terlihat ramai di layar ponsel.',
+      'Reel 9:16-nya pas di layar HP. Teks keunggulan produk kebaca jelas dan potongannya enak ditonton sampai akhir.',
   },
 ]
 

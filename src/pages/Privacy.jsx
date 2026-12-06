@@ -38,7 +38,7 @@ const CONTENT = {
       {
         heading: 'Privasi Testimoni & Identitas Klien',
         paragraphs: [
-          'Demi menjaga privasi, nama klien pada bagian testimoni di situs AKV ditampilkan secara tersensor sebagian (contoh: Naj***, Az**) kecuali klien secara eksplisit mengizinkan penyebutan nama lengkap atau brand.',
+          'Demi menjaga privasi, nama klien pada bagian testimoni disamarkan sebagian (contoh: Sam***, Bi***) kecuali klien meminta pencantuman nama lengkap atau brand. Nomor WhatsApp di halaman Lacak Order juga otomatis disamarkan (contoh: 0881****2005).',
         ],
       },
       {
@@ -87,9 +87,9 @@ const CONTENT = {
         ],
       },
       {
-        heading: 'Testimonial Privacy',
+        heading: 'Testimonial & Order Tracking Privacy',
         paragraphs: [
-          'Client names in testimonials are partially masked (for example, Naj*** or Az**) by default to protect personal privacy unless full attribution is requested.',
+          'Client names in testimonials are masked (for example, Sam*** or Bi***) by default unless full attribution is requested. WhatsApp numbers on the public Order Tracker are also masked (for example, 0881****2005).',
         ],
       },
       {

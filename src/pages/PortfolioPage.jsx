@@ -56,11 +56,11 @@ function DeliverableCard({ item, idx, locale, reduce, onSelect }) {
 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-akv-blue">
+          <span className="text-[11px] font-bold text-akv-blue">
             {item.folder || item.category}
           </span>
           {item.year && (
-            <span className="rounded-full bg-akv-pale px-2 py-0.5 text-[10px] font-bold text-akv-navy/70">
+            <span className="rounded-full bg-akv-pale px-2 py-0.5 text-[10px] font-bold tabular-nums text-akv-navy/70">
               {item.year}
             </span>
           )}
@@ -112,7 +112,7 @@ function DeliverableRow({ item, idx, locale, reduce, onSelect }) {
             {item.folder || item.category}
           </span>
           {item.year && (
-            <span className="rounded-full bg-akv-pale px-2.5 py-0.5 text-[10px] font-extrabold text-akv-navy/75">
+            <span className="rounded-full bg-akv-pale px-2.5 py-0.5 text-[10px] font-extrabold tabular-nums text-akv-navy/75">
               {item.year}
             </span>
           )}
@@ -425,7 +425,7 @@ export default function PortfolioPage() {
                         {activeFolderGroup.items.length} {t(locale, 'portfolioPage.folderCountSuffix')}
                       </span>
                       {activeFolderGroup.yearSpan && (
-                        <span className="rounded-full bg-akv-pale px-2.5 py-0.5 text-[11px] font-bold text-akv-navy/70">
+                        <span className="rounded-full bg-akv-pale px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-akv-navy/70">
                           {activeFolderGroup.yearSpan}
                         </span>
                       )}
@@ -540,7 +540,7 @@ export default function PortfolioPage() {
                         </span>
                       </div>
                       {group.yearSpan && (
-                        <span className="rounded-full border border-akv-navy/10 bg-white px-2.5 py-0.5 text-[11px] font-bold text-akv-navy/65">
+                        <span className="rounded-full border border-akv-navy/10 bg-white px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-akv-navy/65">
                           {group.yearSpan}
                         </span>
                       )}
@@ -625,7 +625,7 @@ export default function PortfolioPage() {
                           {group.items.length} {t(locale, 'portfolioPage.folderCountSuffix')}
                         </span>
                         {group.yearSpan && (
-                          <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-akv-navy/70">
+                          <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-akv-navy/70">
                             {group.yearSpan}
                           </span>
                         )}

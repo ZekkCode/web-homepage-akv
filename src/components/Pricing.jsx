@@ -69,7 +69,7 @@ export default function Pricing() {
 
                 <div className="mt-3 flex items-baseline gap-2">
                   <span
-                    className={`text-2xl font-extrabold tracking-tight sm:text-3xl ${
+                    className={`text-2xl font-extrabold tabular-nums tracking-tight sm:text-3xl ${
                       featured ? 'text-akv-sky' : 'text-akv-blue'
                     }`}
                   >
