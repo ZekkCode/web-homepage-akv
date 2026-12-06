@@ -5,7 +5,7 @@ import { useLocale, t, setLocale } from '../data/i18n.js'
 import Icon from './ui/Icon.jsx'
 
 export default function Navbar({ visible = true }) {
-  useContent() // re-render saat kontak diubah dari dashboard admin
+  useContent()
   const locale = useLocale()
   const navLinks = t(locale, 'navLinks')
   const [open, setOpen] = useState(false)
@@ -18,7 +18,6 @@ export default function Navbar({ visible = true }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close the mobile menu on Escape
   useEffect(() => {
     if (!open) return
     const onKey = (e) => e.key === 'Escape' && setOpen(false)
@@ -27,138 +26,126 @@ export default function Navbar({ visible = true }) {
   }, [open])
 
   const toggleLocale = () => setLocale(locale === 'id' ? 'en' : 'id')
+  const qSuffix = locale === 'en' ? '?locale=en' : ''
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        visible ? 'translate-y-0 opacity-100' : '-translate-y-16 opacity-0'
-      } ${scrolled ? 'shadow-card' : ''}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-transform duration-200 ease-out ${
+        visible ? 'translate-y-0' : '-translate-y-20'
+      } ${scrolled ? 'bg-white' : 'bg-akv-pale'}`}
     >
-      <div
-        className={`backdrop-blur-md transition-colors ${
-          scrolled ? 'bg-white/95' : 'bg-white/80'
-        }`}
+      <nav
+        className="container-akv flex h-16 items-center justify-between gap-6"
+        aria-label={locale === 'id' ? 'Navigasi utama' : 'Main navigation'}
       >
-        <nav
-          className="container-akv flex h-14 items-center justify-between gap-4 md:h-16"
-          aria-label={locale === 'id' ? 'Navigasi utama' : 'Main navigation'}
-        >
-          <a href="#beranda" className="flex shrink-0 items-center gap-2" aria-label="AKV">
-            <img
-              src="/assets/logo-akv-sm.webp"
-              alt="Logo AKV, Arah Karya Visual"
-              className="h-8 w-auto select-none md:h-9"
-              width="120"
-              height="71"
-              decoding="async"
-              draggable="false"
-            />
+        <a href="#beranda" className="flex shrink-0 items-center" aria-label="AKV">
+          <img
+            src="/assets/logo-akv-sm.webp"
+            alt="Logo AKV, Arah Karya Visual"
+            className="h-8 w-auto select-none md:h-9"
+            width="120"
+            height="71"
+            decoding="async"
+            draggable="false"
+          />
+        </a>
+
+        <ul className="hidden items-center gap-7 lg:flex">
+          {navLinks.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                className="whitespace-nowrap py-2 text-base font-semibold text-akv-navy/80 transition-colors duration-150 hover:text-akv-blue"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-3 sm:gap-4">
+          <Link
+            to={`/lacak-order${qSuffix}`}
+            className="hidden whitespace-nowrap text-base font-semibold text-akv-navy/80 transition-colors duration-150 hover:text-akv-blue lg:inline-flex"
+          >
+            {locale === 'en' ? 'Track Order' : 'Lacak Order'}
+          </Link>
+
+          <button
+            type="button"
+            onClick={toggleLocale}
+            aria-label={locale === 'id' ? 'EN: Switch to English' : 'ID: Ganti ke Bahasa Indonesia'}
+            className="inline-flex h-10 min-w-[40px] items-center justify-center rounded-full bg-akv-light/80 px-3 text-sm font-bold text-akv-navy transition-colors duration-150 hover:bg-akv-blue hover:text-white active:scale-[0.97]"
+          >
+            {t(locale, 'lang.switch')}
+          </button>
+
+          <a
+            href={waLink(t(locale, 'wa.default'))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary hidden whitespace-nowrap !min-h-[42px] !px-5 !py-2 !text-sm lg:inline-flex"
+          >
+            {t(locale, 'nav.startProject')}
           </a>
 
-          {/* Desktop links */}
-          <ul className="hidden items-center gap-1 lg:flex">
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="menu-mobile"
+            aria-label={open ? t(locale, 'nav.closeMenu') : t(locale, 'nav.openMenu')}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-akv-light text-akv-navy transition-colors duration-150 hover:bg-akv-blue hover:text-white lg:hidden"
+          >
+            <Icon name={open ? 'close' : 'menu'} size={22} />
+          </button>
+        </div>
+      </nav>
+
+      {open && (
+        <div id="menu-mobile" className="bg-white lg:hidden">
+          <ul className="container-akv flex flex-col gap-1 py-5">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-akv-navy/75 transition-colors hover:bg-akv-light/60 hover:text-akv-blue xl:px-4"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-xl px-3 py-3 text-base font-semibold text-akv-navy transition-colors hover:bg-akv-pale hover:text-akv-blue"
                 >
                   {link.label}
                 </a>
               </li>
             ))}
+            <li className="mt-2 grid grid-cols-2 gap-2.5">
+              <Link
+                to={`/order-bumper${qSuffix}`}
+                onClick={() => setOpen(false)}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-akv-pale px-4 py-2 text-sm font-bold text-akv-navy transition-colors hover:bg-akv-light"
+              >
+                {locale === 'en' ? 'Order Bumper' : 'Form Bumper'}
+              </Link>
+              <Link
+                to={`/lacak-order${qSuffix}`}
+                onClick={() => setOpen(false)}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-akv-pale px-4 py-2 text-sm font-bold text-akv-navy transition-colors hover:bg-akv-light"
+              >
+                {locale === 'en' ? 'Track Order' : 'Lacak Order'}
+              </Link>
+            </li>
+            <li className="mt-3">
+              <a
+                href={waLink(t(locale, 'wa.default'))}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                className="btn-primary w-full"
+              >
+                {t(locale, 'nav.startProject')}
+              </a>
+            </li>
           </ul>
-
-          <div className="flex items-center gap-2">
-            {/* Language switcher */}
-            <button
-              type="button"
-              onClick={toggleLocale}
-              aria-label={locale === 'id' ? 'EN: Switch to English' : 'ID: Ganti ke Bahasa Indonesia'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/75 transition-all duration-150 hover:border-akv-blue hover:text-akv-blue"
-            >
-              {t(locale, 'lang.switch')}
-            </button>
-            <Link
-              to={locale === 'en' ? '/lacak-order?locale=en' : '/lacak-order'}
-              className="hidden whitespace-nowrap items-center gap-1.5 rounded-full border-2 border-akv-navy/12 bg-white px-3.5 py-2 text-xs font-extrabold text-akv-navy/80 transition-colors hover:border-akv-blue hover:text-akv-blue lg:inline-flex"
-            >
-              <Icon name="clock" size={14} className="text-akv-blue" />
-              {locale === 'en' ? 'Track Order' : 'Lacak Order'}
-            </Link>
-            <a
-              href={waLink(t(locale, 'wa.default'))}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary hidden whitespace-nowrap !px-5 !py-2.5 !text-sm lg:inline-flex"
-            >
-              {t(locale, 'nav.startProject')}
-            </a>
-            {/* Mobile hamburger */}
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              aria-controls="menu-mobile"
-              aria-label={open ? t(locale, 'nav.closeMenu') : t(locale, 'nav.openMenu')}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-akv-navy transition-colors hover:border-akv-blue hover:text-akv-blue lg:hidden"
-            >
-              <Icon name={open ? 'close' : 'menu'} size={22} />
-            </button>
-          </div>
-        </nav>
-
-        {/* Mobile menu (CSS transition, zero animation library overhead) */}
-        {open && (
-          <div
-            id="menu-mobile"
-            className="border-t border-akv-light bg-white/95 lg:hidden"
-          >
-            <ul className="container-akv flex flex-col gap-1 py-4">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-xl px-4 py-3 text-base font-semibold text-akv-navy/80 transition-colors hover:bg-akv-light/60 hover:text-akv-blue"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-              <li className="mt-1 grid grid-cols-2 gap-2">
-                <Link
-                  to={locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'}
-                  onClick={() => setOpen(false)}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-akv-blue/25 bg-akv-pale px-3 py-2 text-xs font-extrabold text-akv-blue"
-                >
-                  <Icon name="film" size={15} />
-                  {locale === 'en' ? 'Order Bumper' : 'Form Bumper'}
-                </Link>
-                <Link
-                  to={locale === 'en' ? '/lacak-order?locale=en' : '/lacak-order'}
-                  onClick={() => setOpen(false)}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-akv-navy/12 bg-white px-3 py-2 text-xs font-extrabold text-akv-navy"
-                >
-                  <Icon name="clock" size={15} className="text-akv-blue" />
-                  {locale === 'en' ? 'Track Order' : 'Lacak Order'}
-                </Link>
-              </li>
-              <li className="mt-2">
-                <a
-                  href={waLink(t(locale, 'wa.default'))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
-                  className="btn-primary w-full"
-                >
-                  {t(locale, 'nav.startProject')}
-                </a>
-              </li>
-            </ul>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </header>
   )
 }

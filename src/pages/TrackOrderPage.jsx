@@ -140,9 +140,9 @@ export default function TrackOrderPage() {
   return (
     <div className="min-h-[100svh] bg-akv-pale text-akv-navy">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-akv-light bg-white/95 backdrop-blur-md">
-        <div className="container-akv flex h-14 items-center justify-between gap-3 md:h-16">
-          <Link to={isEn ? '/?locale=en' : '/'} className="flex shrink-0 items-center gap-2" aria-label="AKV Beranda">
+      <header className="sticky top-0 z-40 bg-white">
+        <div className="container-akv flex h-16 items-center justify-between gap-4">
+          <Link to={isEn ? '/?locale=en' : '/'} className="flex shrink-0 items-center" aria-label="AKV Beranda">
             <img
               src="/assets/logo-akv-sm.webp"
               alt="Logo AKV, Arah Karya Visual"
@@ -154,25 +154,24 @@ export default function TrackOrderPage() {
             />
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setLocale(isEn ? 'id' : 'en')}
               aria-label={isEn ? 'ID: Ganti ke Bahasa Indonesia' : 'EN: Switch to English'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/75 transition-colors hover:border-akv-blue hover:text-akv-blue"
+              className="inline-flex h-10 min-w-[40px] items-center justify-center rounded-full bg-akv-light/80 px-3 text-sm font-bold text-akv-navy transition-colors duration-150 hover:bg-akv-blue hover:text-white"
             >
               {isEn ? 'ID' : 'EN'}
             </button>
             <Link
               to={isEn ? '/order-bumper?locale=en' : '/order-bumper'}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-akv-blue px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-akv-blue-dark sm:px-4 sm:text-sm"
+              className="btn-primary !min-h-[42px] !px-4 !py-2 !text-sm"
             >
-              <Icon name="film" size={15} />
-              <span>{isEn ? 'Order Bumper' : 'Form Bumper'}</span>
+              {isEn ? 'Order Bumper' : 'Form Bumper'}
             </Link>
             <Link
               to={isEn ? '/?locale=en' : '/'}
-              className="hidden sm:inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-akv-navy/15 bg-white px-4 py-1.5 text-xs font-bold text-akv-navy transition-colors hover:border-akv-blue hover:text-akv-blue sm:text-sm"
+              className="hidden sm:inline-flex min-h-[42px] items-center rounded-full bg-akv-pale px-4 py-2 text-sm font-bold text-akv-navy transition-colors duration-150 hover:bg-akv-light hover:text-akv-blue"
             >
               {isEn ? 'Home' : 'Beranda'}
             </Link>
@@ -180,15 +179,14 @@ export default function TrackOrderPage() {
         </div>
       </header>
 
-      <main className="container-akv py-10 sm:py-14">
+      <main className="container-akv py-12 sm:py-16">
         <div className="mx-auto max-w-3xl">
           {/* Intro + Search Bar */}
-          <div className="text-center">
-            <p className="eyebrow mb-3">{isEn ? 'Order Status Tracker' : 'Lacak Alur Orderan'}</p>
-            <h1 className="text-3xl font-extrabold tracking-tight text-akv-navy sm:text-4xl">
+          <div>
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-akv-navy sm:text-5xl">
               {isEn ? 'Track Your Bumper Production' : 'Cek Progres Order Desain Bumper'}
             </h1>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-akv-navy/70 sm:text-base">
+            <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-akv-navy/80">
               {isEn
                 ? 'Enter the AKV order code you received after submitting your brief to inspect the 6-step timeline and team notes.'
                 : 'Masukkan kode orderan AKV yang kamu terima setelah mengisi form untuk melihat 6 tahap progres, estimasi selesai, dan catatan tim.'}
@@ -197,7 +195,7 @@ export default function TrackOrderPage() {
 
           <form
             onSubmit={handleSubmit}
-            className="mx-auto mt-7 flex max-w-xl flex-col gap-2.5 sm:flex-row"
+            className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row"
           >
             <label htmlFor="order-code-input" className="sr-only">
               {isEn ? 'Order code' : 'Kode orderan'}
@@ -208,12 +206,12 @@ export default function TrackOrderPage() {
               value={inputCode}
               onChange={(e) => setInputCode(e.target.value.toUpperCase())}
               placeholder={isEn ? 'Example: AKV-DES01-4829' : 'Contoh: AKV-DES01-4829'}
-              className="flex-1 rounded-full border-2 border-akv-navy/15 bg-white px-5 py-3 font-mono text-sm font-bold uppercase tracking-wider text-akv-navy placeholder:font-sans placeholder:font-medium placeholder:normal-case placeholder:tracking-normal placeholder:text-akv-navy/45 focus:border-akv-blue focus:outline-none"
+              className="flex-1 rounded-full border border-akv-navy/20 bg-white px-5 py-3 text-base font-bold uppercase tabular-nums tracking-wider text-akv-navy placeholder:font-medium placeholder:normal-case placeholder:tracking-normal placeholder:text-akv-navy/50 focus:border-akv-blue focus:outline-none"
             />
             <button
               type="submit"
               disabled={loading || !inputCode.trim()}
-              className="btn-primary justify-center !px-7 !py-3 !text-sm disabled:opacity-60"
+              className="btn-primary justify-center !px-7 disabled:opacity-60"
             >
               {loading
                 ? isEn
@@ -227,8 +225,8 @@ export default function TrackOrderPage() {
 
           {/* Recent order shortcuts saved on this device */}
           {recentOrders.length > 0 && (
-            <div className="mx-auto mt-4 flex max-w-xl flex-wrap items-center justify-center gap-2 text-xs">
-              <span className="font-bold text-akv-navy/55">
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-semibold text-akv-navy/65">
                 {isEn ? 'Recent on this device:' : 'Terakhir di perangkat ini:'}
               </span>
               {recentOrders.map((rec) => (
@@ -238,7 +236,7 @@ export default function TrackOrderPage() {
                   onClick={() =>
                     navigate(`/lacak-order/${encodeURIComponent(rec.order_code)}${isEn ? '?locale=en' : ''}`)
                   }
-                  className="inline-flex items-center gap-1.5 rounded-full border border-akv-blue/25 bg-white px-3 py-1 font-mono text-[11px] font-extrabold text-akv-blue transition-colors hover:border-akv-blue hover:bg-akv-blue hover:text-white"
+                  className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-sm font-bold tabular-nums text-akv-blue transition-colors duration-150 hover:bg-akv-blue hover:text-white"
                 >
                   <span>{rec.order_code}</span>
                 </button>
@@ -302,13 +300,13 @@ export default function TrackOrderPage() {
           {order && (
             <div className="mt-8 space-y-6">
               {/* Top Status Summary Card */}
-              <section className="rounded-3xl border border-akv-blue/20 bg-white p-5 shadow-card sm:p-7">
-                <div className="flex flex-col justify-between gap-4 border-b border-akv-navy/10 pb-5 sm:flex-row sm:items-center">
+              <section className="rounded-2xl bg-white p-6 sm:p-8">
+                <div className="flex flex-col justify-between gap-4 pb-5 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         data-testid="tracked-order-code"
-                        className="rounded-full bg-akv-blue/10 px-3 py-1 font-mono text-xs font-extrabold tracking-wider text-akv-blue"
+                        className="rounded-full bg-akv-light px-3.5 py-1 text-sm font-extrabold tabular-nums tracking-wider text-akv-blue"
                       >
                         {order.order_code}
                       </span>
@@ -404,7 +402,7 @@ export default function TrackOrderPage() {
                       </div>
                     )}
                     {order.admin_reply && (
-                      <div className={order.admin_notes ? 'border-t border-akv-blue/15 pt-3' : ''}>
+                      <div className={order.admin_notes ? 'pt-3' : ''}>
                         <p className="text-xs font-extrabold text-akv-royal">
                           {isEn ? 'Reply to Your Question' : 'Jawaban Atas Pertanyaan Buyer'}
                         </p>
@@ -483,8 +481,8 @@ export default function TrackOrderPage() {
               </section>
 
               {/* Privacy-Safe Brief Summary */}
-              <section className="rounded-3xl border border-akv-navy/10 bg-white p-5 shadow-soft sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-akv-navy/10 pb-3.5">
+              <section className="rounded-2xl bg-white p-6 sm:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
                   <h3 className="text-base font-extrabold text-akv-navy sm:text-lg">
                     {isEn ? 'Brief & Buyer Question Summary' : 'Ringkasan Brief & Pertanyaan Buyer'}
                   </h3>
@@ -500,7 +498,7 @@ export default function TrackOrderPage() {
                   </div>
                   <div>
                     <dt className="font-bold text-akv-navy/55">{isEn ? 'WhatsApp (Masked)' : 'WhatsApp (Disamarkan)'}</dt>
-                    <dd className="mt-0.5 font-mono font-bold text-akv-navy">{order.masked_whatsapp}</dd>
+                    <dd className="mt-0.5 font-bold tabular-nums text-akv-navy">{order.masked_whatsapp}</dd>
                   </div>
                   <div>
                     <dt className="font-bold text-akv-navy/55">{isEn ? 'Screen Ratio' : 'Rasio Layar'}</dt>

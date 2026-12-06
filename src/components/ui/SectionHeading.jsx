@@ -1,22 +1,26 @@
 import Reveal from './Reveal.jsx'
 
-export default function SectionHeading({ eyebrow, title, desc, align = 'center' }) {
+/**
+ * Heading section bersih tanpa eyebrow pill dekoratif.
+ * Kiri-rata secara default agar seluruh halaman berbagi garis tepi yang disiplin.
+ */
+export default function SectionHeading({ title, desc, align = 'left', dark = false, className = '' }) {
   const alignCls = align === 'center' ? 'text-center mx-auto' : 'text-left'
+  const titleColor = dark ? 'text-white' : 'text-akv-navy'
+  const descColor = dark ? 'text-white/80' : 'text-akv-navy/80'
+
   return (
-    <div className={`max-w-2xl ${alignCls} mb-8 sm:mb-10 md:mb-16`}>
-      {eyebrow && (
-        <Reveal as="p" className="mb-2 sm:mb-4">
-          <span className="eyebrow">{eyebrow}</span>
-        </Reveal>
-      )}
-      <Reveal delay={0.08}>
-        <h2 className="text-2xl font-extrabold tracking-tight text-akv-navy sm:text-[2.1rem] lg:text-[2.4rem] lg:leading-[1.15]">
+    <div className={`max-w-[42rem] ${alignCls} ${className}`}>
+      <Reveal>
+        <h2 className={`text-[1.75rem] font-extrabold leading-[1.12] tracking-[-0.025em] sm:text-4xl ${titleColor}`}>
           {title}
         </h2>
       </Reveal>
       {desc && (
-        <Reveal delay={0.16}>
-          <p className="mt-2 text-sm leading-relaxed text-akv-navy/70 sm:mt-4 sm:text-base lg:text-lg">{desc}</p>
+        <Reveal delay={0.06}>
+          <p className={`mt-4 max-w-[50ch] text-base leading-relaxed ${align === 'center' ? 'mx-auto' : ''} ${descColor}`}>
+            {desc}
+          </p>
         </Reveal>
       )}
     </div>

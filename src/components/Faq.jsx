@@ -16,87 +16,84 @@ export default function Faq() {
   return (
     <section
       id="faq"
-      className="relative overflow-hidden bg-white py-14 sm:py-20 md:py-28"
+      className="bg-white py-20 sm:py-28 lg:py-32"
       aria-labelledby="faq-heading"
     >
-      <div className="container-akv relative z-10 max-w-4xl">
-        <SectionHeading
-          eyebrow={t(locale, 'faq.eyebrow')}
-          title={<span id="faq-heading">{t(locale, 'faq.title')}</span>}
-          desc={t(locale, 'faq.desc')}
-        />
+      <div className="container-akv">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+          <div className="lg:sticky lg:top-24 lg:col-span-4">
+            <SectionHeading
+              title={<span id="faq-heading">{t(locale, 'faq.title')}</span>}
+              desc={t(locale, 'faq.desc')}
+            />
 
-        <div className="space-y-3">
-          {items.map((item, idx) => {
-            const open = openIndex === idx
-            const panelId = `faq-panel-${idx}`
-            return (
-              <div
-                key={`${item.question}-${idx}`}
-                className={`rounded-card border-2 transition-colors duration-200 ${
-                  open
-                    ? 'border-akv-blue/40 bg-akv-pale/70 shadow-card'
-                    : 'border-akv-navy/10 bg-white hover:border-akv-blue/30'
-                }`}
+            <div className="mt-8">
+              <p className="text-sm font-semibold text-akv-navy/70">
+                {t(locale, 'faq.ctaText')}
+              </p>
+              <a
+                href={waLink(t(locale, 'wa.default'))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary mt-3"
               >
-                <h3 className="m-0">
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    onClick={() => setOpenIndex(open ? -1 : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
-                  >
-                    <span className="text-sm font-extrabold text-akv-navy sm:text-base">
-                      {item.question}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ${
-                        open
-                          ? 'rotate-180 bg-akv-blue text-white'
-                          : 'bg-akv-light text-akv-blue'
-                      }`}
-                    >
-                      <Icon name="chevronDown" size={16} />
-                    </span>
-                  </button>
-                </h3>
+                <Icon name="whatsapp" size={16} />
+                <span>{t(locale, 'faq.ctaBtn')}</span>
+              </a>
+            </div>
+          </div>
 
-                <AnimatePresence initial={false}>
-                  {open && (
-                    <motion.div
-                      id={panelId}
-                      initial={reduce ? false : { height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                      transition={{ duration: 0.24, ease: [0.22, 0.65, 0.3, 1] }}
-                      className="overflow-hidden"
+          <div className="space-y-2 lg:col-span-8">
+            {items.map((item, idx) => {
+              const open = openIndex === idx
+              const panelId = `faq-panel-${idx}`
+              return (
+                <div
+                  key={`${item.question}-${idx}`}
+                  className={`rounded-2xl transition-colors duration-150 ${
+                    open ? 'bg-akv-pale' : 'bg-transparent hover:bg-akv-pale/60'
+                  }`}
+                >
+                  <h3 className="m-0">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={panelId}
+                      onClick={() => setOpenIndex(open ? -1 : idx)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
                     >
-                      <p className="px-5 pb-5 text-xs leading-relaxed text-akv-navy/75 sm:px-6 sm:pb-6 sm:text-sm">
-                        {item.answer}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            )
-          })}
-        </div>
+                      <span className="text-base font-extrabold leading-snug text-akv-navy">
+                        {item.question}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 text-xl font-bold leading-none text-akv-royal"
+                      >
+                        {open ? '−' : '+'}
+                      </span>
+                    </button>
+                  </h3>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-center">
-          <span className="text-xs font-semibold text-akv-navy/60 sm:text-sm">
-            {t(locale, 'faq.ctaText')}
-          </span>
-          <a
-            href={waLink(t(locale, 'wa.default'))}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border-2 border-akv-blue/25 bg-akv-pale px-4 py-2 text-xs font-extrabold text-akv-blue transition-colors hover:border-akv-blue hover:bg-akv-blue hover:text-white sm:text-sm"
-          >
-            <Icon name="whatsapp" size={15} />
-            {t(locale, 'faq.ctaBtn')}
-          </a>
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.div
+                        id={panelId}
+                        initial={reduce ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="max-w-[50ch] px-5 pb-5 text-base leading-relaxed text-akv-navy/85 sm:px-6 sm:pb-6">
+                          {item.answer}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>

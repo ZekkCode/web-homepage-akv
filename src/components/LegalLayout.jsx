@@ -4,11 +4,7 @@ import Icon from '../components/ui/Icon.jsx'
 import { useContent, waLink } from '../data/store.js'
 import { useLocale, setLocale } from '../data/i18n.js'
 
-/**
- * Kerangka halaman legal (Syarat & Ketentuan Order / Kebijakan Privasi).
- * Ringkas, mudah dibaca di mobile & desktop, konsisten 100% dengan palet AKV.
- */
-export default function LegalLayout({ active, eyebrow, title, subtitle, updatedAt, sections }) {
+export default function LegalLayout({ active, title, subtitle, updatedAt, sections }) {
   const { contact } = useContent()
   const locale = useLocale()
   const isEn = locale === 'en'
@@ -19,10 +15,9 @@ export default function LegalLayout({ active, eyebrow, title, subtitle, updatedA
 
   return (
     <div className="min-h-[100svh] bg-akv-pale text-akv-navy">
-      {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-akv-light bg-white/90 backdrop-blur-xl">
-        <div className="container-akv flex h-14 items-center justify-between gap-3 md:h-16">
-          <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="AKV Beranda">
+      <header className="sticky top-0 z-40 bg-white">
+        <div className="container-akv flex h-16 items-center justify-between gap-4">
+          <Link to="/" className="flex shrink-0 items-center" aria-label="AKV Beranda">
             <img
               src="/assets/logo-akv-sm.webp"
               alt="Logo AKV, Arah Karya Visual"
@@ -34,18 +29,18 @@ export default function LegalLayout({ active, eyebrow, title, subtitle, updatedA
             />
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setLocale(isEn ? 'id' : 'en')}
               aria-label={isEn ? 'ID: Ganti ke Bahasa Indonesia' : 'EN: Switch to English'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/75 transition-colors hover:border-akv-blue hover:text-akv-blue"
+              className="inline-flex h-10 min-w-[40px] items-center justify-center rounded-full bg-akv-light/80 px-3 text-sm font-bold text-akv-navy transition-colors duration-150 hover:bg-akv-blue hover:text-white"
             >
               {isEn ? 'ID' : 'EN'}
             </button>
             <Link
               to="/"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-akv-navy/15 bg-white px-4 py-1.5 text-xs font-bold text-akv-navy transition-colors hover:border-akv-blue hover:text-akv-blue sm:text-sm"
+              className="inline-flex min-h-[42px] items-center rounded-full bg-akv-pale px-4 py-2 text-sm font-bold text-akv-navy transition-colors duration-150 hover:bg-akv-light hover:text-akv-blue"
             >
               {isEn ? 'Back to Home' : 'Ke Beranda'}
             </Link>
@@ -53,73 +48,70 @@ export default function LegalLayout({ active, eyebrow, title, subtitle, updatedA
         </div>
       </header>
 
-      <main className="container-akv max-w-4xl py-10 sm:py-14 md:py-16">
-        {/* Switcher tab antar dokumen legal */}
+      <main className="container-akv max-w-4xl py-12 sm:py-16">
         <nav
           aria-label={isEn ? 'Legal documents' : 'Dokumen legal'}
-          className="mb-6 flex flex-wrap gap-2"
+          className="mb-8 flex flex-wrap gap-2"
         >
           <Link
             to="/syarat-ketentuan"
-            className={`rounded-full border-2 px-4 py-2 text-xs font-extrabold transition-colors sm:text-sm ${
+            className={`min-h-[42px] rounded-full px-5 py-2.5 text-sm font-bold transition-colors duration-150 ${
               active === 'terms'
-                ? 'border-akv-blue bg-akv-blue text-white'
-                : 'border-akv-navy/10 bg-white text-akv-navy/70 hover:border-akv-blue/50 hover:text-akv-blue'
+                ? 'bg-akv-navy text-white'
+                : 'bg-white text-akv-navy hover:bg-akv-light hover:text-akv-blue'
             }`}
           >
             {isEn ? 'Terms of Order' : 'Syarat & Ketentuan Order'}
           </Link>
           <Link
             to="/privasi"
-            className={`rounded-full border-2 px-4 py-2 text-xs font-extrabold transition-colors sm:text-sm ${
+            className={`min-h-[42px] rounded-full px-5 py-2.5 text-sm font-bold transition-colors duration-150 ${
               active === 'privacy'
-                ? 'border-akv-blue bg-akv-blue text-white'
-                : 'border-akv-navy/10 bg-white text-akv-navy/70 hover:border-akv-blue/50 hover:text-akv-blue'
+                ? 'bg-akv-navy text-white'
+                : 'bg-white text-akv-navy hover:bg-akv-light hover:text-akv-blue'
             }`}
           >
             {isEn ? 'Privacy Policy' : 'Kebijakan Privasi'}
           </Link>
         </nav>
 
-        {/* Header dokumen */}
-        <article className="rounded-feature border-2 border-akv-navy/10 bg-white p-6 shadow-card sm:p-8 md:p-10">
-          <p className="eyebrow mb-3">{eyebrow}</p>
-          <h1 className="text-2xl font-extrabold tracking-tight text-akv-navy sm:text-3xl md:text-4xl">
+        <article className="rounded-2xl bg-white p-6 sm:p-10 md:p-12">
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-akv-navy sm:text-4xl">
             {title}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-akv-navy/70 sm:text-base">
+          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-akv-navy/80">
             {subtitle}
           </p>
-          <p className="mt-3 text-xs font-bold text-akv-navy/65">
+          <p className="mt-3 text-sm font-semibold text-akv-navy/65">
             {isEn ? 'Last updated:' : 'Terakhir diperbarui:'} {updatedAt}
           </p>
 
-          <div className="mt-8 space-y-6 border-t border-akv-light pt-8">
+          <div className="mt-10 space-y-8">
             {sections.map((sec, idx) => (
               <section key={sec.heading} aria-labelledby={`legal-sec-${idx}`}>
                 <h2
                   id={`legal-sec-${idx}`}
-                  className="text-base font-extrabold text-akv-navy sm:text-lg"
+                  className="text-lg font-extrabold text-akv-navy sm:text-xl"
                 >
                   {idx + 1}. {sec.heading}
                 </h2>
                 {sec.paragraphs?.map((p, i) => (
                   <p
                     key={i}
-                    className="mt-2 text-sm leading-relaxed text-akv-navy/75"
+                    className="mt-2.5 max-w-[64ch] text-[15px] leading-relaxed text-akv-navy/80 sm:text-base"
                   >
                     {p}
                   </p>
                 ))}
                 {sec.bullets && (
-                  <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-akv-navy/75">
+                  <ul className="mt-3 space-y-2 text-[15px] leading-relaxed text-akv-navy/80 sm:text-base">
                     {sec.bullets.map((b, i) => (
-                      <li key={i} className="flex items-start gap-2.5">
+                      <li key={i} className="flex items-start gap-3">
                         <span
                           aria-hidden="true"
-                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-akv-blue"
+                          className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-akv-blue"
                         />
-                        <span>{b}</span>
+                        <span className="max-w-[62ch]">{b}</span>
                       </li>
                     ))}
                   </ul>
@@ -128,13 +120,12 @@ export default function LegalLayout({ active, eyebrow, title, subtitle, updatedA
             ))}
           </div>
 
-          {/* Footer aksi */}
-          <div className="mt-10 flex flex-col gap-4 rounded-card border-2 border-akv-light bg-akv-pale/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-12 flex flex-col gap-4 rounded-2xl bg-akv-pale p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-extrabold text-akv-navy">
+              <p className="text-base font-extrabold text-akv-navy">
                 {isEn ? 'Need clarification before ordering?' : 'Ada yang ingin ditanyakan sebelum pesan?'}
               </p>
-              <p className="mt-0.5 text-xs text-akv-navy/65">
+              <p className="mt-1 text-sm text-akv-navy/75">
                 {isEn
                   ? `Contact AKV via WhatsApp or email ${contact.email}.`
                   : `Hubungi AKV lewat WhatsApp atau email ke ${contact.email}.`}
@@ -148,7 +139,7 @@ export default function LegalLayout({ active, eyebrow, title, subtitle, updatedA
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary shrink-0 !py-2.5 !text-sm"
+              className="btn-primary shrink-0"
             >
               <Icon name="whatsapp" size={16} />
               {isEn ? 'Chat on WhatsApp' : 'Tanya via WhatsApp'}

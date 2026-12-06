@@ -255,9 +255,9 @@ export default function OrderBumperPage() {
   return (
     <div className="min-h-[100svh] bg-akv-pale text-akv-navy">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-akv-light bg-white/95 backdrop-blur-md">
-        <div className="container-akv flex h-14 items-center justify-between gap-3 md:h-16">
-          <Link to={isEn ? '/?locale=en' : '/'} className="flex shrink-0 items-center gap-2" aria-label="AKV Beranda">
+      <header className="sticky top-0 z-40 bg-white">
+        <div className="container-akv flex h-16 items-center justify-between gap-4">
+          <Link to={isEn ? '/?locale=en' : '/'} className="flex shrink-0 items-center" aria-label="AKV Beranda">
             <img
               src="/assets/logo-akv-sm.webp"
               alt="Logo AKV, Arah Karya Visual"
@@ -269,25 +269,24 @@ export default function OrderBumperPage() {
             />
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setLocale(isEn ? 'id' : 'en')}
               aria-label={isEn ? 'ID: Ganti ke Bahasa Indonesia' : 'EN: Switch to English'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-akv-navy/10 bg-white text-[11px] font-extrabold text-akv-navy/75 transition-colors hover:border-akv-blue hover:text-akv-blue"
+              className="inline-flex h-10 min-w-[40px] items-center justify-center rounded-full bg-akv-light/80 px-3 text-sm font-bold text-akv-navy transition-colors duration-150 hover:bg-akv-blue hover:text-white"
             >
               {isEn ? 'ID' : 'EN'}
             </button>
             <Link
               to={isEn ? '/lacak-order?locale=en' : '/lacak-order'}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-akv-blue/25 bg-akv-light/70 px-3.5 py-1.5 text-xs font-extrabold text-akv-blue transition-colors hover:border-akv-blue hover:bg-akv-blue hover:text-white sm:px-4 sm:text-sm"
+              className="inline-flex min-h-[42px] items-center rounded-full bg-akv-light px-4 py-2 text-sm font-bold text-akv-navy transition-colors duration-150 hover:bg-akv-blue hover:text-white"
             >
-              <Icon name="clock" size={15} />
-              <span>{isEn ? 'Track Order' : 'Lacak Order'}</span>
+              {isEn ? 'Track Order' : 'Lacak Order'}
             </Link>
             <Link
               to={isEn ? '/?locale=en' : '/'}
-              className="hidden sm:inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-akv-navy/15 bg-white px-4 py-1.5 text-xs font-bold text-akv-navy transition-colors hover:border-akv-blue hover:text-akv-blue sm:text-sm"
+              className="hidden sm:inline-flex min-h-[42px] items-center rounded-full bg-akv-pale px-4 py-2 text-sm font-bold text-akv-navy transition-colors duration-150 hover:bg-akv-light hover:text-akv-blue"
             >
               {isEn ? 'Home' : 'Beranda'}
             </Link>
@@ -299,30 +298,29 @@ export default function OrderBumperPage() {
         {createdOrder ? (
           /* Success view with Order Code, Copy Code/Link & Complete WA Brief Confirmation */
           <div className="mx-auto max-w-2xl">
-            <div className="rounded-3xl border border-akv-blue/20 bg-white p-6 shadow-card sm:p-8">
-              <div className="inline-flex items-center gap-2 rounded-full bg-akv-blue/10 px-3.5 py-1.5 text-xs font-extrabold text-akv-blue">
-                <Icon name="check" size={14} />
-                <span>{isEn ? 'Bumper Brief Received' : 'Brief Order Bumper Berhasil Dicatat'}</span>
-              </div>
+            <div className="rounded-2xl bg-white p-7 sm:p-9">
+              <p className="text-sm font-bold text-akv-blue">
+                {isEn ? 'Bumper Brief Received' : 'Brief Order Bumper Berhasil Dicatat'}
+              </p>
 
-              <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-akv-navy sm:text-3xl">
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-akv-navy sm:text-3xl">
                 {isEn ? 'Save Your Order Code Below' : 'Simpan Kode Orderan Kamu'}
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-akv-navy/70">
+              <p className="mt-2.5 text-[15px] leading-relaxed text-akv-navy/75">
                 {isEn
                   ? 'Use this code anytime on the Track Order page to monitor all 6 production milestones and team notes.'
                   : 'Gunakan kode ini kapan saja di halaman Lacak Order untuk memantau 6 tahap pengerjaan, estimasi selesai, dan catatan dari tim AKV.'}
               </p>
 
               {/* Big Order Code Box */}
-              <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl border-2 border-akv-blue/25 bg-akv-pale/80 p-5 sm:flex-row sm:items-center">
+              <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl bg-akv-pale p-5 sm:flex-row sm:items-center">
                 <div>
-                  <p className="text-xs font-bold text-akv-navy/60">
+                  <p className="text-sm font-semibold text-akv-navy/65">
                     {isEn ? 'Your Order Code' : 'Kode Orderan AKV'}
                   </p>
                   <p
                     data-testid="created-order-code"
-                    className="mt-1 font-mono text-2xl font-extrabold tracking-wider text-akv-blue sm:text-3xl"
+                    className="mt-1 text-2xl font-extrabold tabular-nums tracking-wider text-akv-blue sm:text-3xl"
                   >
                     {createdOrder.order_code}
                   </p>
@@ -426,17 +424,14 @@ export default function OrderBumperPage() {
         ) : (
           /* Full 1-Page Structured 3-Card Form with Bilingual Concrete Examples */
           <div className="mx-auto max-w-3xl">
-            <div className="text-center">
-              <p className="eyebrow mb-3">
-                {isEn ? 'Bumper Design Brief · Promo From 30K' : 'Form Khusus Bumper Design · Mulai 30K'}
-              </p>
-              <h1 className="text-3xl font-extrabold tracking-tight text-akv-navy sm:text-4xl">
+            <div>
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-akv-navy sm:text-5xl">
                 {isEn ? 'Event & Brand Bumper Order Form' : 'Formulir Brief Order Desain Bumper'}
               </h1>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-akv-navy/70 sm:text-base">
+              <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-akv-navy/80">
                 {isEn
-                  ? 'Fill in the brief below with your references, scene flow, Drive assets, and questions. You will instantly get a unique Order Code to track every production step.'
-                  : 'Lengkapi brief di bawah ini lengkap dengan referensi, alur adegan, link aset Drive, dan pertanyaanmu. Setelah kirim, kamu langsung mendapat Kode Orderan untuk memantau progres pengerjaan.'}
+                  ? 'Fill in the brief below with your references, scene flow, Drive assets, and questions. Promo starts from IDR 30k, and you immediately get a tracking code.'
+                  : 'Lengkapi brief di bawah ini lengkap dengan referensi, alur adegan, link aset Drive, dan pertanyaanmu. Promo mulai Rp 30rb, lalu kamu langsung mendapat Kode Orderan untuk memantau progres.'}
               </p>
             </div>
 
@@ -456,21 +451,16 @@ export default function OrderBumperPage() {
               </div>
 
               {/* BLOK 1: IDENTITAS BUYER & INFO ACARA */}
-              <section className="rounded-3xl border border-akv-navy/10 bg-white p-5 shadow-soft sm:p-7">
-                <div className="mb-5 flex items-center gap-3 border-b border-akv-navy/10 pb-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-blue text-sm font-extrabold tabular-nums text-white">
-                    01
-                  </span>
-                  <div>
-                    <h2 className="text-base font-extrabold text-akv-navy sm:text-lg">
-                      {isEn ? 'Buyer & Event Details' : 'Identitas Pemesan & Info Acara'}
-                    </h2>
-                    <p className="text-xs text-akv-navy/60">
-                      {isEn
-                        ? 'Used for quick WhatsApp coordination and timeline scheduling.'
-                        : 'Dipakai untuk konfirmasi estimasi di WhatsApp dan penjadwalan slot produksi.'}
-                    </p>
-                  </div>
+              <section className="rounded-2xl bg-white p-6 sm:p-8">
+                <div className="mb-6">
+                  <h2 className="text-lg font-extrabold text-akv-navy sm:text-xl">
+                    {isEn ? 'Buyer & Event Details' : 'Identitas Pemesan & Info Acara'}
+                  </h2>
+                  <p className="mt-1 text-sm text-akv-navy/70">
+                    {isEn
+                      ? 'Used for quick WhatsApp coordination and timeline scheduling.'
+                      : 'Dipakai untuk konfirmasi estimasi di WhatsApp dan penjadwalan slot produksi.'}
+                  </p>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -592,21 +582,16 @@ export default function OrderBumperPage() {
               </section>
 
               {/* BLOK 2: SPESIFIKASI TEKNIS BUMPER */}
-              <section className="rounded-3xl border border-akv-navy/10 bg-white p-5 shadow-soft sm:p-7">
-                <div className="mb-5 flex items-center gap-3 border-b border-akv-navy/10 pb-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-blue text-sm font-extrabold tabular-nums text-white">
-                    02
-                  </span>
-                  <div>
-                    <h2 className="text-base font-extrabold text-akv-navy sm:text-lg">
-                      {isEn ? 'Technical Bumper Specs' : 'Spesifikasi Teknis Bumper'}
-                    </h2>
-                    <p className="text-xs text-akv-navy/60">
-                      {isEn
-                        ? 'Ensure resolution, aspect ratio, duration, and mood fit your venue screen.'
-                        : 'Pastikan jenis, rasio layar, durasi, dan gaya sesuai layar LED/proyektor acaramu.'}
-                    </p>
-                  </div>
+              <section className="rounded-2xl bg-white p-6 sm:p-8">
+                <div className="mb-6">
+                  <h2 className="text-lg font-extrabold text-akv-navy sm:text-xl">
+                    {isEn ? 'Technical Bumper Specs' : 'Spesifikasi Teknis Bumper'}
+                  </h2>
+                  <p className="mt-1 text-sm text-akv-navy/70">
+                    {isEn
+                      ? 'Ensure resolution, aspect ratio, duration, and mood fit your venue screen.'
+                      : 'Pastikan jenis, rasio layar, durasi, dan gaya sesuai layar LED/proyektor acaramu.'}
+                  </p>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -712,23 +697,18 @@ export default function OrderBumperPage() {
               </section>
 
               {/* BLOK 3: REFERENSI, ALUR ADEGAN, ASET DRIVE & PERTANYAAN BUYER */}
-              <section className="rounded-3xl border border-akv-navy/10 bg-white p-5 shadow-soft sm:p-7">
-                <div className="mb-5 flex items-center gap-3 border-b border-akv-navy/10 pb-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-blue text-sm font-extrabold tabular-nums text-white">
-                    03
-                  </span>
-                  <div>
-                    <h2 className="text-base font-extrabold text-akv-navy sm:text-lg">
-                      {isEn
-                        ? 'References, Bumper Flow, Drive Assets & Buyer Questions'
-                        : 'Referensi, Alur Bumper, Aset Drive & Pertanyaan Buyer'}
-                    </h2>
-                    <p className="text-xs text-akv-navy/60">
-                      {isEn
-                        ? 'Attach sample links, scene flow, asset folders, and any question you want our team to answer.'
-                        : 'Kirim link video referensi, urutan adegan bumper, folder aset logo, dan pertanyaan yang ingin ditanyakan ke tim AKV.'}
-                    </p>
-                  </div>
+              <section className="rounded-2xl bg-white p-6 sm:p-8">
+                <div className="mb-6">
+                  <h2 className="text-lg font-extrabold text-akv-navy sm:text-xl">
+                    {isEn
+                      ? 'References, Bumper Flow, Drive Assets & Buyer Questions'
+                      : 'Referensi, Alur Bumper, Aset Drive & Pertanyaan Buyer'}
+                  </h2>
+                  <p className="mt-1 text-sm text-akv-navy/70">
+                    {isEn
+                      ? 'Attach sample links, scene flow, asset folders, and any question you want our team to answer.'
+                      : 'Kirim link video referensi, urutan adegan bumper, folder aset logo, dan pertanyaan yang ingin ditanyakan ke tim AKV.'}
+                  </p>
                 </div>
 
                 <div className="space-y-4">
@@ -844,7 +824,7 @@ export default function OrderBumperPage() {
                 </div>
               )}
 
-              <div className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-akv-blue/20 bg-white p-5 shadow-soft sm:flex-row sm:p-6">
+              <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-white p-6 sm:flex-row sm:items-center">
                 <div className="text-center sm:text-left">
                   <p className="text-sm font-extrabold text-akv-navy">
                     {isEn ? 'Instant Order Code & Live Tracking' : 'Otomatis Dapat Kode Orderan & Link Lacak'}

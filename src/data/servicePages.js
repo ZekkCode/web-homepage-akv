@@ -62,7 +62,7 @@ export const SERVICE_PAGES = [
       eyebrow: 'Event Motion Service · From IDR 30k',
       h1: 'Event Bumper & Stage LED Holding Screen Design',
       lead:
-        'Opening bumpers, countdowns, and seamless looping holding screens in Full HD 16:9 or 4K tailored for university seminars, corporate gatherings, and stage LED displays.',
+        'Opening bumpers, countdowns, and smooth looping holding screens in Full HD 16:9 or 4K tailored for university seminars, corporate gatherings, and stage LED displays.',
       deliverables: [
         'Broadcast-ready MP4 H.264 in 16:9 Full HD 1080p (or 4K / 9:16 vertical)',
         'Audio mix (BGM + SFX) plus optional mute version for looping venue screens',
@@ -73,7 +73,7 @@ export const SERVICE_PAGES = [
         'National university seminars and guest lectures',
         'Corporate town halls, gatherings, and product launches',
         'Cultural showcases, student festivals, and award nights',
-        'Seamless looping stage standby screens',
+        'Continuous looping stage standby screens',
       ],
       faqs: [
         {

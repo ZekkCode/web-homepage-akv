@@ -1,22 +1,17 @@
 import { useEffect } from 'react'
 import useLenis from '../hooks/useLenis.js'
-import LogoSequence from '../components/LogoSequence.jsx'
-import About from '../components/About.jsx'
-import Services from '../components/Services.jsx'
-import TapeDivider from '../components/ui/TapeDivider.jsx'
-import Pricing from '../components/Pricing.jsx'
 import Portfolio from '../components/Portfolio.jsx'
+import Services from '../components/Services.jsx'
+import About from '../components/About.jsx'
 import Process from '../components/Process.jsx'
-import WhyAkv from '../components/WhyAkv.jsx'
+import Pricing from '../components/Pricing.jsx'
 import Testimonials from '../components/Testimonials.jsx'
 import Faq from '../components/Faq.jsx'
 import CtaSection from '../components/CtaSection.jsx'
 
 export default function LandingBelowFold({ onModalChange }) {
-  // Lenis smooth scroll + GSAP ScrollTrigger sync (desktop only)
   useLenis()
 
-  // Jika pengunjung membuka link hash langsung (misal /#portofolio atau /#layanan)
   useEffect(() => {
     const hash = window.location.hash
     if (!hash || hash.length < 2) return
@@ -30,14 +25,11 @@ export default function LandingBelowFold({ onModalChange }) {
 
   return (
     <>
-      <LogoSequence />
-      <About />
-      <Services />
-      <TapeDivider />
-      <Pricing />
       <Portfolio onModalChange={onModalChange} />
+      <Services />
+      <About />
       <Process />
-      <WhyAkv />
+      <Pricing />
       <Testimonials />
       <Faq />
       <CtaSection />
