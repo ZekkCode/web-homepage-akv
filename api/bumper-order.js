@@ -100,12 +100,22 @@ export async function GET(request) {
       return jsonResponse({ ok: true, found: false, order: null }, 200, rl.headers)
     }
 
+    const wantsFresh = url.searchParams.get('fresh') === '1'
+    const cacheHeaders = wantsFresh
+      ? {
+          'Cache-Control': 'no-store, max-age=0',
+          'Vercel-CDN-Cache-Control': 'no-store',
+        }
+      : {
+          'Cache-Control': 'public, max-age=0, s-maxage=10, stale-while-revalidate=30',
+          'Vercel-CDN-Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
+        }
+
     return jsonResponse(
       { ok: true, found: true, source: 'supabase', order: row },
       200,
       {
-        'Cache-Control': 'public, max-age=0, s-maxage=10, stale-while-revalidate=30',
-        'Vercel-CDN-Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
+        ...cacheHeaders,
         ...rl.headers,
       }
     )

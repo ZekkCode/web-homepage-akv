@@ -201,6 +201,17 @@ export function PortfolioModal({ item, locale, onClose }) {
                   {t(locale, 'portfolio.modalOrder')}
                 </a>
 
+                {(item.folderId === 'Video & Bumper' || /bumper/i.test(String(item.title || ''))) && (
+                  <Link
+                    to={`/order-bumper?ref=${encodeURIComponent(item.title)}${locale === 'en' ? '&locale=en' : ''}`}
+                    onClick={onClose}
+                    className="btn-secondary"
+                  >
+                    <Icon name="film" size={16} />
+                    {locale === 'en' ? 'Order via Bumper Form' : 'Pesan via Form Bumper'}
+                  </Link>
+                )}
+
                 {proof?.embedUrl && (
                   <button
                     type="button"

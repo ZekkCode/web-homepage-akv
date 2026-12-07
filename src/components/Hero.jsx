@@ -100,7 +100,7 @@ export default function Hero({ onPhase }) {
           {/* Left: display headline, direct studio offer, primary action, live discipline switcher */}
           <div className="lg:col-span-7">
             <h1 className="text-[2.25rem] font-extrabold leading-[1.03] tracking-[-0.03em] text-akv-navy sm:text-[3.5rem] lg:text-[3.75rem] xl:text-[5rem]">
-              {t(locale, 'hero.headline1')}
+              {t(locale, 'hero.headline1')}{' '}
               <br />
               {t(locale, 'hero.headline2')}
             </h1>

@@ -114,10 +114,10 @@ export default function Footer() {
             © {year} AKV Arah Karya Visual. {t(locale, 'footer.copyright')}
           </p>
           <div className="flex flex-wrap items-center gap-6 text-sm font-medium text-white/75">
-            <Link to="/syarat-ketentuan" className="transition-colors duration-150 hover:text-akv-sky">
+            <Link to={`/syarat-ketentuan${qSuffix}`} className="transition-colors duration-150 hover:text-akv-sky">
               {isEn ? 'Terms of Order' : 'Syarat & Ketentuan'}
             </Link>
-            <Link to="/privasi" className="transition-colors duration-150 hover:text-akv-sky">
+            <Link to={`/privasi${qSuffix}`} className="transition-colors duration-150 hover:text-akv-sky">
               {isEn ? 'Privacy Policy' : 'Kebijakan Privasi'}
             </Link>
           </div>

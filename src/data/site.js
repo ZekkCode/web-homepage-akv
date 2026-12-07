@@ -34,7 +34,7 @@ export const services = [
     icon: 'video',
     title: 'Bumper & Editing Video',
     desc: 'Bumper acara korporat, seminar kampus, reels produk 9:16, dan video profil siap tayang.',
-    price: 'Mulai Rp 75rb',
+    price: 'Mulai Rp 30rb',
     duration: '1-3 hari',
   },
   {

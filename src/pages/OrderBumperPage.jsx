@@ -1,21 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import Icon from '../components/ui/Icon.jsx'
 import { useLocale, setLocale } from '../data/i18n.js'
 import { useContent, waLink } from '../data/store.js'
 import { usePageSeo } from '../utils/seo.js'
 import {
   BUMPER_TYPE_OPTIONS,
+  BUMPER_TYPE_OPTIONS_EN,
   DURATION_OPTIONS,
+  DURATION_OPTIONS_EN,
   SCREEN_RATIO_OPTIONS,
+  SCREEN_RATIO_OPTIONS_EN,
   VISUAL_STYLE_OPTIONS,
+  VISUAL_STYLE_OPTIONS_EN,
   buildBuyerWaOrderMessage,
+  buildFullBriefPlainText,
   copyTextReliable,
   createPublicBumperOrder,
   isValidWhatsapp,
 } from '../utils/bumperOrders.js'
 
 const LAST_CREATED_KEY = 'akv-last-bumper-order'
+const DRAFT_KEY = 'akv-bumper-draft-v1'
 
 const inputCls =
   'w-full rounded-xl border-2 border-akv-navy/12 bg-white px-4 py-2.5 text-sm font-medium text-akv-navy placeholder:text-akv-navy/40 transition-colors focus:border-akv-blue focus:outline-none'
@@ -33,7 +39,9 @@ function initialForm() {
     deadline_date: '',
     bumper_type: BUMPER_TYPE_OPTIONS[0],
     screen_ratio: SCREEN_RATIO_OPTIONS[0],
+    custom_screen_ratio: '',
     duration: DURATION_OPTIONS[1],
+    custom_duration: '',
     visual_style: VISUAL_STYLE_OPTIONS[0],
     color_palette: '',
     must_include_text: '',
@@ -42,6 +50,60 @@ function initialForm() {
     assets_drive_link: '',
     buyer_questions: '',
     company_website: '', // Honeypot anti-bot (tersembunyi dari pengguna asli)
+  }
+}
+
+function loadDraftForm() {
+  const base = initialForm()
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY)
+    if (!raw) return base
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return base
+    return {
+      ...base,
+      ...parsed,
+      company_website: '',
+    }
+  } catch {
+    return base
+  }
+}
+
+function saveDraftForm(form) {
+  try {
+    const { company_website: _hp, ...safe } = form
+    const hasContent = [
+      safe.buyer_name,
+      safe.buyer_whatsapp,
+      safe.organization,
+      safe.event_name,
+      safe.event_date,
+      safe.deadline_date,
+      safe.custom_screen_ratio,
+      safe.custom_duration,
+      safe.color_palette,
+      safe.must_include_text,
+      safe.storyboard_flow,
+      safe.reference_link,
+      safe.assets_drive_link,
+      safe.buyer_questions,
+    ].some((v) => String(v || '').trim().length > 0)
+    if (hasContent) {
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(safe))
+    } else {
+      window.sessionStorage.removeItem(DRAFT_KEY)
+    }
+  } catch {
+    // Abaikan jika sessionStorage dibatasi
+  }
+}
+
+function clearDraftForm() {
+  try {
+    window.sessionStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // Abaikan jika sessionStorage dibatasi
   }
 }
 
@@ -62,6 +124,29 @@ function saveSessionReceipt(receipt) {
     else window.sessionStorage.setItem(LAST_CREATED_KEY, JSON.stringify(receipt))
   } catch {
     // Abaikan jika sessionStorage dibatasi
+  }
+}
+
+function getFieldErrorText(code, isEn) {
+  switch (code) {
+    case 'buyer_name':
+      return isEn
+        ? 'Enter your name (at least 2 characters).'
+        : 'Isi nama pemesan minimal 2 karakter.'
+    case 'buyer_whatsapp':
+      return isEn
+        ? 'Enter a valid WhatsApp number (9-15 digits, e.g. 081234567890).'
+        : 'Masukkan nomor WhatsApp aktif (9-15 digit, contoh 081234567890).'
+    case 'event_name':
+      return isEn
+        ? 'Enter your event or project name (at least 2 characters).'
+        : 'Isi nama acara atau judul proyek minimal 2 karakter.'
+    case 'deadline_date':
+      return isEn
+        ? 'Target delivery deadline is required so we can check studio availability.'
+        : 'Target deadline bumper jadi wajib diisi agar kami cek ketersediaan slot.'
+    default:
+      return ''
   }
 }
 
@@ -92,6 +177,8 @@ export default function OrderBumperPage() {
   useContent() // Re-render bila nomor WA admin diperbarui
   const locale = useLocale()
   const isEn = locale === 'en'
+  const [searchParams] = useSearchParams()
+  const refInspiration = (searchParams.get('ref') || '').trim().slice(0, 140)
   const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
 
   usePageSeo({
@@ -126,10 +213,11 @@ export default function OrderBumperPage() {
     window.scrollTo(0, 0)
   }, [])
 
-  const [form, setForm] = useState(initialForm)
+  const [form, setForm] = useState(loadDraftForm)
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
+  const [errorCode, setErrorCode] = useState('')
+  const [serverError, setServerError] = useState('')
   const [receipt, setReceipt] = useState(loadSessionReceipt)
   const [copiedKey, setCopiedKey] = useState('')
 
@@ -139,13 +227,53 @@ export default function OrderBumperPage() {
   const deadlineRef = useRef(null)
   const formStartedAtRef = useRef(Date.now())
 
+  // Jika buyer datang dari kartu portofolio (?ref=...), siapkan inspirasi di catatan bila masih kosong
+  useEffect(() => {
+    if (!refInspiration) return
+    setForm((prev) => {
+      if (prev.buyer_questions.includes(refInspiration)) return prev
+      const prefix = isEn
+        ? `Style reference from AKV portfolio: ${refInspiration}`
+        : `Referensi gaya dari portofolio AKV: ${refInspiration}`
+      return {
+        ...prev,
+        buyer_questions: prev.buyer_questions.trim()
+          ? `${prefix}\n${prev.buyer_questions}`
+          : prefix,
+      }
+    })
+  }, [refInspiration, isEn])
+
+  // Simpan draft otomatis ke sessionStorage agar buyer di HP tidak kehilangan isian saat pindah ke Google Drive
+  useEffect(() => {
+    if (receipt?.order) return
+    saveDraftForm(form)
+  }, [form, receipt])
+
   const createdOrder = receipt?.order || null
   const submittedBrief = receipt?.brief || null
   const orderSource = receipt?.source || 'supabase'
 
+  const hasDraftData = [
+    form.buyer_name,
+    form.buyer_whatsapp,
+    form.organization,
+    form.event_name,
+    form.deadline_date,
+    form.must_include_text,
+    form.storyboard_flow,
+    form.reference_link,
+    form.assets_drive_link,
+    form.buyer_questions,
+  ].some((v) => String(v || '').trim().length > 0)
+
+  const isCustomRatio = /custom/i.test(form.screen_ratio)
+  const isCustomDuration = /custom/i.test(form.duration)
+
   const patch = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }))
-    if (error) setError('')
+    if (errorCode) setErrorCode('')
+    if (serverError) setServerError('')
     if (fieldErrors[key]) {
       setFieldErrors((prev) => {
         const next = { ...prev }
@@ -155,37 +283,26 @@ export default function OrderBumperPage() {
     }
   }
 
+  const handleResetDraft = () => {
+    clearDraftForm()
+    setForm(initialForm())
+    setFieldErrors({})
+    setErrorCode('')
+    setServerError('')
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     const errs = {}
-    if (form.buyer_name.trim().length < 2) {
-      errs.buyer_name = isEn
-        ? 'Enter your name (at least 2 characters).'
-        : 'Isi nama pemesan minimal 2 karakter.'
-    }
-    if (!isValidWhatsapp(form.buyer_whatsapp)) {
-      errs.buyer_whatsapp = isEn
-        ? 'Enter a valid WhatsApp number (9-15 digits, e.g. 081234567890).'
-        : 'Masukkan nomor WhatsApp aktif (9-15 digit, contoh 081234567890).'
-    }
-    if (form.event_name.trim().length < 2) {
-      errs.event_name = isEn
-        ? 'Enter your event or project name (at least 2 characters).'
-        : 'Isi nama acara atau judul proyek minimal 2 karakter.'
-    }
-    if (!form.deadline_date.trim()) {
-      errs.deadline_date = isEn
-        ? 'Target delivery deadline is required so we can check studio availability.'
-        : 'Target deadline bumper jadi wajib diisi agar kami cek ketersediaan slot.'
-    }
+    if (form.buyer_name.trim().length < 2) errs.buyer_name = 'buyer_name'
+    if (!isValidWhatsapp(form.buyer_whatsapp)) errs.buyer_whatsapp = 'buyer_whatsapp'
+    if (form.event_name.trim().length < 2) errs.event_name = 'event_name'
+    if (!form.deadline_date.trim()) errs.deadline_date = 'deadline_date'
 
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs)
-      setError(
-        isEn
-          ? 'Please review the highlighted fields before submitting.'
-          : 'Mohon lengkapi kolom wajib yang ditandai di atas sebelum mengirim.'
-      )
+      setErrorCode('validation')
+      setServerError('')
       const firstRef = errs.buyer_name
         ? buyerNameRef
         : errs.buyer_whatsapp
@@ -199,12 +316,29 @@ export default function OrderBumperPage() {
     }
 
     setSubmitting(true)
-    setError('')
+    setErrorCode('')
+    setServerError('')
     try {
-      const briefSnapshot = { ...form, _started_at: formStartedAtRef.current }
+      const mergedRatio =
+        isCustomRatio && form.custom_screen_ratio.trim()
+          ? `Custom LED (${form.custom_screen_ratio.trim()})`
+          : form.screen_ratio
+      const mergedDuration =
+        isCustomDuration && form.custom_duration.trim()
+          ? `Custom (${form.custom_duration.trim()})`
+          : form.duration
+
+      const briefSnapshot = {
+        ...form,
+        screen_ratio: mergedRatio,
+        duration: mergedDuration,
+        _started_at: formStartedAtRef.current,
+      }
       const res = await createPublicBumperOrder(briefSnapshot)
       if (!res.ok || !res.order) {
-        throw new Error(res.error || (isEn ? 'Unable to submit brief right now.' : 'Gagal menyimpan formulir brief.'))
+        throw new Error(
+          res.error || (isEn ? 'Unable to submit brief right now.' : 'Gagal menyimpan formulir brief.')
+        )
       }
       const nextReceipt = {
         order: res.order,
@@ -213,9 +347,12 @@ export default function OrderBumperPage() {
       }
       setReceipt(nextReceipt)
       saveSessionReceipt(nextReceipt)
+      clearDraftForm()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
-      setError(err?.message || (isEn ? 'Submission failed. Please try again.' : 'Pengiriman gagal. Coba ulangi.'))
+      setServerError(
+        err?.message || (isEn ? 'Submission failed. Please try again.' : 'Pengiriman gagal. Coba ulangi.')
+      )
     } finally {
       setSubmitting(false)
     }
@@ -245,12 +382,22 @@ export default function OrderBumperPage() {
   const handleNewOrder = () => {
     setReceipt(null)
     saveSessionReceipt(null)
+    clearDraftForm()
     setForm(initialForm())
     formStartedAtRef.current = Date.now()
     setFieldErrors({})
-    setError('')
+    setErrorCode('')
+    setServerError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  const alertMessage =
+    serverError ||
+    (errorCode === 'validation'
+      ? isEn
+        ? 'Please review the highlighted fields before submitting.'
+        : 'Mohon lengkapi kolom wajib yang ditandai di atas sebelum mengirim.'
+      : '')
 
   return (
     <div className="min-h-[100svh] bg-akv-pale text-akv-navy">
@@ -296,31 +443,31 @@ export default function OrderBumperPage() {
 
       <main className="container-akv py-10 sm:py-14">
         {createdOrder ? (
-          /* Success view with Order Code, Copy Code/Link & Complete WA Brief Confirmation */
+          /* Success view with Order Code, Copy Code/Link/Brief & Safe WA Confirmation */
           <div className="mx-auto max-w-2xl">
             <div className="rounded-2xl bg-white p-7 sm:p-9">
-              <p className="text-sm font-bold text-akv-blue">
+              <p className="text-sm font-bold text-akv-royal">
                 {isEn ? 'Bumper Brief Received' : 'Brief Order Bumper Berhasil Dicatat'}
               </p>
 
               <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-akv-navy sm:text-3xl">
                 {isEn ? 'Save Your Order Code Below' : 'Simpan Kode Orderan Kamu'}
               </h1>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-akv-navy/75">
+              <p className="mt-2.5 text-base leading-relaxed text-akv-navy/75">
                 {isEn
-                  ? 'Use this code anytime on the Track Order page to monitor all 6 production milestones and team notes.'
+                  ? 'Use this code anytime on the Track Order page to monitor all 6 production milestones, finish estimates, and team notes.'
                   : 'Gunakan kode ini kapan saja di halaman Lacak Order untuk memantau 6 tahap pengerjaan, estimasi selesai, dan catatan dari tim AKV.'}
               </p>
 
               {/* Big Order Code Box */}
-              <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl bg-akv-pale p-5 sm:flex-row sm:items-center">
+              <div className="mt-6 flex flex-col gap-4 rounded-2xl bg-akv-pale p-5">
                 <div>
                   <p className="text-sm font-semibold text-akv-navy/65">
                     {isEn ? 'Your Order Code' : 'Kode Orderan AKV'}
                   </p>
                   <p
                     data-testid="created-order-code"
-                    className="mt-1 text-2xl font-extrabold tabular-nums tracking-wider text-akv-blue sm:text-3xl"
+                    className="mt-1 whitespace-nowrap text-2xl font-extrabold tabular-nums tracking-wider text-akv-blue sm:text-3xl"
                   >
                     {createdOrder.order_code}
                   </p>
@@ -329,7 +476,7 @@ export default function OrderBumperPage() {
                   <button
                     type="button"
                     onClick={() => handleCopy('code', createdOrder.order_code)}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border-2 border-akv-blue bg-white px-4 py-2 text-xs font-extrabold text-akv-blue transition-colors hover:bg-akv-blue hover:text-white"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-akv-blue px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-akv-blue-dark"
                   >
                     <Icon name={copiedKey === 'code' ? 'check' : 'file'} size={15} />
                     {copiedKey === 'code'
@@ -343,7 +490,7 @@ export default function OrderBumperPage() {
                   <button
                     type="button"
                     onClick={() => handleCopy('link', trackingAbsoluteUrl)}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border-2 border-akv-navy/15 bg-white px-3.5 py-2 text-xs font-bold text-akv-navy transition-colors hover:border-akv-blue hover:text-akv-blue"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-akv-navy transition-colors hover:bg-akv-light hover:text-akv-royal"
                   >
                     <Icon name={copiedKey === 'link' ? 'check' : 'externalLink'} size={14} />
                     {copiedKey === 'link'
@@ -354,37 +501,65 @@ export default function OrderBumperPage() {
                         ? 'Copy Link'
                         : 'Salin Link'}
                   </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopy(
+                        'brief',
+                        buildFullBriefPlainText(createdOrder, trackingAbsoluteUrl, submittedBrief, isEn)
+                      )
+                    }
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-akv-navy transition-colors hover:bg-akv-light hover:text-akv-royal"
+                  >
+                    <Icon name={copiedKey === 'brief' ? 'check' : 'list'} size={14} />
+                    {copiedKey === 'brief'
+                      ? isEn
+                        ? 'Brief Copied'
+                        : 'Brief Disalin'
+                      : isEn
+                        ? 'Copy Full Brief'
+                        : 'Salin Brief'}
+                  </button>
                 </div>
               </div>
 
-              {orderSource === 'local' && (
-                <div className="mt-4 rounded-2xl border border-akv-blue/25 bg-akv-light/55 px-4 py-3 text-xs leading-relaxed text-akv-navy/85">
-                  <span className="font-extrabold text-akv-blue">
-                    {isEn ? 'Important step: ' : 'Langkah penting: '}
-                  </span>
-                  {isEn
-                    ? 'Tap the WhatsApp button below so your complete brief, references, and Drive asset link are sent straight to the AKV team.'
-                    : 'Klik tombol WhatsApp di bawah ini agar seluruh detail brief, link referensi, dan folder Drive aset langsung masuk ke chat admin AKV.'}
-                </div>
-              )}
+              {/* Next Step Instruction */}
+              <div className="mt-4 rounded-2xl bg-akv-light px-4 py-3.5 text-sm leading-relaxed text-akv-navy">
+                <span className="font-extrabold text-akv-royal">
+                  {orderSource === 'local'
+                    ? isEn
+                      ? 'Important step: '
+                      : 'Langkah penting: '
+                    : isEn
+                      ? 'Next step: '
+                      : 'Langkah lanjut ke antrean: '}
+                </span>
+                {orderSource === 'local'
+                  ? isEn
+                    ? 'Tap the WhatsApp button below so your complete brief, references, and Drive asset link go straight to the AKV team.'
+                    : 'Klik tombol WhatsApp di bawah ini agar seluruh detail brief, link referensi, dan folder Drive aset langsung masuk ke chat admin AKV.'
+                  : isEn
+                    ? 'Send the prefilled confirmation message on WhatsApp below so our team can confirm your final quote, slot availability, and 50% DP details.'
+                    : 'Klik tombol WhatsApp di bawah untuk mengirim kode order ke admin AKV agar kami langsung kirim estimasi final, kepastian slot, dan info DP 50%.'}
+              </div>
 
               {/* Compact Brief Summary */}
-              <div className="mt-5 grid gap-3 rounded-2xl border border-akv-navy/10 bg-akv-pale/40 p-4 text-xs sm:grid-cols-2 sm:text-sm">
+              <div className="mt-5 grid gap-3 rounded-2xl bg-akv-pale p-4 text-sm sm:grid-cols-2">
                 <div>
-                  <p className="font-bold text-akv-navy/55">{isEn ? 'Event / Project' : 'Acara / Proyek'}</p>
+                  <p className="text-xs font-bold text-akv-navy/60">{isEn ? 'Event / Project' : 'Acara / Proyek'}</p>
                   <p className="mt-0.5 font-extrabold text-akv-navy">{createdOrder.event_name}</p>
                 </div>
                 <div>
-                  <p className="font-bold text-akv-navy/55">{isEn ? 'Bumper Type' : 'Jenis Bumper'}</p>
+                  <p className="text-xs font-bold text-akv-navy/60">{isEn ? 'Bumper Type' : 'Jenis Bumper'}</p>
                   <p className="mt-0.5 font-extrabold text-akv-navy">{createdOrder.bumper_type}</p>
                 </div>
                 <div>
-                  <p className="font-bold text-akv-navy/55">{isEn ? 'Deadline' : 'Target Deadline'}</p>
+                  <p className="text-xs font-bold text-akv-navy/60">{isEn ? 'Deadline' : 'Target Deadline'}</p>
                   <p className="mt-0.5 font-extrabold tabular-nums text-akv-navy">{createdOrder.deadline_date || '-'}</p>
                 </div>
                 <div>
-                  <p className="font-bold text-akv-navy/55">{isEn ? 'Current Stage' : 'Status Awal'}</p>
-                  <p className="mt-0.5 font-extrabold text-akv-blue">
+                  <p className="text-xs font-bold text-akv-navy/60">{isEn ? 'Current Stage' : 'Status Awal'}</p>
+                  <p className="mt-0.5 font-extrabold text-akv-royal">
                     {isEn ? '1/6 · Brief Received' : '1/6 · Brief Diterima'}
                   </p>
                 </div>
@@ -396,10 +571,10 @@ export default function OrderBumperPage() {
                   href={waLink(buildBuyerWaOrderMessage(createdOrder, trackingAbsoluteUrl, submittedBrief, isEn))}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-primary flex-1 justify-center !py-3 !text-sm"
+                  className="btn-primary flex-1 justify-center text-center !py-3 !text-sm"
                 >
                   <Icon name="whatsapp" size={17} />
-                  {isEn ? 'Send Brief & Confirm DP on WA' : 'Kirim Brief & Konfirmasi DP via WA'}
+                  {isEn ? 'Send Brief & DP on WA' : 'Kirim Brief & DP via WA'}
                 </a>
                 <Link
                   to={trackingPath}
@@ -414,7 +589,7 @@ export default function OrderBumperPage() {
                 <button
                   type="button"
                   onClick={handleNewOrder}
-                  className="text-xs font-bold text-akv-navy/60 hover:text-akv-blue hover:underline"
+                  className="text-xs font-bold text-akv-navy/65 hover:text-akv-blue hover:underline"
                 >
                   {isEn ? 'Submit another bumper order' : 'Buat pesanan bumper lainnya'}
                 </button>
@@ -422,7 +597,7 @@ export default function OrderBumperPage() {
             </div>
           </div>
         ) : (
-          /* Full 1-Page Structured 3-Card Form with Bilingual Concrete Examples */
+          /* Full 1-Page Structured 3-Card Form with Pre-Form Buying Clarity & Draft Autosave */
           <div className="mx-auto max-w-3xl">
             <div>
               <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-akv-navy sm:text-5xl">
@@ -430,12 +605,74 @@ export default function OrderBumperPage() {
               </h1>
               <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-akv-navy/80">
                 {isEn
-                  ? 'Fill in the brief below with your references, scene flow, Drive assets, and questions. Promo starts from IDR 30k, and you immediately get a tracking code.'
-                  : 'Lengkapi brief di bawah ini lengkap dengan referensi, alur adegan, link aset Drive, dan pertanyaanmu. Promo mulai Rp 30rb, lalu kamu langsung mendapat Kode Orderan untuk memantau progres.'}
+                  ? 'Fill in your bumper brief below to get an instant AKV order code. Only 4 fields marked with * are required; references and Google Drive links can follow on WhatsApp.'
+                  : 'Lengkapi brief di bawah ini untuk langsung mendapat Kode Orderan AKV. Hanya 4 kolom bertanda * yang wajib diisi; link referensi dan folder Drive boleh menyusul via WhatsApp.'}
               </p>
+
+              {/* Transparent Buying Info Strip */}
+              <dl className="mt-6 grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-4">
+                <div>
+                  <dt className="text-xs font-bold text-akv-navy/60">
+                    {isEn ? 'Starting Rate' : 'Kisaran Harga'}
+                  </dt>
+                  <dd className="mt-1 text-sm font-extrabold text-akv-royal">
+                    {isEn ? 'Promo from IDR 30k' : 'Promo mulai Rp 30rb'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold text-akv-navy/60">
+                    {isEn ? 'Payment Flow' : 'Pembayaran'}
+                  </dt>
+                  <dd className="mt-1 text-sm font-extrabold text-akv-navy">
+                    {isEn ? 'No charge here (50% DP)' : 'Gratis di form (DP 50%)'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold text-akv-navy/60">
+                    {isEn ? 'Turnaround' : 'Estimasi Selesai'}
+                  </dt>
+                  <dd className="mt-1 text-sm font-extrabold text-akv-navy">
+                    {isEn ? '1-3 business days' : '1-3 hari kerja'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold text-akv-navy/60">
+                    {isEn ? 'Revisions' : 'Revisi & Output'}
+                  </dt>
+                  <dd className="mt-1 text-sm font-extrabold text-akv-navy">
+                    {isEn ? '2-3x · MP4 1080p/4K' : '2-3x · MP4 1080p/4K'}
+                  </dd>
+                </div>
+              </dl>
+
+              {refInspiration && (
+                <div className="mt-4 rounded-2xl bg-akv-light px-4 py-3 text-sm text-akv-navy">
+                  <span className="font-extrabold text-akv-royal">
+                    {isEn ? 'Selected portfolio reference: ' : 'Referensi karya pilihanmu: '}
+                  </span>
+                  <span className="font-semibold">{refInspiration}</span>
+                </div>
+              )}
+
+              {hasDraftData && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-akv-navy/65">
+                  <span>
+                    {isEn
+                      ? 'Draft auto-saved in this browser tab so your progress stays safe if you switch apps.'
+                      : 'Draft tersimpan otomatis di tab ini agar aman saat kamu pindah ke Google Drive.'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleResetDraft}
+                    className="font-bold text-akv-royal hover:text-akv-blue hover:underline"
+                  >
+                    {isEn ? 'Clear draft' : 'Kosongkan draft'}
+                  </button>
+                </div>
+              )}
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-8 space-y-6" noValidate>
+            <form onSubmit={handleSubmit} className="mt-7 space-y-6" noValidate>
               {/* Kolom jebakan anti-bot (honeypot): selalu kosong bagi pengguna asli */}
               <div aria-hidden="true" className="sr-only">
                 <label htmlFor="company-website-hp">Company Website</label>
@@ -467,7 +704,7 @@ export default function OrderBumperPage() {
                   <FormField
                     label={isEn ? 'Your Name / PIC' : 'Nama Pemesan / PIC'}
                     required
-                    errorMsg={fieldErrors.buyer_name}
+                    errorMsg={getFieldErrorText(fieldErrors.buyer_name, isEn)}
                     example={isEn ? 'Example: Raka Pratama (Event Committee)' : 'Contoh: Raka Pratama (Sie Acara BEM)'}
                   >
                     <input
@@ -484,7 +721,7 @@ export default function OrderBumperPage() {
                   <FormField
                     label={isEn ? 'Active WhatsApp Number' : 'Nomor WhatsApp Aktif'}
                     required
-                    errorMsg={fieldErrors.buyer_whatsapp}
+                    errorMsg={getFieldErrorText(fieldErrors.buyer_whatsapp, isEn)}
                     example={
                       isEn
                         ? 'Example: 0881081772005 (automatically masked on public tracker)'
@@ -523,7 +760,7 @@ export default function OrderBumperPage() {
                   <FormField
                     label={isEn ? 'Event or Bumper Title' : 'Nama Acara / Judul Proyek'}
                     required
-                    errorMsg={fieldErrors.event_name}
+                    errorMsg={getFieldErrorText(fieldErrors.event_name, isEn)}
                     example={
                       isEn
                         ? 'Example: BIOSYNC 2026 National Seminar / Annual Gathering'
@@ -561,7 +798,7 @@ export default function OrderBumperPage() {
                   <FormField
                     label={isEn ? 'Target Delivery Deadline' : 'Target Deadline Bumper Jadi'}
                     required
-                    errorMsg={fieldErrors.deadline_date}
+                    errorMsg={getFieldErrorText(fieldErrors.deadline_date, isEn)}
                     example={
                       isEn
                         ? 'Example: 17 Dec 2026, 18:00 WIB (at least 2 days before event)'
@@ -608,8 +845,10 @@ export default function OrderBumperPage() {
                       value={form.bumper_type}
                       onChange={(e) => patch('bumper_type', e.target.value)}
                     >
-                      {BUMPER_TYPE_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
+                      {BUMPER_TYPE_OPTIONS.map((opt, idx) => (
+                        <option key={opt} value={opt}>
+                          {isEn ? BUMPER_TYPE_OPTIONS_EN[idx] || opt : opt}
+                        </option>
                       ))}
                     </select>
                   </FormField>
@@ -627,11 +866,34 @@ export default function OrderBumperPage() {
                       value={form.screen_ratio}
                       onChange={(e) => patch('screen_ratio', e.target.value)}
                     >
-                      {SCREEN_RATIO_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
+                      {SCREEN_RATIO_OPTIONS.map((opt, idx) => (
+                        <option key={opt} value={opt}>
+                          {isEn ? SCREEN_RATIO_OPTIONS_EN[idx] || opt : opt}
+                        </option>
                       ))}
                     </select>
                   </FormField>
+
+                  {isCustomRatio && (
+                    <div className="sm:col-span-2">
+                      <FormField
+                        label={isEn ? 'Custom LED / Pixel Resolution' : 'Ukuran LED / Resolusi Piksel Custom'}
+                        example={
+                          isEn
+                            ? 'Example: 3840x1080 px (ultrawide stage) or 6m x 3m videotron'
+                            : 'Contoh: 3840x1080 px (panggung ultrawide) atau videotron 6m x 3m'
+                        }
+                      >
+                        <input
+                          type="text"
+                          className={inputCls}
+                          value={form.custom_screen_ratio}
+                          onChange={(e) => patch('custom_screen_ratio', e.target.value)}
+                          placeholder={isEn ? 'e.g. 3840x1080 px / 6m x 3m LED' : 'Contoh: 3840x1080 px / LED 6m x 3m'}
+                        />
+                      </FormField>
+                    </div>
+                  )}
 
                   <FormField
                     label={isEn ? 'Estimated Duration' : 'Perkiraan Durasi Video'}
@@ -646,8 +908,10 @@ export default function OrderBumperPage() {
                       value={form.duration}
                       onChange={(e) => patch('duration', e.target.value)}
                     >
-                      {DURATION_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
+                      {DURATION_OPTIONS.map((opt, idx) => (
+                        <option key={opt} value={opt}>
+                          {isEn ? DURATION_OPTIONS_EN[idx] || opt : opt}
+                        </option>
                       ))}
                     </select>
                   </FormField>
@@ -665,11 +929,30 @@ export default function OrderBumperPage() {
                       value={form.visual_style}
                       onChange={(e) => patch('visual_style', e.target.value)}
                     >
-                      {VISUAL_STYLE_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
+                      {VISUAL_STYLE_OPTIONS.map((opt, idx) => (
+                        <option key={opt} value={opt}>
+                          {isEn ? VISUAL_STYLE_OPTIONS_EN[idx] || opt : opt}
+                        </option>
                       ))}
                     </select>
                   </FormField>
+
+                  {isCustomDuration && (
+                    <div className="sm:col-span-2">
+                      <FormField
+                        label={isEn ? 'Target Custom Duration' : 'Detail Durasi Custom yang Diinginkan'}
+                        example={isEn ? 'Example: 45 seconds with 10-second countdown at the end' : 'Contoh: 45 detik dengan countdown 10 detik di akhir'}
+                      >
+                        <input
+                          type="text"
+                          className={inputCls}
+                          value={form.custom_duration}
+                          onChange={(e) => patch('custom_duration', e.target.value)}
+                          placeholder={isEn ? 'e.g. 45 seconds + 10s countdown' : 'Contoh: 45 detik + countdown 10 detik'}
+                        />
+                      </FormField>
+                    </div>
+                  )}
 
                   <div className="sm:col-span-2">
                     <FormField
@@ -706,8 +989,8 @@ export default function OrderBumperPage() {
                   </h2>
                   <p className="mt-1 text-sm text-akv-navy/70">
                     {isEn
-                      ? 'Attach sample links, scene flow, asset folders, and any question you want our team to answer.'
-                      : 'Kirim link video referensi, urutan adegan bumper, folder aset logo, dan pertanyaan yang ingin ditanyakan ke tim AKV.'}
+                      ? 'Optional right now: attach sample links, scene flow, asset folders, and any question for our team.'
+                      : 'Bagian ini fleksibel: kirim link referensi, alur adegan, folder aset logo, dan pertanyaanmu (boleh menyusul di WA jika belum siap).'}
                   </p>
                 </div>
 
@@ -815,12 +1098,12 @@ export default function OrderBumperPage() {
                 </div>
               </section>
 
-              {error && (
+              {alertMessage && (
                 <div
                   role="alert"
                   className="rounded-2xl border-2 border-akv-royal/30 bg-akv-light/70 px-4 py-3 text-sm font-bold text-akv-navy"
                 >
-                  {error}
+                  {alertMessage}
                 </div>
               )}
 

@@ -85,10 +85,24 @@ export const BUMPER_TYPE_OPTIONS = [
   'Paket Lengkap (Opening + Holding + Transisi)',
 ]
 
+export const BUMPER_TYPE_OPTIONS_EN = [
+  'Event Opening Bumper',
+  'Looping Holding Screen (Standby)',
+  'Transition / Session / Speaker Bumper',
+  'Event Teaser / Countdown',
+  'Complete Pack (Opening + Holding + Transitions)',
+]
+
 export const SCREEN_RATIO_OPTIONS = [
   '16:9 Full HD (LED Panggung / Proyektor / Zoom)',
   '9:16 Vertikal (Instagram Reels / TikTok / Standing LED)',
   'Ukuran LED Videotron Custom (tulis ukuran di catatan)',
+]
+
+export const SCREEN_RATIO_OPTIONS_EN = [
+  '16:9 Full HD (Stage LED / Projector / Zoom)',
+  '9:16 Vertical (Instagram Reels / TikTok / Standing LED)',
+  'Custom Videotron LED Size (specify below)',
 ]
 
 export const DURATION_OPTIONS = [
@@ -98,12 +112,27 @@ export const DURATION_OPTIONS = [
   'Custom (sesuai kebutuhan alur)',
 ]
 
+export const DURATION_OPTIONS_EN = [
+  '5-10 seconds (Short & Punchy)',
+  '15-30 seconds (Standard Event / Holding Loop)',
+  '30-60 seconds (Full Intro / Teaser)',
+  'Custom (specify below)',
+]
+
 export const VISUAL_STYLE_OPTIONS = [
   'Korporat Elegan & Modern',
   'Akademik / Seminar Nasional Formal',
   'Enerjik / Youth / Festival Kampus',
   'Budaya / Tradisional / Pagelaran Seni',
   'Futuristik / Teknologi / Clean Minimalist',
+]
+
+export const VISUAL_STYLE_OPTIONS_EN = [
+  'Modern Corporate & Clean',
+  'Formal Academic / National Seminar',
+  'Energetic / Youth / Campus Festival',
+  'Cultural / Traditional / Arts Showcase',
+  'Futuristic / Tech / Clean Minimalist',
 ]
 
 /** Normalisasi nomor WhatsApp Indonesia/internasional menjadi digit tanpa '+' (08... & 8... -> 628...). */
@@ -365,11 +394,17 @@ async function callGatewayCreateOrder(payload, meta = {}) {
   }
 }
 
-async function callGatewayTrackOrder(code) {
+async function callGatewayTrackOrder(code, fresh = false) {
   if (typeof window === 'undefined') return { unavailable: true }
   try {
-    const res = await fetch(`/api/bumper-order?code=${encodeURIComponent(code)}`, {
+    const qs = new URLSearchParams({ code })
+    if (fresh) {
+      qs.set('fresh', '1')
+      qs.set('_t', String(Date.now()))
+    }
+    const res = await fetch(`/api/bumper-order?${qs.toString()}`, {
       headers: { Accept: 'application/json' },
+      cache: fresh ? 'no-store' : 'default',
     })
     if (res.status === 404) return { unavailable: true }
     const data = await res.json().catch(() => null)
@@ -507,11 +542,11 @@ export async function createPublicBumperOrder(form) {
  * Lacak order publik berdasarkan kode orderan (mis. AKV-DES01-4829).
  * Melewati gateway /api/bumper-order (rate limit + Edge cache singkat) agar terlindung dari brute-force.
  */
-export async function trackBumperOrderByCode(rawCode) {
+export async function trackBumperOrderByCode(rawCode, { fresh = false } = {}) {
   const code = normalizeOrderCode(rawCode)
   if (!code) return { found: false, order: null }
 
-  const gw = await callGatewayTrackOrder(code)
+  const gw = await callGatewayTrackOrder(code, fresh)
   if (gw.rateLimited) {
     return { found: false, rateLimited: true, retryAfter: gw.retryAfter, error: gw.error, order: null }
   }
@@ -729,12 +764,16 @@ export async function adminDeleteBumperOrder(orderCode) {
   return { ok: true, source: 'local' }
 }
 
+function truncateWaSnippet(text, maxLen, suffix) {
+  const clean = String(text || '').trim()
+  if (clean.length <= maxLen) return clean
+  return `${clean.slice(0, maxLen).trimEnd()}... ${suffix}`
+}
+
 /**
- * Susun pesan WhatsApp lengkap untuk buyer setelah mengisi /order-bumper.
- * Menerima rawBrief agar link referensi, folder Drive, teks wajib, dan alur adegan
- * tidak hilang meski server database belum dimigrasi.
+ * Susun teks ringkasan brief lengkap tanpa pemotongan (untuk tombol "Salin Brief Lengkap").
  */
-export function buildBuyerWaOrderMessage(order, trackingUrl, rawBrief = null, isEn = false) {
+export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isEn = false) {
   const refLink = String(rawBrief?.reference_link ?? order?.reference_link ?? '').trim()
   const driveLink = String(rawBrief?.assets_drive_link ?? order?.assets_drive_link ?? '').trim()
   const mustText = String(rawBrief?.must_include_text ?? order?.must_include_text ?? '').trim()
@@ -793,6 +832,27 @@ export function buildBuyerWaOrderMessage(order, trackingUrl, rawBrief = null, is
   ]
     .filter((l) => l !== null)
     .join('\n')
+}
+
+/**
+ * Susun pesan WhatsApp aman untuk URL wa.me/?text= (menjaga panjang < ~1.450 karakter
+ * agar Kode Order, Link Referensi, Folder Drive, dan Link Lacak Order tidak terpotong di iOS/Android).
+ */
+export function buildBuyerWaOrderMessage(order, trackingUrl, rawBrief = null, isEn = false) {
+  const full = buildFullBriefPlainText(order, trackingUrl, rawBrief, isEn)
+  if (full.length <= 1450) return full
+
+  const suffix = isEn ? '(full detail saved in Track Order link)' : '(detail lengkap ada di Link Lacak Order)'
+  const compactBrief = {
+    ...(rawBrief || {}),
+    must_include_text: truncateWaSnippet(rawBrief?.must_include_text ?? order?.must_include_text, 160, suffix),
+    storyboard_flow: truncateWaSnippet(rawBrief?.storyboard_flow ?? order?.storyboard_flow, 200, suffix),
+  }
+  const compactOrder = {
+    ...order,
+    buyer_questions: truncateWaSnippet(order?.buyer_questions, 180, suffix),
+  }
+  return buildFullBriefPlainText(compactOrder, trackingUrl, compactBrief, isEn)
 }
 
 export function buildAdminWaUpdateLink(order, trackingUrl) {

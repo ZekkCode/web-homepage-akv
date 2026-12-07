@@ -390,7 +390,7 @@ const strings = {
     'services.waPrefix': 'Hi AKV! I would like to order',
     'services.items': [
       { icon: 'palette', title: 'Graphic Design & 3D Maps', desc: 'Educational posters, infographics, packaging dielines, event banners, and 3D isometric maps.', price: 'From IDR 35k', duration: '1-2 days' },
-      { icon: 'video', title: 'Event Bumper & Video Editing', desc: 'Corporate stage bumpers, campus seminars, 9:16 product reels, and broadcast-ready edits.', price: 'From IDR 75k', duration: '1-3 days' },
+      { icon: 'video', title: 'Event Bumper & Video Editing', desc: 'Corporate stage bumpers, campus seminars, 9:16 product reels, and broadcast-ready edits.', price: 'From IDR 30k', duration: '1-3 days' },
       { icon: 'file', title: 'Documents, Reports & Decks', desc: 'CSR proposal layouts, IMRAD research papers, presentation decks, and ATS/creative CVs.', price: 'From IDR 50k', duration: '1-3 days' },
       { icon: 'globe', title: 'Websites & UI/UX Systems', desc: 'Business landing pages, portfolio sites, and POS or multi-role dashboard interfaces.', price: 'From IDR 350k', duration: '3-7 days' },
       { icon: 'badge', title: 'Branding & Logo', desc: 'Primary logo, color palette, and practical usage guide for print and digital channels.', price: 'From IDR 150k', duration: '3-5 days' },

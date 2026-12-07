@@ -69,9 +69,17 @@ function mergeServiceDefaults(items) {
     const fallback =
       defaultServices.find((d) => d.title.toLowerCase() === String(item.title || '').toLowerCase()) ||
       defaultServices[idx]
+    const isBumperEntry =
+      item.icon === 'video' || /bumper/i.test(String(item.title || ''))
+    const rawPrice = item.price ?? fallback?.price ?? ''
+    // Samakan harga seed lama bumper (Mulai Rp 75rb) dengan harga promo resmi (Mulai Rp 30rb)
+    const normalizedPrice =
+      isBumperEntry && String(rawPrice).trim().toLowerCase() === 'mulai rp 75rb'
+        ? 'Mulai Rp 30rb'
+        : rawPrice
     return {
       ...item,
-      price: item.price ?? fallback?.price ?? '',
+      price: normalizedPrice,
       duration: item.duration ?? fallback?.duration ?? '',
     }
   })

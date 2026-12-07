@@ -30,7 +30,7 @@ export default function Pricing() {
             <p className="text-sm leading-relaxed text-akv-navy/75">
               {t(locale, 'pricing.note')}{' '}
               <Link
-                to="/syarat-ketentuan"
+                to={isEn ? '/syarat-ketentuan?locale=en' : '/syarat-ketentuan'}
                 className="font-bold text-akv-royal underline-offset-4 hover:text-akv-blue hover:underline"
               >
                 {isEn ? 'Terms of Order' : 'Syarat & Ketentuan'}
