@@ -135,6 +135,68 @@ export const VISUAL_STYLE_OPTIONS_EN = [
   'Futuristic / Tech / Clean Minimalist',
 ]
 
+export const PAYMENT_STATUS_META = {
+  unpaid: {
+    key: 'unpaid',
+    labelId: 'Menunggu DP',
+    labelEn: 'Awaiting Deposit',
+    stampId: 'TAGIHAN',
+    stampEn: 'UNPAID INVOICE',
+    docTitleId: 'INVOICE TAGIHAN',
+    docTitleEn: 'INVOICE',
+  },
+  dp_paid: {
+    key: 'dp_paid',
+    labelId: 'DP Diterima',
+    labelEn: 'Deposit Paid',
+    stampId: 'DP DITERIMA',
+    stampEn: 'DEPOSIT PAID',
+    docTitleId: 'KWITANSI DP & TAGIHAN SISA',
+    docTitleEn: 'DEPOSIT RECEIPT & BALANCE',
+  },
+  paid: {
+    key: 'paid',
+    labelId: 'Lunas',
+    labelEn: 'Paid in Full',
+    stampId: 'LUNAS',
+    stampEn: 'PAID IN FULL',
+    docTitleId: 'KWITANSI LUNAS',
+    docTitleEn: 'OFFICIAL RECEIPT',
+  },
+}
+
+export function getPaymentStatusMeta(status) {
+  return PAYMENT_STATUS_META[status] || PAYMENT_STATUS_META.unpaid
+}
+
+export function parseRupiahInput(val) {
+  const digits = String(val ?? '').replace(/\D/g, '')
+  if (!digits) return 0
+  const num = Number(digits)
+  return Number.isFinite(num) && num >= 0 ? Math.min(num, 999_999_999) : 0
+}
+
+export function formatRupiah(amount = 0) {
+  const num = Math.max(0, Math.round(Number(amount) || 0))
+  return `Rp ${num.toLocaleString('id-ID')}`
+}
+
+export function formatInvoiceNumber(orderCode = '') {
+  const clean = normalizeOrderCode(orderCode)
+  if (!clean) return 'INV-AKV'
+  return clean.startsWith('AKV-') ? `INV-${clean.slice(4)}` : `INV-${clean}`
+}
+
+export function generateInvoiceToken() {
+  try {
+    const bytes = new Uint8Array(8)
+    window.crypto.getRandomValues(bytes)
+    return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')
+  } catch {
+    return `${Date.now().toString(16)}${Math.floor(Math.random() * 1e6).toString(16)}`.slice(0, 16)
+  }
+}
+
 /** Normalisasi nomor WhatsApp Indonesia/internasional menjadi digit tanpa '+' (08... & 8... -> 628...). */
 export function normalizeWhatsappIntl(raw = '') {
   const digits = String(raw || '').replace(/\D/g, '')
@@ -317,6 +379,16 @@ export function toPublicOrderView(row) {
     estimated_finish: row.estimated_finish || '',
     admin_notes: row.admin_notes || '',
     admin_reply: row.admin_reply || '',
+    quote_amount: parseRupiahInput(row.quote_amount),
+    dp_amount: parseRupiahInput(row.dp_amount),
+    payment_status: PAYMENT_STATUS_META[row.payment_status] ? row.payment_status : 'unpaid',
+    invoice_note: row.invoice_note || '',
+    invoice_public: Boolean(row.invoice_public),
+    invoice_token: row.invoice_token || '',
+    has_invoice:
+      row.has_invoice !== undefined
+        ? Boolean(row.has_invoice)
+        : parseRupiahInput(row.quote_amount) > 0,
     created_at: row.created_at || new Date().toISOString(),
     updated_at: row.updated_at || row.created_at || new Date().toISOString(),
   }
@@ -531,6 +603,12 @@ export async function createPublicBumperOrder(form) {
     estimated_finish: '',
     admin_notes: 'Brief diterima. Silakan lanjut kirim ringkasan brief & konfirmasi DP melalui tombol WhatsApp agar segera masuk antrean produksi.',
     admin_reply: '',
+    quote_amount: 0,
+    dp_amount: 0,
+    payment_status: 'unpaid',
+    invoice_note: '',
+    invoice_token: generateInvoiceToken(),
+    invoice_public: false,
     created_at: nowIso,
     updated_at: nowIso,
   }
@@ -571,6 +649,79 @@ export async function trackBumperOrderByCode(rawCode, { fresh = false } = {}) {
   const localMatch = readLocalOrders().find((it) => normalizeOrderCode(it.order_code) === code)
   if (localMatch) {
     return { found: true, source: 'local', order: toPublicOrderView(localMatch) }
+  }
+
+  return { found: false, order: null }
+}
+
+/**
+ * Ambil data Invoice / Kwitansi resmi berdasarkan kode order dan token privat (atau akses Admin aktif).
+ */
+export async function fetchOrderInvoice(rawCode, token = '') {
+  const code = normalizeOrderCode(rawCode)
+  const cleanToken = String(token || '').trim()
+  if (!code) return { found: false, order: null }
+
+  // 1) Coba gateway /api/bumper-order?mode=invoice
+  if (typeof window !== 'undefined') {
+    try {
+      const qs = new URLSearchParams({ mode: 'invoice', code })
+      if (cleanToken) qs.set('t', cleanToken)
+      const res = await fetch(`/api/bumper-order?${qs.toString()}`, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      })
+      if (res.ok) {
+        const data = await res.json().catch(() => null)
+        if (data?.ok && data.found && data.order?.order_code) {
+          return { found: true, source: 'supabase', order: toPublicOrderView(data.order) }
+        }
+        if (data?.ok && !data.found) {
+          // Lanjut cek sesi Admin (bila admin membuka langsung tanpa token) atau local fallback
+        }
+      }
+    } catch {
+      // Lanjut fallback
+    }
+  }
+
+  // 2) Coba sesi Admin Supabase langsung (agar admin selalu bisa cetak PDF tanpa perlu ?t=...)
+  try {
+    const { supabase } = await import('./supabase.js')
+    const { data: sessionData } = await supabase.auth.getSession()
+    if (sessionData?.session?.access_token) {
+      const { data, error } = await supabase
+        .from('bumper_orders')
+        .select('*')
+        .eq('order_code', code)
+        .single()
+      if (!error && data?.order_code) {
+        return { found: true, source: 'admin', order: toPublicOrderView(data) }
+      }
+    }
+  } catch {
+    // Lanjut fallback
+  }
+
+  // 3) Fallback RPC publik langsung (untuk mode preview lokal tanpa /api)
+  const rpc = await callPublicRpc('get_order_invoice', { p_order_code: code, p_token: cleanToken })
+  if (rpc.ok && rpc.data) {
+    const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data
+    if (row?.order_code) {
+      return { found: true, source: 'supabase', order: toPublicOrderView(row) }
+    }
+  }
+
+  // 4) Fallback lokal browser (bila order disimpan lokal / sebelum migrasi SQL)
+  const localMatch = readLocalOrders().find((it) => normalizeOrderCode(it.order_code) === code)
+  if (localMatch) {
+    const tokenOk =
+      Boolean(localMatch.invoice_public) ||
+      !localMatch.invoice_token ||
+      localMatch.invoice_token === cleanToken
+    if (tokenOk) {
+      return { found: true, source: 'local', order: toPublicOrderView(localMatch) }
+    }
   }
 
   return { found: false, order: null }
@@ -638,6 +789,12 @@ export async function adminCreateManualOrder(form) {
     estimated_finish: String(form.estimated_finish || '').trim(),
     admin_notes: String(form.admin_notes || '').trim(),
     admin_reply: String(form.admin_reply || '').trim(),
+    quote_amount: parseRupiahInput(form.quote_amount),
+    dp_amount: parseRupiahInput(form.dp_amount),
+    payment_status: PAYMENT_STATUS_META[form.payment_status] ? form.payment_status : 'unpaid',
+    invoice_note: String(form.invoice_note || '').trim(),
+    invoice_token: String(form.invoice_token || '').trim() || generateInvoiceToken(),
+    invoice_public: Boolean(form.invoice_public),
   }
 
   try {
@@ -697,7 +854,13 @@ export async function adminCreateManualOrder(form) {
 
 export async function adminUpdateBumperOrder(order) {
   const updatedAt = new Date().toISOString()
-  const patch = {
+  const quoteAmount = parseRupiahInput(order.quote_amount)
+  const rawDp = parseRupiahInput(order.dp_amount)
+  const paymentStatus = PAYMENT_STATUS_META[order.payment_status] ? order.payment_status : 'unpaid'
+  const dpAmount = paymentStatus === 'paid' && quoteAmount > 0 ? quoteAmount : rawDp
+  const invoiceToken = String(order.invoice_token || '').trim() || generateInvoiceToken()
+
+  const basePatch = {
     buyer_whatsapp: String(order.buyer_whatsapp || '').trim(),
     deadline_date: String(order.deadline_date || '').trim(),
     reference_link: String(order.reference_link || '').trim(),
@@ -708,16 +871,42 @@ export async function adminUpdateBumperOrder(order) {
     admin_reply: String(order.admin_reply || '').trim(),
     updated_at: updatedAt,
   }
+  const fullPatch = {
+    ...basePatch,
+    quote_amount: quoteAmount,
+    dp_amount: dpAmount,
+    payment_status: paymentStatus,
+    invoice_note: String(order.invoice_note || '').trim(),
+    invoice_token: invoiceToken,
+    invoice_public: Boolean(order.invoice_public),
+  }
 
   try {
     const { supabase } = await import('./supabase.js')
     const { data, error } = await supabase
       .from('bumper_orders')
-      .update(patch)
+      .update(fullPatch)
       .eq('order_code', order.order_code)
       .select()
       .single()
     if (!error && data) return { ok: true, source: 'supabase', order: data }
+    // Retry tanpa kolom invoice jika admin belum menjalankan migrasi setup.sql terbaru
+    if (error && !isMissingTableError(error) && /column|schema/i.test(String(error.message || ''))) {
+      const retry = await supabase
+        .from('bumper_orders')
+        .update(basePatch)
+        .eq('order_code', order.order_code)
+        .select()
+        .single()
+      if (!retry.error && retry.data) {
+        return {
+          ok: true,
+          source: 'supabase',
+          order: { ...retry.data, ...fullPatch },
+          warning: 'Progres tersimpan, tetapi kolom Invoice belum ada di Supabase. Jalankan ulang supabase/setup.sql.',
+        }
+      }
+    }
     if (error && !isMissingTableError(error)) {
       return { ok: false, error: `Gagal memperbarui di Supabase: ${error.message}` }
     }
@@ -727,16 +916,130 @@ export async function adminUpdateBumperOrder(order) {
 
   const next = readLocalOrders().map((it) =>
     normalizeOrderCode(it.order_code) === normalizeOrderCode(order.order_code)
-      ? { ...it, ...patch }
+      ? { ...it, ...fullPatch }
       : it
   )
   writeLocalOrders(next)
   return {
     ok: true,
     source: 'local',
-    order: { ...order, ...patch },
+    order: { ...order, ...fullPatch },
     warning: 'Perubahan tersimpan di lokal browser (jalankan supabase/setup.sql untuk sinkronisasi Supabase).',
   }
+}
+
+/** Tes koneksi notifikasi Telegram Bot & Email Resend langsung dari Dashboard Admin. */
+export async function adminTestOrderNotifications() {
+  try {
+    const { supabase } = await import('./supabase.js')
+    const { data: sessionData } = await supabase.auth.getSession()
+    const token = sessionData?.session?.access_token
+    if (!token) {
+      return { ok: false, error: 'Sesi login admin tidak ditemukan. Silakan login ulang.' }
+    }
+    const res = await fetch('/api/bumper-order', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'X-AKV-Action': 'test-notify',
+        Accept: 'application/json',
+      },
+    })
+    const data = await res.json().catch(() => null)
+    if (!res.ok || !data?.ok) {
+      return { ok: false, error: data?.error || `Endpoint notifikasi mengembalikan HTTP ${res.status}.` }
+    }
+    return { ok: true, result: data.result }
+  } catch {
+    return { ok: false, error: 'Endpoint /api/bumper-order tidak terjangkau (hanya aktif di produksi Vercel).' }
+  }
+}
+
+function escapeCsvCell(val) {
+  const s = String(val ?? '').replace(/\r?\n/g, ' ')
+  return `"${s.replace(/"/g, '""')}"`
+}
+
+/**
+ * Ekspor seluruh arsip order ke file CSV ramah Microsoft Excel (UTF-8 BOM, nomor WA aman tidak menjadi notasi ilmiah).
+ */
+export function exportOrdersToCsv(orders = []) {
+  const headers = [
+    'Kode Order',
+    'No Invoice',
+    'Tanggal Masuk',
+    'Nama Pemesan',
+    'WhatsApp',
+    'Instansi / Brand',
+    'Nama Acara / Proyek',
+    'Tanggal Acara',
+    'Target Deadline',
+    'Jenis Bumper',
+    'Rasio Layar',
+    'Durasi',
+    'Gaya Visual',
+    'Tahap Progres',
+    'Estimasi Selesai',
+    'Total Harga (Rp)',
+    'DP / Terbayar (Rp)',
+    'Sisa Tagihan (Rp)',
+    'Status Bayar',
+    'Catatan Tagihan',
+    'Link Referensi',
+    'Folder Aset Drive',
+    'Pertanyaan Buyer',
+    'Catatan Admin',
+    'Jawaban Admin',
+  ]
+
+  const rows = orders.map((ord) => {
+    const stage = BUMPER_STAGES.find((s) => s.step === Number(ord.stage_step)) || BUMPER_STAGES[0]
+    const quote = parseRupiahInput(ord.quote_amount)
+    const paid = ord.payment_status === 'paid' && quote > 0 ? quote : parseRupiahInput(ord.dp_amount)
+    const balance = Math.max(0, quote - paid)
+    const payMeta = getPaymentStatusMeta(ord.payment_status)
+    const waText = ord.buyer_whatsapp ? `="${String(ord.buyer_whatsapp).replace(/"/g, '')}"` : ''
+
+    return [
+      escapeCsvCell(ord.order_code),
+      escapeCsvCell(formatInvoiceNumber(ord.order_code)),
+      escapeCsvCell(ord.created_at ? String(ord.created_at).slice(0, 16).replace('T', ' ') : ''),
+      escapeCsvCell(ord.buyer_name),
+      waText,
+      escapeCsvCell(ord.organization),
+      escapeCsvCell(ord.event_name),
+      escapeCsvCell(ord.event_date),
+      escapeCsvCell(ord.deadline_date),
+      escapeCsvCell(ord.bumper_type),
+      escapeCsvCell(ord.screen_ratio),
+      escapeCsvCell(ord.duration),
+      escapeCsvCell(ord.visual_style),
+      escapeCsvCell(`${stage.step}/6 - ${stage.labelId}`),
+      escapeCsvCell(ord.estimated_finish),
+      quote,
+      paid,
+      balance,
+      escapeCsvCell(payMeta.labelId),
+      escapeCsvCell(ord.invoice_note),
+      escapeCsvCell(ord.reference_link),
+      escapeCsvCell(ord.assets_drive_link),
+      escapeCsvCell(ord.buyer_questions),
+      escapeCsvCell(ord.admin_notes),
+      escapeCsvCell(ord.admin_reply),
+    ].join(',')
+  })
+
+  const csvContent = `\uFEFF${headers.map(escapeCsvCell).join(',')}\r\n${rows.join('\r\n')}`
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  const stamp = new Date().toISOString().slice(0, 10)
+  link.href = url
+  link.setAttribute('download', `akv-arsip-order-${stamp}.csv`)
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export async function adminDeleteBumperOrder(orderCode) {
@@ -870,6 +1173,35 @@ export function buildAdminWaUpdateLink(order, trackingUrl) {
     `Pantau progres lengkap di sini:`,
     trackingUrl,
   ].filter((l) => l !== null)
+  const text = encodeURIComponent(lines.join('\n'))
+  return intl ? `https://wa.me/${intl}?text=${text}` : `https://wa.me/?text=${text}`
+}
+
+/** Susun link WhatsApp dari Admin ke Buyer berisi ringkasan nominal & tautan Invoice/Kwitansi PDF. */
+export function buildAdminWaInvoiceLink(order, invoiceUrl, trackingUrl) {
+  const intl = normalizeWhatsappIntl(order.buyer_whatsapp || '')
+  const quote = parseRupiahInput(order.quote_amount)
+  const paid = order.payment_status === 'paid' && quote > 0 ? quote : parseRupiahInput(order.dp_amount)
+  const balance = Math.max(0, quote - paid)
+  const payMeta = getPaymentStatusMeta(order.payment_status)
+  const invNo = formatInvoiceNumber(order.order_code)
+
+  const lines = [
+    `Halo Kak ${order.buyer_name}, berikut ${payMeta.docTitleId.toLowerCase()} resmi dari AKV untuk proyek *${order.event_name}*:`,
+    ``,
+    `No. Invoice: *${invNo}*`,
+    `Kode Order: *${order.order_code}*`,
+    `Status: *${payMeta.labelId}*`,
+    quote > 0 ? `Total Biaya: *${formatRupiah(quote)}*` : null,
+    paid > 0 ? `Sudah Dibayar / DP: ${formatRupiah(paid)}` : null,
+    quote > 0 ? `Sisa Tagihan: *${formatRupiah(balance)}*` : null,
+    order.invoice_note ? `Catatan: ${order.invoice_note}` : null,
+    ``,
+    `Lihat & Unduh PDF Invoice / Kwitansi:`,
+    invoiceUrl,
+    trackingUrl ? `Lacak Progres Order: ${trackingUrl}` : null,
+  ].filter((l) => l !== null)
+
   const text = encodeURIComponent(lines.join('\n'))
   return intl ? `https://wa.me/${intl}?text=${text}` : `https://wa.me/?text=${text}`
 }

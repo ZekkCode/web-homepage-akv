@@ -6,6 +6,7 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /login
 Disallow: /api/
+Disallow: /invoice/
 Disallow: /private/
 
 Sitemap: https://akv.zakariamp.id/sitemap.xml

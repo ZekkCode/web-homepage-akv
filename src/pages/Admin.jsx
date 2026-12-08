@@ -15,15 +15,24 @@ import {
   BUMPER_STAGES,
   BUMPER_TYPE_OPTIONS,
   DURATION_OPTIONS,
+  PAYMENT_STATUS_META,
   SCREEN_RATIO_OPTIONS,
   VISUAL_STYLE_OPTIONS,
   adminCreateManualOrder,
   adminDeleteBumperOrder,
   adminFetchBumperOrders,
+  adminTestOrderNotifications,
   adminUpdateBumperOrder,
+  buildAdminWaInvoiceLink,
   buildAdminWaUpdateLink,
   copyTextReliable,
+  exportOrdersToCsv,
+  formatInvoiceNumber,
+  formatRupiah,
+  generateInvoiceToken,
+  getPaymentStatusMeta,
   parseExternalUrls,
+  parseRupiahInput,
 } from '../utils/bumperOrders.js'
 
 const ICON_OPTIONS = [
@@ -997,10 +1006,14 @@ function BumperOrdersPanel() {
   const [notice, setNotice] = useState('')
   const [warning, setWarning] = useState('')
   const [filterStage, setFilterStage] = useState('all')
+  const [filterPayment, setFilterPayment] = useState('all')
   const [query, setQuery] = useState('')
   const [showManualForm, setShowManualForm] = useState(false)
   const [savingCode, setSavingCode] = useState('')
   const [copiedCode, setCopiedCode] = useState('')
+  const [copiedInvoiceCode, setCopiedInvoiceCode] = useState('')
+  const [testingNotify, setTestingNotify] = useState(false)
+  const [notifyResult, setNotifyResult] = useState(null)
 
   const [manual, setManual] = useState({
     buyer_name: '',
@@ -1023,6 +1036,11 @@ function BumperOrdersPanel() {
     estimated_finish: '',
     admin_notes: 'Order masuk dari WhatsApp, DP terkonfirmasi dan masuk antrean produksi.',
     admin_reply: '',
+    quote_amount: '',
+    dp_amount: '',
+    payment_status: 'dp_paid',
+    invoice_note: '',
+    invoice_public: false,
   })
 
   const reload = async () => {
@@ -1108,6 +1126,11 @@ function BumperOrdersPanel() {
         estimated_finish: '',
         admin_notes: 'Order masuk dari WhatsApp, DP terkonfirmasi dan masuk antrean produksi.',
         admin_reply: '',
+        quote_amount: '',
+        dp_amount: '',
+        payment_status: 'dp_paid',
+        invoice_note: '',
+        invoice_public: false,
       }))
       setTimeout(() => setNotice(''), 3000)
     }
@@ -1122,9 +1145,51 @@ function BumperOrdersPanel() {
     }
   }
 
+  const getOrderInvoiceUrl = (ord) => {
+    const tok = String(ord.invoice_token || '').trim()
+    return `${window.location.origin}/invoice/${encodeURIComponent(ord.order_code)}${tok ? `?t=${encodeURIComponent(tok)}` : ''}`
+  }
+
+  const handleCopyInvoiceLink = async (ord) => {
+    let targetOrd = ord
+    if (!String(ord.invoice_token || '').trim()) {
+      const freshToken = generateInvoiceToken()
+      targetOrd = { ...ord, invoice_token: freshToken }
+      patchOrderLocal(ord.order_code, { invoice_token: freshToken })
+      await handleSaveOrder(targetOrd)
+    }
+    const url = getOrderInvoiceUrl(targetOrd)
+    const ok = await copyTextReliable(url)
+    if (ok) {
+      setCopiedInvoiceCode(ord.order_code)
+      setTimeout(() => setCopiedInvoiceCode(''), 2000)
+    }
+  }
+
+  const handleTestNotifications = async () => {
+    setTestingNotify(true)
+    setNotifyResult(null)
+    setWarning('')
+    const res = await adminTestOrderNotifications()
+    setTestingNotify(false)
+    if (!res.ok) {
+      setWarning(res.error || 'Gagal menjalankan tes notifikasi.')
+      return
+    }
+    setNotifyResult(res.result || {})
+  }
+
+  const handleExportCsv = () => {
+    if (orders.length === 0) return
+    exportOrdersToCsv(orders)
+    setNotice(`Arsip ${orders.length} order berhasil diunduh dalam format CSV Excel.`)
+    setTimeout(() => setNotice(''), 2800)
+  }
+
   const cleanQ = query.trim().toLowerCase()
   const filtered = orders.filter((ord) => {
     if (filterStage !== 'all' && Number(ord.stage_step) !== Number(filterStage)) return false
+    if (filterPayment !== 'all' && (ord.payment_status || 'unpaid') !== filterPayment) return false
     if (!cleanQ) return true
     return (
       String(ord.order_code || '').toLowerCase().includes(cleanQ) ||
@@ -1134,13 +1199,26 @@ function BumperOrdersPanel() {
     )
   })
 
+  const billingSummary = orders.reduce(
+    (acc, ord) => {
+      const quote = parseRupiahInput(ord.quote_amount)
+      const paid = ord.payment_status === 'paid' && quote > 0 ? quote : parseRupiahInput(ord.dp_amount)
+      acc.quote += quote
+      acc.paid += Math.min(paid, quote > 0 ? quote : paid)
+      if (Number(ord.stage_step) >= 6) acc.done += 1
+      return acc
+    },
+    { quote: 0, paid: 0, done: 0 }
+  )
+  const totalOutstanding = Math.max(0, billingSummary.quote - billingSummary.paid)
+
   return (
     <div className="max-w-4xl">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-akv-navy">Order Bumper Design</h1>
+          <h1 className="text-2xl font-extrabold text-akv-navy">Order Bumper Design &amp; Invoice</h1>
           <p className="mt-1 text-sm text-akv-navy/60">
-            Pantau brief buyer dari /order-bumper, buat order manual untuk klien WhatsApp, perbarui 6 tahap progres, dan jawab pertanyaan buyer.
+            Pantau brief buyer, atur tagihan DP/Lunas, cetak Invoice PDF A4 bermerek AKV, ekspor arsip Excel, dan tes notifikasi Telegram/Email.
           </p>
         </div>
 
@@ -1154,6 +1232,24 @@ function BumperOrdersPanel() {
           </button>
           <button
             type="button"
+            onClick={handleExportCsv}
+            disabled={orders.length === 0}
+            className="btn-secondary !py-2.5 !text-xs sm:!text-sm disabled:opacity-50"
+          >
+            <Icon name="download" size={14} />
+            Export CSV ({orders.length})
+          </button>
+          <button
+            type="button"
+            onClick={handleTestNotifications}
+            disabled={testingNotify}
+            className="btn-secondary !py-2.5 !text-xs sm:!text-sm disabled:opacity-60"
+          >
+            <Icon name="bell" size={14} />
+            {testingNotify ? 'Mengirim Tes...' : 'Tes Notifikasi'}
+          </button>
+          <button
+            type="button"
             onClick={reload}
             className="btn-secondary !py-2.5 !text-xs sm:!text-sm"
           >
@@ -1161,6 +1257,79 @@ function BumperOrdersPanel() {
           </button>
         </div>
       </div>
+
+      {/* Ringkasan Order & Tagihan */}
+      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-akv-navy/10 bg-white p-4">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-akv-navy/55">
+            Total Order Masuk
+          </p>
+          <p className="mt-1 text-xl font-extrabold tabular-nums text-akv-navy">
+            {orders.length}{' '}
+            <span className="text-xs font-bold text-akv-navy/60">
+              ({billingSummary.done} selesai · {Math.max(0, orders.length - billingSummary.done)} aktif)
+            </span>
+          </p>
+        </div>
+        <div className="rounded-2xl border border-akv-navy/10 bg-white p-4">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-akv-navy/55">
+            Total Nilai Tagihan
+          </p>
+          <p className="mt-1 text-xl font-extrabold tabular-nums text-akv-navy">
+            {formatRupiah(billingSummary.quote)}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-akv-blue/20 bg-akv-pale p-4">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-akv-royal">
+            Total DP / Terbayar
+          </p>
+          <p className="mt-1 text-xl font-extrabold tabular-nums text-akv-blue">
+            {formatRupiah(billingSummary.paid)}
+          </p>
+          <p className="mt-0.5 text-[11px] font-bold tabular-nums text-akv-navy/65">
+            Sisa piutang: {formatRupiah(totalOutstanding)}
+          </p>
+        </div>
+      </div>
+
+      {/* Hasil Tes Notifikasi Telegram & Email */}
+      {notifyResult && (
+        <div className="mb-4 rounded-2xl border border-akv-blue/25 bg-white p-4 text-xs">
+          <div className="flex items-start justify-between gap-3">
+            <p className="font-extrabold text-akv-navy">Status Koneksi Notifikasi Order Otomatis</p>
+            <button
+              type="button"
+              onClick={() => setNotifyResult(null)}
+              className="font-bold text-akv-navy/50 hover:text-akv-navy"
+              aria-label="Tutup status notifikasi"
+            >
+              Tutup
+            </button>
+          </div>
+          <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-xl bg-akv-pale p-3">
+              <p className="font-extrabold text-akv-navy">Telegram Bot</p>
+              <p className="mt-0.5 text-akv-navy/75">
+                {notifyResult.telegram?.sent
+                  ? 'Berhasil terkirim! Cek chat Telegram bot kamu.'
+                  : notifyResult.telegram?.skipped
+                    ? 'Belum aktif. Tambahkan env TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID di Vercel.'
+                    : `Gagal (${notifyResult.telegram?.reason || 'cek token/chat ID'}).`}
+              </p>
+            </div>
+            <div className="rounded-xl bg-akv-pale p-3">
+              <p className="font-extrabold text-akv-navy">Email (Resend)</p>
+              <p className="mt-0.5 text-akv-navy/75">
+                {notifyResult.email?.sent
+                  ? `Berhasil terkirim ke ${notifyResult.email.to || 'email admin'}!`
+                  : notifyResult.email?.skipped
+                    ? 'Belum aktif. Tambahkan env RESEND_API_KEY (dan opsional NOTIFY_EMAIL_TO) di Vercel.'
+                    : `Gagal (${notifyResult.email?.reason || 'cek API key Resend'}).`}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {notice && (
         <div className="mb-4 rounded-xl border border-akv-blue/25 bg-akv-light/70 px-4 py-2.5 text-xs font-extrabold text-akv-blue">
@@ -1286,6 +1455,43 @@ function BumperOrdersPanel() {
                 onChange={(e) => setManual((m) => ({ ...m, assets_drive_link: e.target.value }))}
               />
             </Field>
+            <Field label="Total Harga Deal (Rp, opsional)">
+              <input
+                inputMode="numeric"
+                className={inputCls}
+                value={manual.quote_amount}
+                placeholder="Contoh: 150000"
+                onChange={(e) => setManual((m) => ({ ...m, quote_amount: e.target.value.replace(/\D/g, '') }))}
+              />
+            </Field>
+            <Field label="DP / Terbayar (Rp, opsional)">
+              <input
+                inputMode="numeric"
+                className={inputCls}
+                value={manual.dp_amount}
+                placeholder="Contoh: 75000"
+                onChange={(e) => setManual((m) => ({ ...m, dp_amount: e.target.value.replace(/\D/g, '') }))}
+              />
+            </Field>
+            <Field label="Status Pembayaran Awal">
+              <select
+                className={inputCls}
+                value={manual.payment_status}
+                onChange={(e) => setManual((m) => ({ ...m, payment_status: e.target.value }))}
+              >
+                {Object.values(PAYMENT_STATUS_META).map((pm) => (
+                  <option key={pm.key} value={pm.key}>{pm.labelId}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Catatan Invoice (opsional)">
+              <input
+                className={inputCls}
+                value={manual.invoice_note}
+                placeholder="Contoh: Termasuk revisi 2x dan versi loop"
+                onChange={(e) => setManual((m) => ({ ...m, invoice_note: e.target.value }))}
+              />
+            </Field>
           </div>
 
           <div className="mt-4 flex justify-end gap-2">
@@ -1313,7 +1519,7 @@ function BumperOrdersPanel() {
           className={`${inputCls} sm:flex-1`}
         />
         <select
-          className={`${inputCls} sm:w-64`}
+          className={`${inputCls} sm:w-52`}
           value={filterStage}
           onChange={(e) => setFilterStage(e.target.value)}
         >
@@ -1322,6 +1528,16 @@ function BumperOrdersPanel() {
             <option key={st.step} value={st.step}>
               Tahap {st.step}: {st.labelId}
             </option>
+          ))}
+        </select>
+        <select
+          className={`${inputCls} sm:w-44`}
+          value={filterPayment}
+          onChange={(e) => setFilterPayment(e.target.value)}
+        >
+          <option value="all">Semua Pembayaran</option>
+          {Object.values(PAYMENT_STATUS_META).map((pm) => (
+            <option key={pm.key} value={pm.key}>{pm.labelId}</option>
           ))}
         </select>
       </div>
@@ -1339,7 +1555,19 @@ function BumperOrdersPanel() {
         <div className="space-y-4">
           {filtered.map((ord) => {
             const trackUrl = `${window.location.origin}/lacak-order/${encodeURIComponent(ord.order_code)}`
+            const invoiceUrl = getOrderInvoiceUrl(ord)
             const stageObj = BUMPER_STAGES.find((s) => s.step === Number(ord.stage_step)) || BUMPER_STAGES[0]
+            const quoteVal = parseRupiahInput(ord.quote_amount)
+            const payStatus = PAYMENT_STATUS_META[ord.payment_status] ? ord.payment_status : 'unpaid'
+            const paidVal = payStatus === 'paid' && quoteVal > 0 ? quoteVal : parseRupiahInput(ord.dp_amount)
+            const balanceVal = Math.max(0, quoteVal - paidVal)
+            const payMeta = getPaymentStatusMeta(payStatus)
+            const payPillCls =
+              payStatus === 'paid'
+                ? 'bg-akv-blue text-white'
+                : payStatus === 'dp_paid'
+                  ? 'bg-akv-light text-akv-royal'
+                  : 'bg-akv-pale text-akv-navy border border-akv-navy/15'
             return (
               <div
                 key={ord.order_code}
@@ -1354,6 +1582,11 @@ function BumperOrdersPanel() {
                       <span className="rounded-full bg-akv-navy px-2.5 py-0.5 text-[11px] font-bold text-white">
                         {stageObj.step}/6 · {stageObj.labelId}
                       </span>
+                      {(quoteVal > 0 || paidVal > 0) && (
+                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${payPillCls}`}>
+                          {payMeta.labelId} · {formatRupiah(quoteVal)}
+                        </span>
+                      )}
                     </div>
                     <h3 className="mt-2 text-base font-extrabold text-akv-navy">{ord.event_name}</h3>
                     <p className="text-xs font-semibold text-akv-navy/65">
@@ -1543,6 +1776,159 @@ function BumperOrdersPanel() {
                       onChange={(e) => patchOrderLocal(ord.order_code, { admin_reply: e.target.value })}
                     />
                   </Field>
+                </div>
+
+                {/* Tagihan & Invoice PDF Controls */}
+                <div className="mt-4 rounded-xl border border-akv-blue/20 bg-akv-pale/75 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+                    <div>
+                      <p className="text-xs font-extrabold text-akv-navy">
+                        Tagihan &amp; Invoice ({formatInvoiceNumber(ord.order_code)})
+                      </p>
+                      <p className="text-[11px] text-akv-navy/65">
+                        Rekening / QRIS tidak pernah tampil di PDF publik (tetap dikirim manual lewat WA).
+                      </p>
+                    </div>
+                    <div className="rounded-full bg-white px-3 py-1 text-xs font-extrabold tabular-nums text-akv-royal border border-akv-blue/15">
+                      Sisa: {formatRupiah(balanceVal)}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <Field label="Total Harga (Rp)">
+                      <input
+                        inputMode="numeric"
+                        className={inputCls}
+                        value={quoteVal > 0 ? String(quoteVal) : ''}
+                        placeholder="Contoh: 150000"
+                        onChange={(e) => {
+                          const nextQuote = parseRupiahInput(e.target.value)
+                          const patch = { quote_amount: nextQuote }
+                          if (payStatus === 'paid') patch.dp_amount = nextQuote
+                          patchOrderLocal(ord.order_code, patch)
+                        }}
+                      />
+                      <span className="mt-1 block text-[11px] font-semibold tabular-nums text-akv-navy/60">
+                        {formatRupiah(quoteVal)}
+                      </span>
+                    </Field>
+
+                    <Field label="DP / Terbayar (Rp)">
+                      <input
+                        inputMode="numeric"
+                        className={inputCls}
+                        value={paidVal > 0 ? String(paidVal) : ''}
+                        placeholder="Contoh: 75000"
+                        onChange={(e) => {
+                          const nextDp = parseRupiahInput(e.target.value)
+                          let nextStatus = payStatus
+                          if (quoteVal > 0 && nextDp >= quoteVal) nextStatus = 'paid'
+                          else if (nextDp > 0) nextStatus = 'dp_paid'
+                          else nextStatus = 'unpaid'
+                          patchOrderLocal(ord.order_code, { dp_amount: nextDp, payment_status: nextStatus })
+                        }}
+                      />
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          disabled={quoteVal <= 0}
+                          onClick={() =>
+                            patchOrderLocal(ord.order_code, {
+                              dp_amount: Math.round(quoteVal * 0.5),
+                              payment_status: 'dp_paid',
+                            })
+                          }
+                          className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-akv-royal border border-akv-blue/20 hover:bg-akv-light disabled:opacity-40"
+                        >
+                          DP 50%
+                        </button>
+                        <button
+                          type="button"
+                          disabled={quoteVal <= 0}
+                          onClick={() =>
+                            patchOrderLocal(ord.order_code, {
+                              dp_amount: quoteVal,
+                              payment_status: 'paid',
+                            })
+                          }
+                          className="rounded-full bg-akv-blue px-2.5 py-0.5 text-[10px] font-extrabold text-white hover:bg-akv-blue-dark disabled:opacity-40"
+                        >
+                          Lunas 100%
+                        </button>
+                      </div>
+                    </Field>
+
+                    <Field label="Status Pembayaran">
+                      <select
+                        className={inputCls}
+                        value={payStatus}
+                        onChange={(e) => {
+                          const nextStatus = e.target.value
+                          const patch = { payment_status: nextStatus }
+                          if (nextStatus === 'paid' && quoteVal > 0) patch.dp_amount = quoteVal
+                          if (nextStatus === 'unpaid') patch.dp_amount = 0
+                          patchOrderLocal(ord.order_code, patch)
+                        }}
+                      >
+                        {Object.values(PAYMENT_STATUS_META).map((pm) => (
+                          <option key={pm.key} value={pm.key}>{pm.labelId}</option>
+                        ))}
+                      </select>
+                    </Field>
+
+                    <div className="sm:col-span-3">
+                      <Field label="Catatan Tagihan / Invoice (opsional, tampil di PDF)">
+                        <input
+                          className={inputCls}
+                          value={ord.invoice_note || ''}
+                          placeholder="Contoh: Termasuk 2x revisi minor dan versi loop 16:9 siap LED."
+                          onChange={(e) => patchOrderLocal(ord.order_code, { invoice_note: e.target.value })}
+                        />
+                      </Field>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex flex-col justify-between gap-3 border-t border-akv-navy/10 pt-3 sm:flex-row sm:items-center">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-akv-navy">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(ord.invoice_public)}
+                        onChange={(e) =>
+                          patchOrderLocal(ord.order_code, { invoice_public: e.target.checked })
+                        }
+                        className="h-4 w-4 rounded border-akv-navy/25 accent-akv-blue"
+                      />
+                      <span>Tampilkan tombol Invoice di halaman Lacak Order buyer</span>
+                    </label>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <a
+                        href={invoiceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-akv-navy/15 bg-white px-3 py-1.5 text-[11px] font-extrabold text-akv-navy hover:border-akv-blue hover:text-akv-blue"
+                      >
+                        <Icon name="printer" size={13} />
+                        Cetak PDF Invoice
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyInvoiceLink(ord)}
+                        className="rounded-full border border-akv-navy/15 bg-white px-3 py-1.5 text-[11px] font-extrabold text-akv-navy hover:border-akv-blue hover:text-akv-blue"
+                      >
+                        {copiedInvoiceCode === ord.order_code ? 'Link Invoice Disalin!' : 'Salin Link Invoice'}
+                      </button>
+                      <a
+                        href={buildAdminWaInvoiceLink(ord, invoiceUrl, trackUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full bg-akv-navy px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-akv-blue"
+                      >
+                        <Icon name="whatsapp" size={13} />
+                        Kirim Invoice via WA
+                      </a>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-akv-navy/8 pt-3">

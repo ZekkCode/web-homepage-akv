@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions'
 import {
   checkPayloadSize,
   checkRateLimit,
@@ -5,7 +6,9 @@ import {
   fetchWithTimeout,
   getSupabaseServerConfig,
   jsonResponse,
+  verifyAdminJwt,
 } from './_lib/shield.js'
+import { sendOrderNotifications } from './_lib/notify.js'
 
 const MAX_ORDER_BODY_BYTES = 16 * 1024 // 16 KB
 const CODE_PATTERN = /^[A-Z0-9-]{5,24}$/
@@ -52,6 +55,8 @@ export async function GET(request) {
 
   const url = new URL(request.url)
   const code = normalizeCode(url.searchParams.get('code') || '')
+  const mode = String(url.searchParams.get('mode') || '').trim().toLowerCase()
+  const invoiceToken = String(url.searchParams.get('t') || '').trim().slice(0, 64)
   if (!CODE_PATTERN.test(code)) {
     return jsonResponse(
       { ok: true, found: false, order: null, error: 'Format kode order tidak valid.' },
@@ -63,6 +68,49 @@ export async function GET(request) {
   const supabase = getSupabaseServerConfig()
   if (!supabase.configured) {
     return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, rl.headers)
+  }
+
+  if (mode === 'invoice') {
+    try {
+      const res = await fetchWithTimeout(
+        `${supabase.url}/rest/v1/rpc/get_order_invoice`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: supabase.key,
+            Authorization: `Bearer ${supabase.key}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({ p_order_code: code, p_token: invoiceToken }),
+        },
+        5000,
+        request.signal
+      )
+      if (!res.ok) {
+        if (res.status === 404 || res.status >= 500) {
+          return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, rl.headers)
+        }
+        return jsonResponse({ ok: false, found: false, error: 'Invoice tidak dapat diakses.' }, res.status, rl.headers)
+      }
+      const data = await res.json()
+      const row = Array.isArray(data) ? data[0] : data
+      if (!row?.order_code) {
+        return jsonResponse(
+          { ok: true, found: false, order: null },
+          200,
+          { 'Cache-Control': 'private, no-store', ...rl.headers }
+        )
+      }
+      return jsonResponse(
+        { ok: true, found: true, source: 'supabase', order: row },
+        200,
+        { 'Cache-Control': 'private, no-store', ...rl.headers }
+      )
+    } catch (err) {
+      console.error(JSON.stringify({ event: 'invoice_gateway_error', error: err?.message || String(err) }))
+      return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, rl.headers)
+    }
   }
 
   try {
@@ -137,6 +185,36 @@ export async function POST(request) {
   const originCheck = checkSameOrigin(request)
   if (!originCheck.ok) {
     return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status)
+  }
+
+  // Endpoint khusus Admin: uji koneksi Telegram Bot & Email Resend dari /admin-akv
+  if (request.headers.get('x-akv-action') === 'test-notify') {
+    const auth = await verifyAdminJwt(request)
+    if (!auth.ok) {
+      return jsonResponse({ ok: false, error: auth.error }, auth.status, auth.headers || {})
+    }
+    const testRl = await checkRateLimit(request, {
+      bucket: 'admin-notify-test',
+      limit: 6,
+      windowSec: 60,
+    })
+    if (!testRl.allowed) {
+      return jsonResponse({ ok: false, error: 'Tunggu sebentar sebelum tes notifikasi lagi.' }, 429, testRl.headers)
+    }
+    const sample = {
+      order_code: 'AKV-TES01-0001',
+      buyer_name: 'Tes Dashboard AKV',
+      buyer_whatsapp: '0881081772005',
+      organization: 'Arah Karya Visual',
+      event_name: 'Verifikasi Koneksi Notifikasi Order',
+      deadline_date: 'Hari ini',
+      bumper_type: 'Opening Bumper Acara',
+      screen_ratio: '16:9 Full HD',
+      duration: '15-30 detik',
+      buyer_questions: 'Pesan tes otomatis dari Dashboard Admin AKV.',
+    }
+    const result = await sendOrderNotifications(sample, { isTest: true })
+    return jsonResponse({ ok: true, result }, 200, testRl.headers)
   }
 
   const sizeCheck = checkPayloadSize(request, MAX_ORDER_BODY_BYTES)
@@ -315,6 +393,21 @@ export async function POST(request) {
     const row = Array.isArray(data) ? data[0] : data
     if (!row?.order_code) {
       return jsonResponse({ ok: false, fallback: true, code: 'RPC_UNAVAILABLE' }, 503, sustainedLimit.headers)
+    }
+
+    const notifyPayload = {
+      ...row,
+      buyer_whatsapp: payload.p_buyer_whatsapp,
+      reference_link: payload.p_reference_link,
+      assets_drive_link: payload.p_assets_drive_link,
+    }
+    const notifyPromise = sendOrderNotifications(notifyPayload).catch(() => {})
+    if (typeof waitUntil === 'function') {
+      try {
+        waitUntil(notifyPromise)
+      } catch {
+        // Non-Vercel local fallback
+      }
     }
 
     return jsonResponse({ ok: true, source: 'supabase', order: row }, 201, sustainedLimit.headers)

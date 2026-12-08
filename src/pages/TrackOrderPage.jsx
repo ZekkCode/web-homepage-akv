@@ -7,6 +7,7 @@ import { usePageSeo } from '../utils/seo.js'
 import {
   BUMPER_STAGES,
   copyTextReliable,
+  getPaymentStatusMeta,
   getRecentLocalOrders,
   normalizeOrderCode,
   trackBumperOrderByCode,
@@ -187,6 +188,17 @@ export default function TrackOrderPage() {
   const currentStage =
     BUMPER_STAGES.find((s) => s.step === Number(order?.stage_step)) || BUMPER_STAGES[0]
   const stageAction = order ? getStageActionGuidance(order, currentStage, isEn) : null
+  const payMeta = order ? getPaymentStatusMeta(order.payment_status) : null
+  const invoicePath =
+    order && order.has_invoice && order.invoice_public
+      ? (() => {
+          const qs = new URLSearchParams()
+          if (order.invoice_token) qs.set('t', order.invoice_token)
+          if (isEn) qs.set('locale', 'en')
+          const q = qs.toString()
+          return `/invoice/${encodeURIComponent(order.order_code)}${q ? `?${q}` : ''}`
+        })()
+      : ''
 
   return (
     <div className="min-h-[100svh] bg-akv-pale text-akv-navy">
@@ -366,6 +378,20 @@ export default function TrackOrderPage() {
                           ? `Stage ${currentStage.step}/6 · ${currentStage.labelEn}`
                           : `Tahap ${currentStage.step}/6 · ${currentStage.labelId}`}
                       </span>
+                      {order.has_invoice && payMeta && (
+                        <span
+                          data-testid="tracker-payment-badge"
+                          className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+                            order.payment_status === 'paid'
+                              ? 'bg-akv-blue text-white'
+                              : order.payment_status === 'dp_paid'
+                                ? 'bg-akv-light text-akv-royal'
+                                : 'bg-akv-pale text-akv-navy border border-akv-navy/15'
+                          }`}
+                        >
+                          {isEn ? payMeta.labelEn : payMeta.labelId}
+                        </span>
+                      )}
                     </div>
                     <h2 className="mt-2.5 text-xl font-extrabold text-akv-navy sm:text-2xl">
                       {order.event_name}
@@ -438,6 +464,35 @@ export default function TrackOrderPage() {
                     </p>
                   </div>
                 </div>
+
+                {/* Conditional Official Invoice / Receipt Link (shown only when Admin enables invoice_public) */}
+                {invoicePath && payMeta && (
+                  <div className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-akv-blue/20 bg-akv-pale px-5 py-4 sm:flex-row sm:items-center">
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-akv-light text-akv-blue">
+                        <Icon name="file" size={18} />
+                      </span>
+                      <div>
+                        <p className="text-sm font-extrabold text-akv-navy">
+                          {isEn ? payMeta.docTitleEn : payMeta.docTitleId}
+                        </p>
+                        <p className="mt-0.5 text-xs text-akv-navy/70">
+                          {isEn
+                            ? 'View or save your official AKV A4 invoice / deposit receipt PDF.'
+                            : 'Buka atau simpan PDF Invoice / Kwitansi resmi ukuran A4 dari AKV.'}
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to={invoicePath}
+                      data-testid="tracker-invoice-link"
+                      className="btn-secondary shrink-0 justify-center !min-h-[42px] !px-4 !py-2 !text-xs sm:!text-sm"
+                    >
+                      <Icon name="printer" size={15} />
+                      {isEn ? 'View / Download Invoice PDF' : 'Lihat / Unduh Invoice PDF'}
+                    </Link>
+                  </div>
+                )}
 
                 {/* Stage-Aware Next Step Banner */}
                 {stageAction && (

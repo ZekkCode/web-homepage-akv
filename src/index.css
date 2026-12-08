@@ -280,3 +280,37 @@
     scrollbar-width: none;
   }
 }
+
+/* Branded A4 Invoice & Kwitansi Print Stylesheet */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #0d1b3d !important;
+    overflow: visible !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .pen-cursor-el,
+  .promo-popup-backdrop {
+    display: none !important;
+  }
+
+  .invoice-sheet {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    border: 1px solid rgba(13, 27, 61, 0.14) !important;
+    max-width: none !important;
+    width: 100% !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

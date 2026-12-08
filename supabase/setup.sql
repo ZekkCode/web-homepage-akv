@@ -1,5 +1,5 @@
 -- ====================================================================
---  SUPABASE SCHEMA SETUP — AKV Admin Dashboard
+--  SUPABASE SCHEMA SETUP - AKV Admin Dashboard
 --  Aman dijalankan ulang (idempoten) di Supabase SQL Editor.
 -- ====================================================================
 
@@ -135,9 +135,22 @@ create table if not exists public.bumper_orders (
   estimated_finish text not null default '',
   admin_notes text not null default '',
   admin_reply text not null default '',
+  quote_amount bigint not null default 0 check (quote_amount >= 0),
+  dp_amount bigint not null default 0 check (dp_amount >= 0),
+  payment_status text not null default 'unpaid' check (payment_status in ('unpaid', 'dp_paid', 'paid')),
+  invoice_note text not null default '',
+  invoice_token text not null default '',
+  invoice_public boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.bumper_orders add column if not exists quote_amount bigint not null default 0;
+alter table public.bumper_orders add column if not exists dp_amount bigint not null default 0;
+alter table public.bumper_orders add column if not exists payment_status text not null default 'unpaid';
+alter table public.bumper_orders add column if not exists invoice_note text not null default '';
+alter table public.bumper_orders add column if not exists invoice_token text not null default '';
+alter table public.bumper_orders add column if not exists invoice_public boolean not null default false;
 
 create index if not exists bumper_orders_code_idx on public.bumper_orders (upper(order_code));
 create index if not exists bumper_orders_created_idx on public.bumper_orders (created_at desc);
@@ -395,7 +408,7 @@ begin
     event_date, deadline_date, bumper_type, screen_ratio, duration,
     visual_style, color_palette, must_include_text, storyboard_flow,
     reference_link, assets_drive_link, buyer_questions,
-    stage_step, admin_notes
+    stage_step, admin_notes, invoice_token
   ) values (
     v_code,
     left(trim(p_buyer_name), 120),
@@ -415,7 +428,8 @@ begin
     left(trim(coalesce(p_assets_drive_link, '')), 500),
     left(trim(coalesce(p_buyer_questions, '')), 800),
     1,
-    'Brief diterima. Silakan lanjut konfirmasi DP melalui tombol WhatsApp agar segera masuk antrean produksi.'
+    'Brief diterima. Silakan lanjut konfirmasi DP melalui tombol WhatsApp agar segera masuk antrean produksi.',
+    left(md5(v_code || random()::text || clock_timestamp()::text), 16)
   )
   returning * into v_row;
 
@@ -493,6 +507,70 @@ begin
     'estimated_finish', v_row.estimated_finish,
     'admin_notes', v_row.admin_notes,
     'admin_reply', v_row.admin_reply,
+    'payment_status', v_row.payment_status,
+    'has_invoice', coalesce(v_row.quote_amount, 0) > 0,
+    'invoice_public', coalesce(v_row.invoice_public, false),
+    'invoice_token', case when coalesce(v_row.invoice_public, false) then v_row.invoice_token else '' end,
+    'created_at', v_row.created_at,
+    'updated_at', v_row.updated_at
+  );
+end;
+$$;
+
+-- RPC Publik 3: Ambil Invoice / Kwitansi aman via kode order + token privat (atau invoice_public = true)
+-- Tanpa pernah mengekspos nomor WA utuh maupun info rekening/QRIS di URL publik.
+create or replace function public.get_order_invoice(p_order_code text, p_token text default '')
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text := upper(regexp_replace(trim(coalesce(p_order_code, '')), '\s+', '', 'g'));
+  v_token text := trim(coalesce(p_token, ''));
+  v_row public.bumper_orders%rowtype;
+begin
+  if v_code !~ '^[A-Z0-9-]{5,24}$' then
+    return null;
+  end if;
+
+  select * into v_row
+  from public.bumper_orders
+  where upper(order_code) = v_code
+  limit 1;
+
+  if not found then
+    return null;
+  end if;
+
+  if coalesce(v_row.quote_amount, 0) <= 0 and not public.is_akv_admin() then
+    return null;
+  end if;
+
+  if not public.is_akv_admin()
+     and not coalesce(v_row.invoice_public, false)
+     and (length(coalesce(v_row.invoice_token, '')) = 0 or v_row.invoice_token <> v_token) then
+    return null;
+  end if;
+
+  return jsonb_build_object(
+    'order_code', v_row.order_code,
+    'buyer_name', v_row.buyer_name,
+    'masked_whatsapp', public.mask_akv_phone(v_row.buyer_whatsapp),
+    'organization', v_row.organization,
+    'event_name', v_row.event_name,
+    'event_date', v_row.event_date,
+    'deadline_date', v_row.deadline_date,
+    'bumper_type', v_row.bumper_type,
+    'screen_ratio', v_row.screen_ratio,
+    'duration', v_row.duration,
+    'stage_step', v_row.stage_step,
+    'estimated_finish', v_row.estimated_finish,
+    'quote_amount', coalesce(v_row.quote_amount, 0),
+    'dp_amount', coalesce(v_row.dp_amount, 0),
+    'payment_status', coalesce(v_row.payment_status, 'unpaid'),
+    'invoice_note', coalesce(v_row.invoice_note, ''),
+    'invoice_public', coalesce(v_row.invoice_public, false),
     'created_at', v_row.created_at,
     'updated_at', v_row.updated_at
   );
@@ -501,9 +579,10 @@ $$;
 
 grant execute on function public.create_bumper_order(text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text) to anon, authenticated;
 grant execute on function public.track_bumper_order(text) to anon, authenticated;
+grant execute on function public.get_order_invoice(text, text) to anon, authenticated;
 
 -- ====================================================================
---  SEED DATA — isi bawaan dari site.js
+--  SEED DATA - isi bawaan dari site.js
 -- ====================================================================
 
 insert into public.contact (id, whatsapp, instagram, tiktok, email) values

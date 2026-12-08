@@ -681,6 +681,13 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
       body: '',
     },
     {
+      file: 'invoice-shell.html',
+      title: 'Invoice & Kwitansi Resmi | AKV - Arah Karya Visual',
+      description: 'Dokumen Invoice & Kwitansi resmi dari AKV (Arah Karya Visual).',
+      robots: 'noindex, nofollow, noarchive',
+      body: '',
+    },
+    {
       file: 'admin-shell.html',
       title: 'Admin Dashboard | AKV',
       description: 'Panel manajemen konten internal AKV.',

@@ -239,6 +239,7 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /login
 Disallow: /api/
+Disallow: /invoice/
 Disallow: /private/
 
 Sitemap: ${cleanBase}/sitemap.xml
