@@ -13,6 +13,7 @@ import { sendOrderNotifications } from './_lib/notify.js'
 const MAX_ORDER_BODY_BYTES = 16 * 1024 // 16 KB
 const CODE_PATTERN = /^[A-Z0-9-]{5,24}$/
 const MIN_HUMAN_FILL_MS = 600
+const ALLOWED_SERVICES = new Set(['bumper', 'video', 'grafis', 'branding', 'dokumen', 'website'])
 
 function normalizeWhatsappIntl(raw = '') {
   const digits = String(raw || '').replace(/\D/g, '')
@@ -287,7 +288,9 @@ export async function POST(request) {
     }
   }
 
+  const rawService = clampText(body?.p_service_type ?? body?.service_type, 32).toLowerCase()
   const payload = {
+    p_service_type: ALLOWED_SERVICES.has(rawService) ? rawService : 'bumper',
     p_buyer_name: clampText(body?.p_buyer_name ?? body?.buyer_name, 120),
     p_buyer_whatsapp: clampText(body?.p_buyer_whatsapp ?? body?.buyer_whatsapp, 40),
     p_organization: clampText(body?.p_organization ?? body?.organization, 140),
@@ -321,7 +324,7 @@ export async function POST(request) {
     return jsonResponse({ ok: false, error: 'Nama acara / judul proyek minimal 2 karakter.' }, 400, sustainedLimit.headers)
   }
   if (!payload.p_deadline_date) {
-    return jsonResponse({ ok: false, error: 'Target deadline bumper jadi wajib diisi.' }, 400, sustainedLimit.headers)
+    return jsonResponse({ ok: false, error: 'Target deadline proyek wajib diisi.' }, 400, sustainedLimit.headers)
   }
 
   // Batas tambahan per nomor WA (mencegah spam dari banyak IP ke nomor sama)
@@ -397,6 +400,7 @@ export async function POST(request) {
 
     const notifyPayload = {
       ...row,
+      service_type: row.service_type || payload.p_service_type,
       buyer_whatsapp: payload.p_buyer_whatsapp,
       reference_link: payload.p_reference_link,
       assets_drive_link: payload.p_assets_drive_link,

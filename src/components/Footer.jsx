@@ -77,6 +77,14 @@ export default function Footer() {
                 ))}
                 <li>
                   <Link
+                    to={locale === 'en' ? '/order?locale=en' : '/order'}
+                    className="text-xs sm:text-sm font-bold text-akv-blue transition-colors duration-200 hover:underline"
+                  >
+                    {locale === 'en' ? 'Order All Services' : 'Form Order Layanan'}
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to={locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'}
                     className="text-xs sm:text-sm font-bold text-akv-blue transition-colors duration-200 hover:underline"
                   >

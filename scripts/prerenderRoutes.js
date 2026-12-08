@@ -10,6 +10,7 @@ import {
 import { SERVICE_PAGES } from '../src/data/servicePages.js'
 import { defaultArticles } from '../src/data/articles.js'
 import { FLAGSHIP_CASE_STUDIES, getPortfolioSlug } from '../src/data/caseStudies.js'
+import { ORDER_SERVICES } from '../src/data/orderServices.js'
 
 function escHtml(str = '') {
   return String(str)
@@ -174,6 +175,18 @@ function buildCaseStudyShell(item, cs) {
   <section><h2>03. Hasil &amp; Output Final</h2><p>${escHtml(cs.result_id || '')}</p></section>
   ${deliverablesHtml ? `<section><h2>Output &amp; Deliverables</h2><ul>${deliverablesHtml}</ul></section>` : ''}
   <p><a href="/portofolio">Jelajahi Semua Portofolio AKV</a> · <a href="/order-bumper">Form Order Bumper</a></p>
+</main>`
+}
+
+function buildUniversalOrderShell() {
+  const list = ORDER_SERVICES.map(
+    (svc) => `<li><strong>${escHtml(svc.labelId)}</strong> (${escHtml(svc.priceId)}, ${escHtml(svc.turnaroundId)})</li>`
+  ).join('')
+  return `<main style="max-width:780px;margin:0 auto;padding:40px 20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1B3D">
+  <h1>Form Order Semua Layanan Kreatif AKV</h1>
+  <p>Pilih 1 dari 6 layanan AKV (Bumper Acara, Editing Video &amp; Reels, Desain Grafis, Logo &amp; Branding, CV ATS &amp; Dokumen, atau Website &amp; UI/UX), isi brief singkat, dan langsung dapatkan Kode Orderan AKV untuk lacak progres serta Invoice PDF A4.</p>
+  <ul>${list}</ul>
+  <p><a href="/lacak-order">Lacak Status Order</a> · <a href="/portofolio">Lihat Portofolio AKV</a> · <a href="/">Kembali ke Beranda</a></p>
 </main>`
 }
 
@@ -699,6 +712,21 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
       title: 'Panduan & Artikel | AKV - Arah Karya Visual',
       description: 'Panduan kreatif dan teknis dari tim studio AKV (Arah Karya Visual).',
       body: '',
+    },
+    {
+      file: 'order.html',
+      title: 'Form Order Semua Layanan Kreatif AKV (6 Layanan) | AKV',
+      description:
+        'Pesan jasa desain grafis, bumper acara, editing video Reels, logo branding, CV ATS, dokumen, atau website AKV lewat 1 formulir brief online dengan kode lacak otomatis.',
+      canonical: `${cleanBase}/order`,
+      alternates: { id: `${cleanBase}/order`, en: `${cleanBase}/order?locale=en` },
+      jsonLd: makeSimpleWebPageLd(
+        '/order',
+        'Form Order Semua Layanan Kreatif AKV',
+        'Formulir brief online untuk seluruh 6 layanan kreatif AKV dengan kode lacak order otomatis.',
+        'Form Order'
+      ),
+      body: buildUniversalOrderShell(),
     },
     {
       file: 'order-bumper.html',

@@ -18,6 +18,19 @@ function getAdminRoute() {
   return String(process.env.VITE_ADMIN_ROUTE || '/admin-akv').trim() || '/admin-akv'
 }
 
+const SERVICE_LABEL_MAP = {
+  bumper: 'Bumper Acara & Motion',
+  video: 'Editing Video & Reels',
+  grafis: 'Desain Grafis, Poster & Peta 3D',
+  branding: 'Logo & Identitas Brand',
+  dokumen: 'CV ATS, Portofolio & Dokumen',
+  website: 'Website & UI/UX Aplikasi',
+}
+
+function getServiceLabel(serviceType) {
+  return SERVICE_LABEL_MAP[String(serviceType || '').toLowerCase()] || SERVICE_LABEL_MAP.bumper
+}
+
 /**
  * Kirim notifikasi instan ke Telegram Bot admin AKV.
  * Aktif otomatis bila TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID diset di Environment Variables Vercel.
@@ -29,27 +42,29 @@ async function sendTelegramAlert(order, { siteUrl, adminUrl, trackUrl, isTest = 
     return { configured: false, ok: false, skipped: true }
   }
 
+  const serviceLabel = getServiceLabel(order.service_type)
   const heading = isTest
-    ? '🧪 <b>TES NOTIFIKASI ORDER AKV</b>'
-    : '🎬 <b>ORDER BUMPER BARU MASUK - AKV</b>'
+    ? '<b>TES NOTIFIKASI ORDER AKV</b>'
+    : `<b>ORDER BARU MASUK (${escapeHtml(serviceLabel)}) - AKV</b>`
 
   const lines = [
     heading,
     '',
     `<b>Kode Order:</b> <code>${escapeHtml(order.order_code)}</code>`,
+    `<b>Layanan:</b> ${escapeHtml(serviceLabel)}`,
     `<b>Pemesan:</b> ${escapeHtml(order.buyer_name)}`,
     `<b>WhatsApp:</b> ${escapeHtml(order.buyer_whatsapp || order.masked_whatsapp || '-')}`,
     order.organization ? `<b>Instansi:</b> ${escapeHtml(order.organization)}` : null,
-    `<b>Acara / Proyek:</b> ${escapeHtml(order.event_name)}`,
+    `<b>Proyek / Acara:</b> ${escapeHtml(order.event_name)}`,
     `<b>Deadline:</b> ${escapeHtml(order.deadline_date || '-')}`,
-    `<b>Jenis Bumper:</b> ${escapeHtml(order.bumper_type || '-')}`,
-    order.screen_ratio ? `<b>Rasio:</b> ${escapeHtml(order.screen_ratio)}` : null,
-    order.duration ? `<b>Durasi:</b> ${escapeHtml(order.duration)}` : null,
+    `<b>Jenis / Paket:</b> ${escapeHtml(order.bumper_type || '-')}`,
+    order.screen_ratio ? `<b>Format:</b> ${escapeHtml(order.screen_ratio)}` : null,
+    order.duration ? `<b>Durasi / Lingkup:</b> ${escapeHtml(order.duration)}` : null,
     order.buyer_questions ? `\n<b>Pertanyaan Buyer:</b>\n${escapeHtml(String(order.buyer_questions).slice(0, 350))}` : null,
     '',
-    `🔎 <a href="${escapeHtml(trackUrl)}">Lihat Lacak Order</a>`,
-    `🛠 <a href="${escapeHtml(adminUrl)}">Buka Dashboard Admin</a>`,
-    `🌐 ${escapeHtml(siteUrl)}`,
+    `<a href="${escapeHtml(trackUrl)}">Lihat Lacak Order</a>`,
+    `<a href="${escapeHtml(adminUrl)}">Buka Dashboard Admin</a>`,
+    `${escapeHtml(siteUrl)}`,
   ].filter((l) => l !== null)
 
   try {
@@ -89,21 +104,23 @@ async function sendEmailAlert(order, { adminUrl, trackUrl, isTest = false }) {
 
   const toEmail = String(process.env.NOTIFY_EMAIL_TO || 'zakariamujur6@gmail.com').trim()
   const fromEmail = String(process.env.NOTIFY_EMAIL_FROM || 'AKV Orders <onboarding@resend.dev>').trim()
+  const serviceLabel = getServiceLabel(order.service_type)
   const subject = isTest
     ? `[TES] Notifikasi Order AKV (${order.order_code})`
-    : `[ORDER BARU] ${order.order_code} - ${order.event_name || order.buyer_name}`
+    : `[ORDER BARU · ${serviceLabel}] ${order.order_code} - ${order.event_name || order.buyer_name}`
 
   const rows = [
     ['Kode Order', order.order_code],
+    ['Kategori Layanan', serviceLabel],
     ['Nama Pemesan / PIC', order.buyer_name],
     ['WhatsApp', order.buyer_whatsapp || order.masked_whatsapp || '-'],
     ['Instansi / Brand', order.organization || '-'],
-    ['Nama Acara / Proyek', order.event_name || '-'],
+    ['Nama Proyek / Acara', order.event_name || '-'],
     ['Tanggal Acara', order.event_date || '-'],
     ['Target Deadline', order.deadline_date || '-'],
-    ['Jenis Bumper', order.bumper_type || '-'],
-    ['Rasio Layar', order.screen_ratio || '-'],
-    ['Durasi', order.duration || '-'],
+    ['Jenis / Paket', order.bumper_type || '-'],
+    ['Format / Ukuran', order.screen_ratio || '-'],
+    ['Durasi / Lingkup', order.duration || '-'],
     ['Gaya Visual', order.visual_style || '-'],
     ['Link Referensi', order.reference_link || '-'],
     ['Folder Aset Drive', order.assets_drive_link || '-'],

@@ -15,6 +15,7 @@ import {
   hasCaseStudy,
   normalizeDeliverables,
 } from '../data/caseStudies.js'
+import { inferOrderServiceFromPortfolio } from '../data/orderServices.js'
 
 const CATEGORY_EN_MAP = {
   'Video & Bumper': 'Video & Bumper',
@@ -405,16 +406,29 @@ export function PortfolioModal({ item, locale, onClose }) {
                   </Link>
                 )}
 
-                {(item.folderId === 'Video & Bumper' || /bumper/i.test(String(item.title || ''))) && (
-                  <Link
-                    to={`/order-bumper?ref=${encodeURIComponent(item.title)}${locale === 'en' ? '&locale=en' : ''}`}
-                    onClick={onClose}
-                    className="btn-secondary !py-2.5 !text-sm"
-                  >
-                    <Icon name="film" size={16} />
-                    {locale === 'en' ? 'Order via Bumper Form' : 'Pesan via Form Bumper'}
-                  </Link>
-                )}
+                {(() => {
+                  const inferredKey = inferOrderServiceFromPortfolio(item)
+                  const orderTarget =
+                    inferredKey === 'bumper'
+                      ? `/order-bumper?ref=${encodeURIComponent(item.title)}${locale === 'en' ? '&locale=en' : ''}`
+                      : `/order?service=${inferredKey}&ref=${encodeURIComponent(item.title)}${locale === 'en' ? '&locale=en' : ''}`
+                  return (
+                    <Link
+                      to={orderTarget}
+                      onClick={onClose}
+                      className="btn-secondary !py-2.5 !text-sm"
+                    >
+                      <Icon name={inferredKey === 'bumper' ? 'film' : 'file'} size={15} />
+                      {inferredKey === 'bumper'
+                        ? locale === 'en'
+                          ? 'Order via Bumper Form'
+                          : 'Pesan via Form Bumper'
+                        : locale === 'en'
+                          ? 'Order via Brief Form'
+                          : 'Pesan via Form Order'}
+                    </Link>
+                  )
+                })()}
 
                 {canInlinePlay && (
                   <button

@@ -12,6 +12,7 @@ import {
   normalizeOrderCode,
   trackBumperOrderByCode,
 } from '../utils/bumperOrders.js'
+import { getOrderService } from '../data/orderServices.js'
 
 function formatDateTime(iso, isEn) {
   if (!iso) return '-'
@@ -28,8 +29,9 @@ function formatDateTime(iso, isEn) {
   }
 }
 
-function getStageActionGuidance(order, currentStage, isEn) {
+function getStageActionGuidance(order, currentStage, svc, isEn) {
   const step = Number(currentStage?.step) || 1
+  const svcName = isEn ? svc.shortEn : svc.shortId
   if (step === 1) {
     return {
       title: isEn
@@ -40,8 +42,8 @@ function getStageActionGuidance(order, currentStage, isEn) {
         : 'Jika belum chat admin AKV, kirim kode ordermu lewat WhatsApp agar tim langsung konfirmasi estimasi biaya, jadwal selesai, dan info DP 50%.',
       ctaLabel: isEn ? 'Confirm Quote & DP via WA' : 'Konfirmasi Estimasi & DP via WA',
       waText: isEn
-        ? `Hi AKV! I want to confirm the quote and 50% deposit for bumper order ${order.order_code} (${order.event_name}).`
-        : `Halo AKV! Saya mau konfirmasi estimasi harga & DP 50% untuk order bumper kode ${order.order_code} (${order.event_name}).`,
+        ? `Hi AKV! I want to confirm the quote and 50% deposit for ${svcName} order ${order.order_code} (${order.event_name}).`
+        : `Halo AKV! Saya mau konfirmasi estimasi harga & DP 50% untuk order ${svcName} kode ${order.order_code} (${order.event_name}).`,
       accent: 'bg-akv-light',
     }
   }
@@ -52,11 +54,11 @@ function getStageActionGuidance(order, currentStage, isEn) {
         : 'Pratinjau siap dicek: Kirim catatan revisi atau ACC final',
       desc: isEn
         ? 'Review the preview sent by our team on WhatsApp, then reply with any adjustments or approve for final master export.'
-        : 'Cek pratinjau yang dikirim tim AKV di WhatsApp, lalu kirim daftar penyesuaian atau konfirmasi ACC untuk render file master.',
+        : 'Cek pratinjau yang dikirim tim AKV di WhatsApp, lalu kirim daftar penyesuaian atau konfirmasi ACC untuk export file final.',
       ctaLabel: isEn ? 'Send Revision / ACC on WA' : 'Kirim Catatan Revisi / ACC via WA',
       waText: isEn
-        ? `Hi AKV! Here is my feedback / approval for bumper preview ${order.order_code} (${order.event_name}): `
-        : `Halo AKV! Berikut catatan revisi / ACC pratinjau untuk order bumper kode ${order.order_code} (${order.event_name}): `,
+        ? `Hi AKV! Here is my feedback / approval for ${svcName} preview ${order.order_code} (${order.event_name}): `
+        : `Halo AKV! Berikut catatan revisi / ACC pratinjau untuk order ${svcName} kode ${order.order_code} (${order.event_name}): `,
       accent: 'bg-akv-light',
     }
   }
@@ -67,11 +69,11 @@ function getStageActionGuidance(order, currentStage, isEn) {
         : 'Pesanan selesai: File master sudah dikirim',
       desc: isEn
         ? 'Thank you for trusting AKV. Download and back up your master files promptly (temporary studio backup is kept for 30 days).'
-        : 'Terima kasih sudah mempercayakan acaramu ke AKV. Pastikan file master segera diunduh dan dicadangkan (arsip studio disimpan maksimal 30 hari).',
+        : 'Terima kasih sudah mempercayakan proyekmu ke AKV. Pastikan file master segera diunduh dan dicadangkan (arsip studio disimpan maksimal 30 hari).',
       ctaLabel: isEn ? 'Need Help or Re-Download?' : 'Butuh Bantuan / Unduh Ulang?',
       waText: isEn
-        ? `Hi AKV! Regarding completed bumper order ${order.order_code} (${order.event_name}), I need assistance with the delivered files.`
-        : `Halo AKV! Terkait order bumper selesai kode ${order.order_code} (${order.event_name}), saya butuh bantuan terkait file final.`,
+        ? `Hi AKV! Regarding completed ${svcName} order ${order.order_code} (${order.event_name}), I need assistance with the delivered files.`
+        : `Halo AKV! Terkait order ${svcName} selesai kode ${order.order_code} (${order.event_name}), saya butuh bantuan terkait file final.`,
       accent: 'bg-akv-pale',
     }
   }
@@ -88,11 +90,11 @@ export default function TrackOrderPage() {
 
   usePageSeo({
     title: isEn
-      ? 'Track Bumper Order Status | AKV - Arah Karya Visual'
-      : 'Lacak Status & Alur Order Bumper | AKV - Arah Karya Visual',
+      ? 'Track AKV Order Status | AKV - Arah Karya Visual'
+      : 'Lacak Status & Progres Order AKV | AKV - Arah Karya Visual',
     description: isEn
-      ? 'Check your AKV bumper design order timeline, completion estimate, brief summary, and team notes using your order code.'
-      : 'Masukkan kode orderan AKV untuk memantau 6 tahap pengerjaan desain bumper, estimasi selesai, ringkasan brief, dan catatan tim.',
+      ? 'Check your AKV creative order timeline across all services, completion estimate, invoice status, brief summary, and team notes using your order code.'
+      : 'Masukkan kode orderan AKV untuk memantau 6 tahap pengerjaan desain, bumper, video, CV, atau website, estimasi selesai, status invoice, dan catatan tim.',
     robots: routeCode ? 'noindex, nofollow' : undefined,
     canonical: routeCode ? undefined : isEn ? `${siteUrl}/lacak-order?locale=en` : `${siteUrl}/lacak-order`,
     alternates: routeCode ? undefined : { id: `${siteUrl}/lacak-order`, en: `${siteUrl}/lacak-order?locale=en` },
@@ -187,7 +189,8 @@ export default function TrackOrderPage() {
 
   const currentStage =
     BUMPER_STAGES.find((s) => s.step === Number(order?.stage_step)) || BUMPER_STAGES[0]
-  const stageAction = order ? getStageActionGuidance(order, currentStage, isEn) : null
+  const orderService = order ? getOrderService(order.service_type) : null
+  const stageAction = order ? getStageActionGuidance(order, currentStage, orderService, isEn) : null
   const payMeta = order ? getPaymentStatusMeta(order.payment_status) : null
   const invoicePath =
     order && order.has_invoice && order.invoice_public
@@ -227,10 +230,10 @@ export default function TrackOrderPage() {
               {isEn ? 'ID' : 'EN'}
             </button>
             <Link
-              to={isEn ? '/order-bumper?locale=en' : '/order-bumper'}
+              to={isEn ? '/order?locale=en' : '/order'}
               className="btn-primary !min-h-[42px] !px-4 !py-2 !text-sm"
             >
-              {isEn ? 'Order Bumper' : 'Form Bumper'}
+              {isEn ? 'Order Form' : 'Form Order'}
             </Link>
             <Link
               to={isEn ? '/?locale=en' : '/'}
@@ -247,12 +250,12 @@ export default function TrackOrderPage() {
           {/* Intro + Search Bar */}
           <div>
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-akv-navy sm:text-5xl">
-              {isEn ? 'Track Your Bumper Production' : 'Cek Progres Order Desain Bumper'}
+              {isEn ? 'Track Your AKV Order Progress' : 'Cek Progres Order Layanan AKV'}
             </h1>
             <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-akv-navy/80">
               {isEn
-                ? 'Enter the AKV order code you received after submitting your brief to inspect the 6-step timeline and team notes.'
-                : 'Masukkan kode orderan AKV yang kamu terima setelah mengisi form untuk melihat 6 tahap progres, estimasi selesai, dan catatan tim.'}
+                ? 'Enter the AKV order code you received after submitting your brief to inspect all 6 production milestones, invoice status, and team notes.'
+                : 'Masukkan kode orderan AKV yang kamu terima setelah mengisi form untuk melihat 6 tahap progres, estimasi selesai, status invoice, dan catatan tim.'}
             </p>
           </div>
 
@@ -350,10 +353,10 @@ export default function TrackOrderPage() {
                   {isEn ? 'Ask on WhatsApp' : 'Tanya Admin via WA'}
                 </a>
                 <Link
-                  to={isEn ? '/order-bumper?locale=en' : '/order-bumper'}
+                  to={isEn ? '/order?locale=en' : '/order'}
                   className="btn-secondary !py-2.5 !text-sm"
                 >
-                  {isEn ? 'Fill Bumper Form' : 'Isi Form Order Bumper'}
+                  {isEn ? 'Open Order Form' : 'Isi Form Order'}
                 </Link>
               </div>
             </div>
@@ -373,6 +376,15 @@ export default function TrackOrderPage() {
                       >
                         {order.order_code}
                       </span>
+                      {orderService && (
+                        <span
+                          data-testid="tracker-service-badge"
+                          className="inline-flex items-center gap-1 rounded-full bg-akv-pale px-3 py-1 text-xs font-extrabold text-akv-navy border border-akv-navy/12"
+                        >
+                          <Icon name={orderService.icon} size={12} className="text-akv-blue" />
+                          {isEn ? orderService.shortEn : orderService.shortId}
+                        </span>
+                      )}
                       <span className="rounded-full bg-akv-navy px-3 py-1 text-xs font-extrabold tabular-nums text-white">
                         {isEn
                           ? `Stage ${currentStage.step}/6 · ${currentStage.labelEn}`
@@ -515,10 +527,10 @@ export default function TrackOrderPage() {
                       </a>
                       {currentStage.step === 6 && (
                         <Link
-                          to={isEn ? '/order-bumper?locale=en' : '/order-bumper'}
+                          to={isEn ? '/order?locale=en' : '/order'}
                           className="btn-secondary !min-h-[42px] !px-4 !py-2 !text-sm"
                         >
-                          {isEn ? 'New Bumper Order' : 'Order Bumper Baru'}
+                          {isEn ? 'New Project Order' : 'Order Proyek Baru'}
                         </Link>
                       )}
                     </div>
@@ -555,7 +567,7 @@ export default function TrackOrderPage() {
               {/* 6-Step Visual Timeline */}
               <section className="rounded-2xl bg-white p-6 sm:p-8">
                 <h3 className="text-lg font-extrabold text-akv-navy">
-                  {isEn ? '6-Stage Production Timeline' : 'Alur 6 Tahap Pengerjaan Bumper'}
+                  {isEn ? '6-Stage Production Timeline' : 'Alur 6 Tahap Pengerjaan Proyek'}
                 </h3>
                 <ol className="mt-5 space-y-4">
                   {BUMPER_STAGES.map((stage) => {
@@ -638,11 +650,11 @@ export default function TrackOrderPage() {
                     <dd className="mt-0.5 font-bold tabular-nums text-akv-navy">{order.masked_whatsapp}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-bold text-akv-navy/60">{isEn ? 'Screen Ratio' : 'Rasio Layar'}</dt>
+                    <dt className="text-xs font-bold text-akv-navy/60">{isEn ? 'Format / Output' : 'Format / Ukuran'}</dt>
                     <dd className="mt-0.5 font-semibold text-akv-navy">{order.screen_ratio || '-'}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-bold text-akv-navy/60">{isEn ? 'Duration & Style' : 'Durasi & Gaya Visual'}</dt>
+                    <dt className="text-xs font-bold text-akv-navy/60">{isEn ? 'Scope & Visual Style' : 'Lingkup & Gaya Visual'}</dt>
                     <dd className="mt-0.5 font-semibold text-akv-navy">
                       {[order.duration, order.visual_style].filter(Boolean).join(' · ') || '-'}
                     </dd>
@@ -655,7 +667,7 @@ export default function TrackOrderPage() {
                   )}
                   {order.must_include_text && (
                     <div className="sm:col-span-2">
-                      <dt className="text-xs font-bold text-akv-navy/60">{isEn ? 'On-Screen Text' : 'Teks Wajib di Layar'}</dt>
+                      <dt className="text-xs font-bold text-akv-navy/60">{isEn ? 'Mandatory Content' : 'Teks / Konten Wajib'}</dt>
                       <dd className="mt-0.5 whitespace-pre-line font-semibold text-akv-navy">
                         {order.must_include_text}
                       </dd>
@@ -663,7 +675,7 @@ export default function TrackOrderPage() {
                   )}
                   {order.storyboard_flow && (
                     <div className="sm:col-span-2">
-                      <dt className="text-xs font-bold text-akv-navy/60">{isEn ? 'Scene Flow / Storyboard' : 'Alur Adegan Bumper'}</dt>
+                      <dt className="text-xs font-bold text-akv-navy/60">{isEn ? 'Brief Flow / Notes' : 'Alur / Catatan Brief'}</dt>
                       <dd className="mt-0.5 whitespace-pre-line font-semibold text-akv-navy">
                         {order.storyboard_flow}
                       </dd>

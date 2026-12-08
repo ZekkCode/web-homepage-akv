@@ -11,6 +11,7 @@ import ArticlesPanel from '../admin/ArticlesPanel.jsx'
 import Icon from '../components/ui/Icon.jsx'
 import PromoPopup from '../components/PromoPopup.jsx'
 import { portfolioFilters, portfolioFolders } from '../data/site.js'
+import { ORDER_SERVICES, getOrderService } from '../data/orderServices.js'
 import { hydrateAdminArticles, hydratePromoPopups, resetContent, saveContent, useContent, useContentSyncVersion, waLink } from '../data/store.js'
 import {
   BUMPER_STAGES,
@@ -1212,6 +1213,7 @@ function BumperOrdersPanel() {
   const [notice, setNotice] = useState('')
   const [warning, setWarning] = useState('')
   const [filterStage, setFilterStage] = useState('all')
+  const [filterService, setFilterService] = useState('all')
   const [filterPayment, setFilterPayment] = useState('all')
   const [query, setQuery] = useState('')
   const [showManualForm, setShowManualForm] = useState(false)
@@ -1222,6 +1224,7 @@ function BumperOrdersPanel() {
   const [notifyResult, setNotifyResult] = useState(null)
 
   const [manual, setManual] = useState({
+    service_type: 'bumper',
     buyer_name: '',
     buyer_whatsapp: '',
     organization: '',
@@ -1394,6 +1397,7 @@ function BumperOrdersPanel() {
 
   const cleanQ = query.trim().toLowerCase()
   const filtered = orders.filter((ord) => {
+    if (filterService !== 'all' && (ord.service_type || 'bumper') !== filterService) return false
     if (filterStage !== 'all' && Number(ord.stage_step) !== Number(filterStage)) return false
     if (filterPayment !== 'all' && (ord.payment_status || 'unpaid') !== filterPayment) return false
     if (!cleanQ) return true
@@ -1422,9 +1426,9 @@ function BumperOrdersPanel() {
     <div className="max-w-4xl">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-akv-navy">Order Bumper Design &amp; Invoice</h1>
+          <h1 className="text-2xl font-extrabold text-akv-navy">Order Masuk &amp; Invoice (Semua Layanan)</h1>
           <p className="mt-1 text-sm text-akv-navy/60">
-            Pantau brief buyer, atur tagihan DP/Lunas, cetak Invoice PDF A4 bermerek AKV, ekspor arsip Excel, dan tes notifikasi Telegram/Email.
+            Pantau brief buyer dari /order &amp; /order-bumper lintas 6 layanan AKV, atur tagihan DP/Lunas, cetak Invoice PDF A4, ekspor arsip CSV, dan tes notifikasi.
           </p>
         </div>
 
@@ -1596,13 +1600,33 @@ function BumperOrdersPanel() {
                 onChange={(e) => setManual((m) => ({ ...m, event_name: e.target.value }))}
               />
             </Field>
-            <Field label="Jenis Bumper">
+            <Field label="Kategori Layanan">
+              <select
+                className={inputCls}
+                value={manual.service_type || 'bumper'}
+                onChange={(e) => {
+                  const nextSvc = getOrderService(e.target.value)
+                  setManual((m) => ({
+                    ...m,
+                    service_type: nextSvc.key,
+                    bumper_type: nextSvc.subTypesId[0],
+                    screen_ratio: nextSvc.formatsId[0],
+                    duration: nextSvc.scopesId[0],
+                  }))
+                }}
+              >
+                {ORDER_SERVICES.map((svc) => (
+                  <option key={svc.key} value={svc.key}>{svc.labelId}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Jenis / Paket Layanan">
               <select
                 className={inputCls}
                 value={manual.bumper_type}
                 onChange={(e) => setManual((m) => ({ ...m, bumper_type: e.target.value }))}
               >
-                {BUMPER_TYPE_OPTIONS.map((opt) => (
+                {getOrderService(manual.service_type).subTypesId.map((opt) => (
                   <option key={opt} value={opt}>{opt}</option>
                 ))}
               </select>
@@ -1716,20 +1740,30 @@ function BumperOrdersPanel() {
       )}
 
       {/* Filter & Search Bar */}
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mb-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari kode order, nama buyer, atau acara..."
-          className={`${inputCls} sm:flex-1`}
+          placeholder="Cari kode order, nama buyer, atau proyek..."
+          className={`${inputCls} sm:min-w-[220px] sm:flex-1`}
         />
         <select
-          className={`${inputCls} sm:w-52`}
+          className={`${inputCls} sm:w-44`}
+          value={filterService}
+          onChange={(e) => setFilterService(e.target.value)}
+        >
+          <option value="all">Semua Layanan ({orders.length})</option>
+          {ORDER_SERVICES.map((svc) => (
+            <option key={svc.key} value={svc.key}>{svc.shortId}</option>
+          ))}
+        </select>
+        <select
+          className={`${inputCls} sm:w-44`}
           value={filterStage}
           onChange={(e) => setFilterStage(e.target.value)}
         >
-          <option value="all">Semua Tahap ({orders.length})</option>
+          <option value="all">Semua Tahap</option>
           {BUMPER_STAGES.map((st) => (
             <option key={st.step} value={st.step}>
               Tahap {st.step}: {st.labelId}
@@ -1737,7 +1771,7 @@ function BumperOrdersPanel() {
           ))}
         </select>
         <select
-          className={`${inputCls} sm:w-44`}
+          className={`${inputCls} sm:w-40`}
           value={filterPayment}
           onChange={(e) => setFilterPayment(e.target.value)}
         >
@@ -1762,6 +1796,7 @@ function BumperOrdersPanel() {
           {filtered.map((ord) => {
             const trackUrl = `${window.location.origin}/lacak-order/${encodeURIComponent(ord.order_code)}`
             const invoiceUrl = getOrderInvoiceUrl(ord)
+            const svcObj = getOrderService(ord.service_type)
             const stageObj = BUMPER_STAGES.find((s) => s.step === Number(ord.stage_step)) || BUMPER_STAGES[0]
             const quoteVal = parseRupiahInput(ord.quote_amount)
             const payStatus = PAYMENT_STATUS_META[ord.payment_status] ? ord.payment_status : 'unpaid'
@@ -1784,6 +1819,10 @@ function BumperOrdersPanel() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-akv-blue/10 px-3 py-1 font-mono text-xs font-extrabold text-akv-blue">
                         {ord.order_code}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-akv-navy/12 bg-akv-pale px-2.5 py-0.5 text-[11px] font-extrabold text-akv-navy">
+                        <Icon name={svcObj.icon} size={11} className="text-akv-blue" />
+                        {svcObj.shortId}
                       </span>
                       <span className="rounded-full bg-akv-navy px-2.5 py-0.5 text-[11px] font-bold text-white">
                         {stageObj.step}/6 · {stageObj.labelId}

@@ -203,8 +203,15 @@ export default function ServiceLandingPage() {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {service.primaryRoute ? (
               <>
-                <Link to={`${service.primaryRoute}${qSuffix}`} className="btn-primary !py-3 !text-sm">
-                  <Icon name="film" size={16} />
+                <Link
+                  to={
+                    isEn
+                      ? `${service.primaryRoute}${service.primaryRoute.includes('?') ? '&' : '?'}locale=en`
+                      : service.primaryRoute
+                  }
+                  className="btn-primary !py-3 !text-sm"
+                >
+                  <Icon name={service.icon || 'file'} size={16} />
                   {isEn ? service.primaryCtaEn : service.primaryCtaId}
                 </Link>
                 <a
@@ -221,7 +228,7 @@ export default function ServiceLandingPage() {
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-akv-navy/15 bg-akv-pale px-4 py-2 text-xs font-bold text-akv-navy transition-colors hover:border-akv-blue hover:text-akv-blue sm:text-sm"
                 >
                   <Icon name="clock" size={15} className="text-akv-blue" />
-                  {isEn ? 'Track Bumper Order' : 'Lacak Order'}
+                  {isEn ? 'Track Order' : 'Lacak Order'}
                 </Link>
               </>
             ) : (

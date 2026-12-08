@@ -14,6 +14,7 @@ import {
   normalizeOrderCode,
   parseRupiahInput,
 } from '../utils/bumperOrders.js'
+import { getOrderService } from '../data/orderServices.js'
 
 function formatWaDisplay(raw = '') {
   const digits = String(raw || '').replace(/\D/g, '')
@@ -125,6 +126,7 @@ export default function InvoicePage() {
   const paid = payStatus === 'paid' && quote > 0 ? quote : parseRupiahInput(order?.dp_amount)
   const balance = Math.max(0, quote - paid)
   const payMeta = getPaymentStatusMeta(payStatus)
+  const orderService = getOrderService(order?.service_type)
   const stageObj =
     BUMPER_STAGES.find((s) => s.step === Number(order?.stage_step)) || BUMPER_STAGES[0]
   const trackingUrl = order?.order_code
@@ -420,7 +422,8 @@ export default function InvoicePage() {
                         {order.event_name || '-'}
                       </p>
                       <p className="mt-0.5 text-xs font-bold text-akv-royal">
-                        {order.bumper_type || (isEn ? 'Event Bumper Design' : 'Jasa Desain Bumper Acara')}
+                        {isEn ? orderService.labelEn : orderService.labelId}
+                        {order.bumper_type ? ` · ${order.bumper_type}` : ''}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold text-akv-navy/75">
                         {order.screen_ratio && (

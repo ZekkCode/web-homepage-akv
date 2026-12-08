@@ -9,6 +9,7 @@ const Admin = lazy(() => import('./pages/Admin.jsx'))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage.jsx'))
 const PortfolioDetailPage = lazy(() => import('./pages/PortfolioDetailPage.jsx'))
 const ServiceLandingPage = lazy(() => import('./pages/ServiceLandingPage.jsx'))
+const OrderPage = lazy(() => import('./pages/OrderPage.jsx'))
 const OrderBumperPage = lazy(() => import('./pages/OrderBumperPage.jsx'))
 const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage.jsx'))
 const InvoicePage = lazy(() => import('./pages/InvoicePage.jsx'))
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/portofolio/:slug" element={<PortfolioDetailPage />} />
           <Route path="/portfolio" element={<Navigate to="/portofolio" replace />} />
           <Route path="/layanan/:slug" element={<ServiceLandingPage />} />
+          <Route path="/order" element={<OrderPage />} />
           <Route path="/order-bumper" element={<OrderBumperPage />} />
           <Route path="/lacak-order" element={<TrackOrderPage />} />
           <Route path="/lacak-order/:code" element={<TrackOrderPage />} />

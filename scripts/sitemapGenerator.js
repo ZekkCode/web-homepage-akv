@@ -78,6 +78,7 @@ export function generateMainSitemap(baseUrl = 'https://akv.zakariamp.id') {
         priorityEn: '0.7',
         changefreq: 'monthly',
       })),
+    { path: '/order', priorityId: '0.9', priorityEn: '0.8', changefreq: 'monthly' },
     { path: '/order-bumper', priorityId: '0.8', priorityEn: '0.7', changefreq: 'monthly' },
     { path: '/lacak-order', priorityId: '0.7', priorityEn: '0.6', changefreq: 'monthly' },
     { path: '/syarat-ketentuan', priorityId: '0.5', priorityEn: '0.4', changefreq: 'monthly' },
@@ -286,6 +287,7 @@ export function generateLlmsTxt(baseUrl = 'https://akv.zakariamp.id') {
 - [Beranda AKV](${cleanBase}/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
 - [Katalog ${portfolioItems.length}+ Portofolio AKV (2024-2026)](${cleanBase}/portofolio): Arsip lengkap karya desain, bumper acara, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, buku riset, dan CV ATS.
 - [Pusat Panduan & Artikel AKV](${cleanBase}/panduan): Kumpulan checklist teknis dan panduan produksi bumper acara, CV ATS, file cetak CMYK, Reels 9:16, logo vektor, dan persiapan website.
+- [Form Order Semua Layanan AKV](${cleanBase}/order): Formulir brief terpadu untuk 6 layanan AKV (Bumper Acara, Video Reels, Desain Grafis, Logo Branding, CV ATS & Dokumen, Website & UI/UX) dengan kode lacak otomatis.
 - [Form Order Desain Bumper Acara](${cleanBase}/order-bumper): Formulir brief khusus bumper LED 16:9 & Reels 9:16 mulai Rp 30rb dengan kode lacak otomatis.
 - [Lacak Status Order Bumper](${cleanBase}/lacak-order): Pantau progres 6 tahap produksi bumper memakai kode order AKV.
 - [Syarat & Ketentuan Order](${cleanBase}/syarat-ketentuan) · [Kebijakan Privasi](${cleanBase}/privasi)

@@ -100,6 +100,9 @@ export const SERVICE_PAGES = [
     durationId: '1-3 hari kerja',
     durationEn: '1-3 business days',
     ogImage: '/assets/promo-video.webp',
+    primaryRoute: '/order?service=video',
+    primaryCtaId: 'Isi Form Order Video',
+    primaryCtaEn: 'Open Video Order Form',
     portfolioFolders: ['Video & Bumper'],
     id: {
       navLabel: 'Editing Video & Reels',
@@ -183,6 +186,9 @@ export const SERVICE_PAGES = [
     durationId: '1-2 hari kerja',
     durationEn: '1-2 business days',
     ogImage: '/assets/portfolio/peta-3d-botani.webp',
+    primaryRoute: '/order?service=grafis',
+    primaryCtaId: 'Isi Form Order Desain',
+    primaryCtaEn: 'Open Design Order Form',
     portfolioFolders: ['Desain Grafis & Poster'],
     id: {
       navLabel: 'Desain Grafis & Peta 3D',
@@ -266,6 +272,9 @@ export const SERVICE_PAGES = [
     durationId: '3-5 hari kerja',
     durationEn: '3-5 business days',
     ogImage: '/assets/portfolio/logo-sefis.webp',
+    primaryRoute: '/order?service=branding',
+    primaryCtaId: 'Isi Form Order Logo',
+    primaryCtaEn: 'Open Logo Order Form',
     portfolioFolders: ['Logo & Identitas'],
     id: {
       navLabel: 'Logo & Branding',
@@ -349,6 +358,9 @@ export const SERVICE_PAGES = [
     durationId: '3-7 hari kerja',
     durationEn: '3-7 business days',
     ogImage: '/assets/portfolio/uiux-dashboard-pemilik.webp',
+    primaryRoute: '/order?service=website',
+    primaryCtaId: 'Isi Form Order Website',
+    primaryCtaEn: 'Open Website Order Form',
     portfolioFolders: ['UI/UX & Website'],
     id: {
       navLabel: 'Website & UI/UX Sistem',
@@ -432,6 +444,9 @@ export const SERVICE_PAGES = [
     durationId: '1-3 hari kerja',
     durationEn: '1-3 business days',
     ogImage: '/assets/portfolio/cv-ats-profesional.webp',
+    primaryRoute: '/order?service=dokumen',
+    primaryCtaId: 'Isi Form Order CV / Dokumen',
+    primaryCtaEn: 'Open CV / Docs Order Form',
     portfolioFolders: ['CV ATS & Kreatif', 'Dokumen, Buku & Riset'],
     id: {
       navLabel: 'CV ATS, Dokumen & PPT',

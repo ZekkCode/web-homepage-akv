@@ -7,6 +7,7 @@ import { useContent, waLink } from '../data/store.js'
 import { useLocale, setLocale, t } from '../data/i18n.js'
 import { usePageSeo } from '../utils/seo.js'
 import { parseProofMedia } from '../utils/mediaLinks.js'
+import { inferOrderServiceFromPortfolio } from '../data/orderServices.js'
 
 export default function PortfolioDetailPage() {
   useContent()
@@ -124,7 +125,11 @@ export default function PortfolioDetailPage() {
     return merged.slice(0, 3)
   }, [item, portfolioItems])
 
-  const isBumperWork = item && (item.folderId === 'Video & Bumper' || /bumper/i.test(String(item.title || '')))
+  const inferredService = inferOrderServiceFromPortfolio(item)
+  const orderFormLink =
+    inferredService === 'bumper'
+      ? `/order-bumper?ref=${encodeURIComponent(item?.title || '')}${isEn ? '&locale=en' : ''}`
+      : `/order?service=${inferredService}&ref=${encodeURIComponent(item?.title || '')}${isEn ? '&locale=en' : ''}`
   const waMsgPrefix = t(locale, 'portfolio.waMsg')
 
   return (
@@ -478,22 +483,19 @@ export default function PortfolioDetailPage() {
                     <Icon name="whatsapp" size={16} />
                     {isEn ? 'Order Similar Project' : 'Pesan Proyek Serupa'}
                   </a>
-                  {isBumperWork ? (
-                    <Link
-                      to={`/order-bumper?ref=${encodeURIComponent(item.title)}${isEn ? '&locale=en' : ''}`}
-                      className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white hover:text-akv-navy"
-                    >
-                      <Icon name="film" size={16} />
-                      {isEn ? 'Bumper Form' : 'Form Order Bumper'}
-                    </Link>
-                  ) : (
-                    <Link
-                      to={`/${qSuffix}#paket`}
-                      className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white hover:text-akv-navy"
-                    >
-                      {isEn ? 'View Packages' : 'Lihat Paket Harga'}
-                    </Link>
-                  )}
+                  <Link
+                    to={orderFormLink}
+                    className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white hover:text-akv-navy"
+                  >
+                    <Icon name={inferredService === 'bumper' ? 'film' : 'file'} size={16} />
+                    {inferredService === 'bumper'
+                      ? isEn
+                        ? 'Bumper Form'
+                        : 'Form Order Bumper'
+                      : isEn
+                        ? 'Order Brief Form'
+                        : 'Isi Form Order'}
+                  </Link>
                 </div>
               </div>
             </section>

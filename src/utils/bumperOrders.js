@@ -17,6 +17,8 @@
  *     selalu diteruskan otomatis ke pesan WhatsApp agar tidak ada data hilang.
  */
 
+import { getOrderService, resolveOrderServiceKey } from '../data/orderServices.js'
+
 const LOCAL_ORDERS_KEY = 'akv-bumper-orders'
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '')
 const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim()
@@ -54,10 +56,10 @@ export const BUMPER_STAGES = [
   {
     step: 4,
     key: 'animation_render',
-    labelId: 'Proses Animasi & Render',
-    labelEn: 'Animation & Rendering',
-    descId: 'Pengerjaan motion graphics, transisi, sinkronisasi audio, dan render HD.',
-    descEn: 'Animating motion graphics, transitions, audio sync, and HD rendering.',
+    labelId: 'Proses Produksi & Finishing',
+    labelEn: 'Production & Finishing',
+    descId: 'Tim mengerjakan tahap produksi utama (animasi/desain/layout/kode) hingga kualitas siap pakai.',
+    descEn: 'Team executes main production (motion/design/layout/build) through final polish.',
   },
   {
     step: 5,
@@ -353,6 +355,7 @@ export function toPublicOrderView(row) {
   if (!row) return null
   return {
     order_code: row.order_code,
+    service_type: resolveOrderServiceKey(row.service_type || 'bumper'),
     buyer_name: row.buyer_name || '',
     masked_whatsapp: row.masked_whatsapp || maskWhatsapp(row.buyer_whatsapp || ''),
     organization: row.organization || '',
@@ -507,16 +510,19 @@ async function callGatewayTrackOrder(code, fresh = false) {
  * diteruskan lewat pesan WhatsApp.
  */
 export async function createPublicBumperOrder(form) {
+  const serviceType = resolveOrderServiceKey(form.service_type || 'bumper')
+  const svc = getOrderService(serviceType)
   const payload = {
+    p_service_type: serviceType,
     p_buyer_name: String(form.buyer_name || '').trim(),
     p_buyer_whatsapp: String(form.buyer_whatsapp || '').trim(),
     p_organization: String(form.organization || '').trim(),
     p_event_name: String(form.event_name || '').trim(),
     p_event_date: String(form.event_date || '').trim(),
     p_deadline_date: String(form.deadline_date || '').trim(),
-    p_bumper_type: String(form.bumper_type || BUMPER_TYPE_OPTIONS[0]).trim(),
-    p_screen_ratio: String(form.screen_ratio || SCREEN_RATIO_OPTIONS[0]).trim(),
-    p_duration: String(form.duration || DURATION_OPTIONS[1]).trim(),
+    p_bumper_type: String(form.bumper_type || svc.subTypesId[0] || BUMPER_TYPE_OPTIONS[0]).trim(),
+    p_screen_ratio: String(form.screen_ratio || svc.formatsId[0] || SCREEN_RATIO_OPTIONS[0]).trim(),
+    p_duration: String(form.duration || svc.scopesId[0] || DURATION_OPTIONS[1]).trim(),
     p_visual_style: String(form.visual_style || VISUAL_STYLE_OPTIONS[0]).trim(),
     p_color_palette: String(form.color_palette || '').trim(),
     p_must_include_text: String(form.must_include_text || '').trim(),
@@ -583,6 +589,7 @@ export async function createPublicBumperOrder(form) {
   const localRow = {
     id: Date.now(),
     order_code: generateLocalOrderCode(existing),
+    service_type: serviceType,
     buyer_name: payload.p_buyer_name,
     buyer_whatsapp: payload.p_buyer_whatsapp,
     organization: payload.p_organization,
@@ -768,16 +775,19 @@ export async function adminCreateManualOrder(form) {
   const existingLocal = readLocalOrders()
   const nowIso = new Date().toISOString()
 
+  const serviceType = resolveOrderServiceKey(form.service_type || 'bumper')
+  const svc = getOrderService(serviceType)
   const baseFields = {
+    service_type: serviceType,
     buyer_name: String(form.buyer_name || '').trim(),
     buyer_whatsapp: String(form.buyer_whatsapp || '').trim(),
     organization: String(form.organization || '').trim(),
     event_name: String(form.event_name || '').trim(),
     event_date: String(form.event_date || '').trim(),
     deadline_date: String(form.deadline_date || '').trim(),
-    bumper_type: String(form.bumper_type || BUMPER_TYPE_OPTIONS[0]).trim(),
-    screen_ratio: String(form.screen_ratio || SCREEN_RATIO_OPTIONS[0]).trim(),
-    duration: String(form.duration || DURATION_OPTIONS[1]).trim(),
+    bumper_type: String(form.bumper_type || svc.subTypesId[0] || BUMPER_TYPE_OPTIONS[0]).trim(),
+    screen_ratio: String(form.screen_ratio || svc.formatsId[0] || SCREEN_RATIO_OPTIONS[0]).trim(),
+    duration: String(form.duration || svc.scopesId[0] || DURATION_OPTIONS[1]).trim(),
     visual_style: String(form.visual_style || VISUAL_STYLE_OPTIONS[0]).trim(),
     color_palette: String(form.color_palette || '').trim(),
     must_include_text: String(form.must_include_text || '').trim(),
@@ -873,6 +883,7 @@ export async function adminUpdateBumperOrder(order) {
   }
   const fullPatch = {
     ...basePatch,
+    service_type: resolveOrderServiceKey(order.service_type || 'bumper'),
     quote_amount: quoteAmount,
     dp_amount: dpAmount,
     payment_status: paymentStatus,
@@ -967,6 +978,7 @@ export function exportOrdersToCsv(orders = []) {
   const headers = [
     'Kode Order',
     'No Invoice',
+    'Kategori Layanan',
     'Tanggal Masuk',
     'Nama Pemesan',
     'WhatsApp',
@@ -974,9 +986,9 @@ export function exportOrdersToCsv(orders = []) {
     'Nama Acara / Proyek',
     'Tanggal Acara',
     'Target Deadline',
-    'Jenis Bumper',
-    'Rasio Layar',
-    'Durasi',
+    'Jenis / Paket',
+    'Format / Ukuran',
+    'Durasi / Lingkup',
     'Gaya Visual',
     'Tahap Progres',
     'Estimasi Selesai',
@@ -994,6 +1006,7 @@ export function exportOrdersToCsv(orders = []) {
 
   const rows = orders.map((ord) => {
     const stage = BUMPER_STAGES.find((s) => s.step === Number(ord.stage_step)) || BUMPER_STAGES[0]
+    const svc = getOrderService(ord.service_type)
     const quote = parseRupiahInput(ord.quote_amount)
     const paid = ord.payment_status === 'paid' && quote > 0 ? quote : parseRupiahInput(ord.dp_amount)
     const balance = Math.max(0, quote - paid)
@@ -1003,6 +1016,7 @@ export function exportOrdersToCsv(orders = []) {
     return [
       escapeCsvCell(ord.order_code),
       escapeCsvCell(formatInvoiceNumber(ord.order_code)),
+      escapeCsvCell(svc.labelId),
       escapeCsvCell(ord.created_at ? String(ord.created_at).slice(0, 16).replace('T', ' ') : ''),
       escapeCsvCell(ord.buyer_name),
       waText,
@@ -1077,6 +1091,7 @@ function truncateWaSnippet(text, maxLen, suffix) {
  * Susun teks ringkasan brief lengkap tanpa pemotongan (untuk tombol "Salin Brief Lengkap").
  */
 export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isEn = false) {
+  const svc = getOrderService(rawBrief?.service_type ?? order?.service_type ?? 'bumper')
   const refLink = String(rawBrief?.reference_link ?? order?.reference_link ?? '').trim()
   const driveLink = String(rawBrief?.assets_drive_link ?? order?.assets_drive_link ?? '').trim()
   const mustText = String(rawBrief?.must_include_text ?? order?.must_include_text ?? '').trim()
@@ -1084,21 +1099,22 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
 
   if (isEn) {
     return [
-      `Hi AKV! I just submitted the Bumper Design Order Form.`,
+      `Hi AKV! I just submitted a ${svc.labelEn} order brief.`,
       ``,
       `Order Code: ${order.order_code}`,
+      `Service: ${svc.labelEn}`,
       `Name / PIC: ${order.buyer_name}`,
       order.organization ? `Organization / Brand: ${order.organization}` : null,
-      `Event / Project: ${order.event_name}`,
+      `Project / Event: ${order.event_name}`,
       order.event_date ? `Event Date: ${order.event_date}` : null,
       `Target Deadline: ${order.deadline_date || '-'}`,
-      `Bumper Type: ${order.bumper_type}`,
-      `Screen Ratio: ${order.screen_ratio}`,
-      `Duration: ${order.duration}`,
+      `Package / Type: ${order.bumper_type}`,
+      `Format / Output: ${order.screen_ratio}`,
+      `Duration / Scope: ${order.duration}`,
       `Visual Style: ${order.visual_style}`,
       order.color_palette ? `Colors: ${order.color_palette}` : null,
-      mustText ? `On-Screen Text: ${mustText}` : null,
-      storyFlow ? `Scene Flow: ${storyFlow}` : null,
+      mustText ? `Required Content: ${mustText}` : null,
+      storyFlow ? `Brief / Flow Notes: ${storyFlow}` : null,
       refLink ? `Reference Link: ${refLink}` : null,
       driveLink ? `Assets Drive Link: ${driveLink}` : null,
       order.buyer_questions ? `Questions: ${order.buyer_questions}` : null,
@@ -1111,21 +1127,22 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
   }
 
   return [
-    `Halo AKV! Saya baru saja mengisi Form Order Bumper Design.`,
+    `Halo AKV! Saya baru saja mengisi Form Order ${svc.labelId}.`,
     ``,
     `Kode Order: ${order.order_code}`,
+    `Layanan: ${svc.labelId}`,
     `Nama / PIC: ${order.buyer_name}`,
     order.organization ? `Instansi / Brand: ${order.organization}` : null,
-    `Nama Acara: ${order.event_name}`,
+    `Nama Proyek / Acara: ${order.event_name}`,
     order.event_date ? `Tanggal Acara: ${order.event_date}` : null,
     `Deadline: ${order.deadline_date || '-'}`,
-    `Jenis Bumper: ${order.bumper_type}`,
-    `Rasio Layar: ${order.screen_ratio}`,
-    `Durasi: ${order.duration}`,
+    `Jenis / Paket: ${order.bumper_type}`,
+    `Format / Output: ${order.screen_ratio}`,
+    `Durasi / Lingkup: ${order.duration}`,
     `Gaya Visual: ${order.visual_style}`,
     order.color_palette ? `Warna: ${order.color_palette}` : null,
-    mustText ? `Teks Wajib: ${mustText}` : null,
-    storyFlow ? `Alur Adegan: ${storyFlow}` : null,
+    mustText ? `Teks / Konten Wajib: ${mustText}` : null,
+    storyFlow ? `Alur / Catatan Brief: ${storyFlow}` : null,
     refLink ? `Link Referensi: ${refLink}` : null,
     driveLink ? `Folder Drive Aset: ${driveLink}` : null,
     order.buyer_questions ? `Pertanyaan: ${order.buyer_questions}` : null,
@@ -1160,11 +1177,13 @@ export function buildBuyerWaOrderMessage(order, trackingUrl, rawBrief = null, is
 
 export function buildAdminWaUpdateLink(order, trackingUrl) {
   const stage = BUMPER_STAGES.find((s) => s.step === Number(order.stage_step)) || BUMPER_STAGES[0]
+  const svc = getOrderService(order.service_type)
   const intl = normalizeWhatsappIntl(order.buyer_whatsapp || '')
   const lines = [
-    `Halo Kak ${order.buyer_name}, update progres pesanan bumper *${order.event_name}* dari AKV:`,
+    `Halo Kak ${order.buyer_name}, update progres pesanan ${svc.shortId} *${order.event_name}* dari AKV:`,
     ``,
     `Kode Order: *${order.order_code}*`,
+    `Layanan: ${svc.labelId}`,
     `Tahap Saat Ini: *${stage.step}/6 - ${stage.labelId}*`,
     order.estimated_finish ? `Estimasi Selesai: ${order.estimated_finish}` : null,
     order.admin_notes ? `Catatan Tim: ${order.admin_notes}` : null,
