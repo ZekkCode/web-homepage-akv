@@ -4,7 +4,7 @@ import Icon from '../components/ui/Icon.jsx'
 import { PortfolioModal, getMediaBadge, useLocalizedPortfolio } from '../components/Portfolio.jsx'
 import { SERVICE_PAGES, SERVICE_PAGE_BY_SLUG } from '../data/servicePages.js'
 import { useLocale, setLocale, t } from '../data/i18n.js'
-import { waLink } from '../data/store.js'
+import { useContent, waLink } from '../data/store.js'
 import { usePageSeo } from '../utils/seo.js'
 import NotFound from './NotFound.jsx'
 
@@ -15,6 +15,7 @@ export default function ServiceLandingPage() {
   const isEn = locale === 'en'
   const qSuffix = isEn ? '?locale=en' : ''
   const portfolioItems = useLocalizedPortfolio(locale)
+  const { articles = [] } = useContent()
   const [selectedItem, setSelectedItem] = useState(null)
   const [openFaq, setOpenFaq] = useState(0)
 
@@ -36,6 +37,12 @@ export default function ServiceLandingPage() {
     () => SERVICE_PAGES.filter((s) => s.slug !== slug),
     [slug]
   )
+
+  const relatedGuides = useMemo(() => {
+    const pub = articles.filter((a) => a && a.published !== false)
+    const exact = pub.filter((a) => a.cta_service_slug === slug)
+    return (exact.length > 0 ? exact : pub).slice(0, 2)
+  }, [articles, slug])
 
   const jsonLd = useMemo(() => {
     if (!service || !copy) return null
@@ -394,6 +401,39 @@ export default function ServiceLandingPage() {
           </div>
         </section>
 
+        {/* Related Studio Guides (SEO internal linking) */}
+        {relatedGuides.length > 0 && (
+          <section className="mt-10" aria-labelledby="service-guides-heading">
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <h2 id="service-guides-heading" className="text-lg font-extrabold text-akv-navy sm:text-xl">
+                {isEn ? 'Helpful Guides Before Ordering' : 'Panduan Praktis Sebelum Order'}
+              </h2>
+              <Link
+                to={`/panduan${qSuffix}`}
+                className="text-xs font-extrabold text-akv-blue hover:underline sm:text-sm"
+              >
+                {isEn ? 'All guides' : 'Semua panduan'}
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {relatedGuides.map((guide) => (
+                <Link
+                  key={guide.slug}
+                  to={`/panduan/${guide.slug}${qSuffix}`}
+                  className="group rounded-2xl border border-akv-navy/10 bg-white p-5 transition-all hover:border-akv-blue/45 hover:shadow-soft"
+                >
+                  <p className="text-xs font-bold text-akv-blue">
+                    {guide.category} · {guide.read_minutes} {isEn ? 'min read' : 'menit baca'}
+                  </p>
+                  <p className="mt-1.5 text-sm font-extrabold leading-snug text-akv-navy group-hover:text-akv-blue sm:text-base">
+                    {isEn ? guide.title_en || guide.title_id : guide.title_id}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Sibling Services Internal Link Cluster */}
         <section className="mt-10" aria-labelledby="other-services-heading">
           <h2 id="other-services-heading" className="text-lg font-extrabold text-akv-navy sm:text-xl">
@@ -435,6 +475,7 @@ export default function ServiceLandingPage() {
           <nav className="flex flex-wrap items-center gap-4">
             <Link to={`/${qSuffix}`} className="hover:text-akv-blue">{isEn ? 'Home' : 'Beranda'}</Link>
             <Link to={`/portofolio${qSuffix}`} className="hover:text-akv-blue">{isEn ? 'Portfolio' : 'Portofolio'}</Link>
+            <Link to={`/panduan${qSuffix}`} className="hover:text-akv-blue">{isEn ? 'Guides' : 'Panduan'}</Link>
             <Link to={`/order-bumper${qSuffix}`} className="hover:text-akv-blue">{isEn ? 'Order Bumper' : 'Order Bumper'}</Link>
             <Link to={`/syarat-ketentuan${qSuffix}`} className="hover:text-akv-blue">{isEn ? 'Terms' : 'Syarat & Ketentuan'}</Link>
             <Link to={`/privasi${qSuffix}`} className="hover:text-akv-blue">{isEn ? 'Privacy' : 'Kebijakan Privasi'}</Link>

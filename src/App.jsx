@@ -10,6 +10,8 @@ const PortfolioPage = lazy(() => import('./pages/PortfolioPage.jsx'))
 const ServiceLandingPage = lazy(() => import('./pages/ServiceLandingPage.jsx'))
 const OrderBumperPage = lazy(() => import('./pages/OrderBumperPage.jsx'))
 const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage.jsx'))
+const GuidesPage = lazy(() => import('./pages/GuidesPage.jsx'))
+const GuideDetailPage = lazy(() => import('./pages/GuideDetailPage.jsx'))
 const Terms = lazy(() => import('./pages/Terms.jsx'))
 const Privacy = lazy(() => import('./pages/Privacy.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
@@ -37,6 +39,10 @@ export default function App() {
           <Route path="/order-bumper" element={<OrderBumperPage />} />
           <Route path="/lacak-order" element={<TrackOrderPage />} />
           <Route path="/lacak-order/:code" element={<TrackOrderPage />} />
+          <Route path="/panduan" element={<GuidesPage />} />
+          <Route path="/panduan/:slug" element={<GuideDetailPage />} />
+          <Route path="/artikel" element={<Navigate to="/panduan" replace />} />
+          <Route path="/blog" element={<Navigate to="/panduan" replace />} />
           <Route path="/syarat-ketentuan" element={<Terms />} />
           <Route path="/privasi" element={<Privacy />} />
           <Route path={ADMIN_ROUTE} element={<Admin />} />

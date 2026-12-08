@@ -6,10 +6,11 @@ import { uploadImageToR2, deleteImageFromR2 } from '../utils/r2Upload.js'
 import { formatBytes } from '../utils/imageWebp.js'
 import LoginForm from '../admin/LoginForm.jsx'
 import Sidebar from '../admin/Sidebar.jsx'
+import ArticlesPanel from '../admin/ArticlesPanel.jsx'
 import Icon from '../components/ui/Icon.jsx'
 import PromoPopup from '../components/PromoPopup.jsx'
 import { portfolioFilters, portfolioFolders } from '../data/site.js'
-import { hydratePromoPopups, resetContent, saveContent, useContent, useContentSyncVersion, waLink } from '../data/store.js'
+import { hydrateAdminArticles, hydratePromoPopups, resetContent, saveContent, useContent, useContentSyncVersion, waLink } from '../data/store.js'
 import {
   BUMPER_STAGES,
   BUMPER_TYPE_OPTIONS,
@@ -43,7 +44,10 @@ export default function Admin() {
     isAuthed().then((ok) => {
       setAuthed(ok)
       setChecking(false)
-      if (ok) hydratePromoPopups(true)
+      if (ok) {
+        hydratePromoPopups(true)
+        hydrateAdminArticles()
+      }
     })
   }, [])
 
@@ -88,6 +92,7 @@ function Dashboard({ onLogout }) {
         {tab === 'portofolio' && <PortfolioPanel key={`portofolio-${resetTick}`} />}
         {tab === 'promo' && <PromoPopupPanel key={`promo-${resetTick}`} />}
         {tab === 'orders' && <BumperOrdersPanel key={`orders-${resetTick}`} />}
+        {tab === 'artikel' && <ArticlesPanel key={`artikel-${resetTick}`} />}
         {tab === 'testimoni' && <TestimonialsPanel key={`testimoni-${resetTick}`} />}
         {tab === 'faq' && <FaqPanel key={`faq-${resetTick}`} />}
         {tab === 'tim' && <TeamPanel key={`tim-${resetTick}`} />}

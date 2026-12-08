@@ -8,6 +8,7 @@ import {
   faqs,
 } from '../src/data/site.js'
 import { SERVICE_PAGES } from '../src/data/servicePages.js'
+import { defaultArticles } from '../src/data/articles.js'
 
 function escHtml(str = '') {
   return String(str)
@@ -120,6 +121,7 @@ function buildHomeShell() {
       <a href="/layanan/jasa-desain-grafis-poster" style="color:#0D1B3D;text-decoration:none">Desain Grafis</a>
       <a href="/layanan/jasa-website-ui-ux" style="color:#0D1B3D;text-decoration:none">Website &amp; UI/UX</a>
       <a href="/portofolio" style="color:#0D1B3D;text-decoration:none">Portofolio</a>
+      <a href="/panduan" style="color:#0D1B3D;text-decoration:none">Panduan</a>
       <a href="/order-bumper" style="color:#0B5CFF;text-decoration:none">Form Order Bumper</a>
       <a href="/lacak-order" style="color:#0D1B3D;text-decoration:none">Lacak Order</a>
     </div>
@@ -150,7 +152,7 @@ function buildHomeShell() {
 </main>
 <footer style="max-width:1160px;margin:0 auto;padding:24px 20px;font-size:13px;color:#12275E">
   <p>AKV - Arah Karya Visual (Mojokerto, Jawa Timur) oleh Zakaria Mujur Prasetyo &amp; Lia Nur Khasanah.</p>
-  <nav><a href="/portofolio">Portofolio</a> · <a href="/order-bumper">Order Bumper</a> · <a href="/lacak-order">Lacak Order</a> · <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a> · <a href="/privasi">Kebijakan Privasi</a></nav>
+  <nav><a href="/portofolio">Portofolio</a> · <a href="/panduan">Panduan &amp; Artikel</a> · <a href="/order-bumper">Order Bumper</a> · <a href="/lacak-order">Lacak Order</a> · <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a> · <a href="/privasi">Kebijakan Privasi</a></nav>
 </footer>`
 }
 
@@ -247,6 +249,52 @@ function buildTermsShell() {
   <h1>Syarat &amp; Ketentuan Order AKV (Arah Karya Visual)</h1>
   <p>Aturan kerja sama antara klien dan tim AKV mengenai kesepakatan brief, pembayaran DP 50% dan pelunasan, kuota revisi (2x minor hingga bertahap per milestone), estimasi waktu 1-10 hari kerja, file final, dan hak penggunaan.</p>
   <p><a href="/privasi">Baca Kebijakan Privasi</a> · <a href="/">Kembali ke Beranda AKV</a></p>
+</main>`
+}
+
+function buildGuidesIndexShell() {
+  const listHtml = defaultArticles
+    .filter((a) => a.published !== false)
+    .map(
+      (a) =>
+        `<li><h2><a href="/panduan/${escHtml(a.slug)}">${escHtml(a.title_id)}</a></h2><p>${escHtml(a.category)} (${a.read_minutes} menit baca) - ${escHtml(a.excerpt_id)}</p></li>`
+    )
+    .join('')
+  return `<main style="max-width:1080px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1B3D">
+  <nav><a href="/">Beranda AKV</a> / <span>Panduan &amp; Artikel</span></nav>
+  <h1>Panduan Praktis Desain, Bumper Acara, Video &amp; CV ATS</h1>
+  <p>Kumpulan panduan teknis langsung dari tim studio AKV (Arah Karya Visual): ukuran LED bumper panggung 16:9, struktur CV ATS lolos HRD, checklist file cetak CMYK, struktur Reels 9:16, logo vektor SVG/PDF, dan persiapan website UMKM.</p>
+  <ul>${listHtml}</ul>
+  <p><a href="/order-bumper">Isi Form Order Bumper</a> · <a href="/portofolio">Lihat 33+ Portofolio</a> · <a href="/">Beranda AKV</a></p>
+</main>`
+}
+
+function buildGuideDetailShell(art) {
+  const sectionsHtml = (art.sections_id || [])
+    .map((sec) => {
+      const h = sec.heading ? `<h2>${escHtml(sec.heading)}</h2>` : ''
+      const ps = (sec.paragraphs || []).map((p) => `<p>${escHtml(p)}</p>`).join('')
+      const bs =
+        sec.bullets && sec.bullets.length > 0
+          ? `<ul>${sec.bullets.map((b) => `<li>${escHtml(b)}</li>`).join('')}</ul>`
+          : ''
+      return `<section>${h}${ps}${bs}</section>`
+    })
+    .join('')
+  const faqHtml =
+    art.faqs_id && art.faqs_id.length > 0
+      ? `<section><h2>Pertanyaan Singkat</h2>${art.faqs_id.map((f) => `<div><h3>${escHtml(f.q)}</h3><p>${escHtml(f.a)}</p></div>`).join('')}</section>`
+      : ''
+  return `<main style="max-width:920px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1B3D">
+  <nav><a href="/">Beranda AKV</a> / <a href="/panduan">Panduan</a> / <span>${escHtml(art.category)}</span></nav>
+  <article>
+    <h1>${escHtml(art.title_id)}</h1>
+    <p>${escHtml(art.excerpt_id)}</p>
+    <p>Ditulis oleh ${escHtml(art.author || 'Tim AKV')} · ${art.read_minutes} menit baca</p>
+    ${sectionsHtml}
+    ${faqHtml}
+    <p><a href="${escHtml(art.cta_route || '/order-bumper')}">${escHtml(art.cta_label_id || 'Konsultasi Sekarang')}</a> · <a href="/panduan">Semua Panduan AKV</a></p>
+  </article>
 </main>`
 }
 
@@ -446,6 +494,99 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
     }
   })
 
+  const guideRoutes = defaultArticles
+    .filter((a) => a.published !== false)
+    .map((art) => {
+      const routePath = `/panduan/${art.slug}`
+      const fullUrl = `${cleanBase}${routePath}`
+      const imgUrl = art.cover_image?.startsWith('http')
+        ? art.cover_image
+        : `${cleanBase}${art.cover_image || '/assets/og-akv.webp'}`
+      const graph = [
+        {
+          '@type': 'Article',
+          '@id': `${fullUrl}#article`,
+          headline: art.title_id,
+          description: art.excerpt_id,
+          image: imgUrl,
+          datePublished: art.published_at || '2026-12-01',
+          dateModified: art.updated_at || art.published_at || '2026-12-08',
+          inLanguage: 'id-ID',
+          author: { '@type': 'Person', name: art.author || 'Zakaria Mujur Prasetyo' },
+          publisher: { '@id': `${cleanBase}/#organization` },
+          mainEntityOfPage: { '@type': 'WebPage', '@id': `${fullUrl}#webpage` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${fullUrl}#breadcrumb`,
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${cleanBase}/` },
+            { '@type': 'ListItem', position: 2, name: 'Panduan', item: `${cleanBase}/panduan` },
+            { '@type': 'ListItem', position: 3, name: art.title_id, item: fullUrl },
+          ],
+        },
+      ]
+      if (Array.isArray(art.faqs_id) && art.faqs_id.length > 0) {
+        graph.push({
+          '@type': 'FAQPage',
+          '@id': `${fullUrl}#faq`,
+          mainEntity: art.faqs_id.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
+        })
+      }
+      return {
+        file: path.join('panduan', `${art.slug}.html`),
+        title: art.seo_title_id || `${art.title_id} | Panduan AKV`,
+        description: art.seo_desc_id || art.excerpt_id,
+        canonical: fullUrl,
+        alternates: { id: fullUrl, en: `${fullUrl}?locale=en` },
+        ogImage: imgUrl,
+        ogImageAlt: `${art.title_id} - AKV Arah Karya Visual`,
+        jsonLd: { '@context': 'https://schema.org', '@graph': graph },
+        body: buildGuideDetailShell(art),
+      }
+    })
+
+  const guidesIndexJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${cleanBase}/panduan#webpage`,
+        url: `${cleanBase}/panduan`,
+        name: 'Panduan Desain, Bumper Acara, Video & CV ATS | AKV',
+        description:
+          'Kumpulan panduan teknis praktis dari tim AKV: ukuran LED bumper acara 16:9, cara buat CV ATS lolos HRD, file cetak CMYK, Reels 9:16, logo vektor, dan website UMKM.',
+        inLanguage: 'id-ID',
+        isPartOf: { '@id': `${cleanBase}/#website` },
+        breadcrumb: { '@id': `${cleanBase}/panduan#breadcrumb` },
+        mainEntity: { '@id': `${cleanBase}/panduan#list` },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${cleanBase}/panduan#list`,
+        numberOfItems: defaultArticles.length,
+        itemListElement: defaultArticles.map((art, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${cleanBase}/panduan/${art.slug}`,
+          name: art.title_id,
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${cleanBase}/panduan#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${cleanBase}/` },
+          { '@type': 'ListItem', position: 2, name: 'Panduan', item: `${cleanBase}/panduan` },
+        ],
+      },
+    ],
+  }
+
   const routes = [
     {
       file: 'portofolio.html',
@@ -458,6 +599,23 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
       body: buildPortfolioShell(),
     },
     ...serviceRoutes,
+    {
+      file: 'panduan.html',
+      title: 'Panduan Desain, Bumper Acara, Video & CV ATS | AKV - Arah Karya Visual',
+      description:
+        'Baca panduan praktis dari studio kreatif AKV: ukuran LED bumper acara 16:9, cara buat CV ATS lolos HRD, checklist file cetak CMYK, struktur Reels, hingga persiapan website.',
+      canonical: `${cleanBase}/panduan`,
+      alternates: { id: `${cleanBase}/panduan`, en: `${cleanBase}/panduan?locale=en` },
+      jsonLd: guidesIndexJsonLd,
+      body: buildGuidesIndexShell(),
+    },
+    ...guideRoutes,
+    {
+      file: 'panduan-shell.html',
+      title: 'Panduan & Artikel | AKV - Arah Karya Visual',
+      description: 'Panduan kreatif dan teknis dari tim studio AKV (Arah Karya Visual).',
+      body: '',
+    },
     {
       file: 'order-bumper.html',
       title: 'Form Order Jasa Desain Bumper Acara Mulai 30K | AKV',

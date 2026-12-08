@@ -57,6 +57,7 @@ async function fetchPublicSnapshot(supabase, signal) {
     ['pricingPackages', 'pricing_packages?select=*&order=id'],
     ['faqs', 'faqs?select=*&order=id'],
     ['promoPopups', 'promo_popups?select=*&order=sort_order.asc,id.asc'],
+    ['articles', 'articles?select=*&order=sort_order.asc,id.desc'],
   ]
 
   let hardErrors = 0
@@ -73,7 +74,7 @@ async function fetchPublicSnapshot(supabase, signal) {
     })
   )
 
-  if (hardErrors >= 4) {
+  if (hardErrors >= 5) {
     throw new Error(`Supabase upstream degraded (${hardErrors} table errors)`)
   }
 

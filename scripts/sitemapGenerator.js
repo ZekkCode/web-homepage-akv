@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { contact, portfolioItems, pricingPackages } from '../src/data/site.js'
 import { SERVICE_PAGES } from '../src/data/servicePages.js'
+import { defaultArticles } from '../src/data/articles.js'
 
 export function getLastModISO() {
   return new Date().toISOString()
@@ -59,6 +60,15 @@ export function generateMainSitemap(baseUrl = 'https://akv.zakariamp.id') {
       priorityEn: '0.8',
       changefreq: 'weekly',
     })),
+    { path: '/panduan', priorityId: '0.8', priorityEn: '0.7', changefreq: 'weekly' },
+    ...defaultArticles
+      .filter((a) => a.published !== false)
+      .map((art) => ({
+        path: `/panduan/${art.slug}`,
+        priorityId: '0.8',
+        priorityEn: '0.7',
+        changefreq: 'monthly',
+      })),
     { path: '/order-bumper', priorityId: '0.8', priorityEn: '0.7', changefreq: 'monthly' },
     { path: '/lacak-order', priorityId: '0.7', priorityEn: '0.6', changefreq: 'monthly' },
     { path: '/syarat-ketentuan', priorityId: '0.5', priorityEn: '0.4', changefreq: 'monthly' },
@@ -243,6 +253,10 @@ export function generateLlmsTxt(baseUrl = 'https://akv.zakariamp.id') {
   const serviceLines = SERVICE_PAGES.map(
     (s) => `- [${s.id.h1}](${cleanBase}/layanan/${s.slug}): ${s.id.lead} (${s.priceId}, ${s.durationId})`
   ).join('\n')
+  const guideLines = defaultArticles
+    .filter((a) => a.published !== false)
+    .map((a) => `- [${a.title_id}](${cleanBase}/panduan/${a.slug}): ${a.excerpt_id}`)
+    .join('\n')
   const pkgLines = pricingPackages
     .map((p) => `- ${p.name} (${p.price} / ${p.unit}): ${p.desc}`)
     .join('\n')
@@ -254,12 +268,16 @@ export function generateLlmsTxt(baseUrl = 'https://akv.zakariamp.id') {
 ## Halaman Utama
 - [Beranda AKV](${cleanBase}/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
 - [Katalog ${portfolioItems.length}+ Portofolio AKV (2024-2026)](${cleanBase}/portofolio): Arsip lengkap karya desain, bumper acara, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, buku riset, dan CV ATS.
+- [Pusat Panduan & Artikel AKV](${cleanBase}/panduan): Kumpulan checklist teknis dan panduan produksi bumper acara, CV ATS, file cetak CMYK, Reels 9:16, logo vektor, dan persiapan website.
 - [Form Order Desain Bumper Acara](${cleanBase}/order-bumper): Formulir brief khusus bumper LED 16:9 & Reels 9:16 mulai Rp 30rb dengan kode lacak otomatis.
 - [Lacak Status Order Bumper](${cleanBase}/lacak-order): Pantau progres 6 tahap produksi bumper memakai kode order AKV.
 - [Syarat & Ketentuan Order](${cleanBase}/syarat-ketentuan) · [Kebijakan Privasi](${cleanBase}/privasi)
 
 ## Layanan Komersial AKV
 ${serviceLines}
+
+## Panduan & Artikel Pilihan AKV
+${guideLines}
 
 ## Paket Harga Transparan
 ${pkgLines}

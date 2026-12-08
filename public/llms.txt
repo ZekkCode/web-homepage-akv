@@ -5,6 +5,7 @@
 ## Halaman Utama
 - [Beranda AKV](https://akv.zakariamp.id/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
 - [Katalog 33+ Portofolio AKV (2024-2026)](https://akv.zakariamp.id/portofolio): Arsip lengkap karya desain, bumper acara, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, buku riset, dan CV ATS.
+- [Pusat Panduan & Artikel AKV](https://akv.zakariamp.id/panduan): Kumpulan checklist teknis dan panduan produksi bumper acara, CV ATS, file cetak CMYK, Reels 9:16, logo vektor, dan persiapan website.
 - [Form Order Desain Bumper Acara](https://akv.zakariamp.id/order-bumper): Formulir brief khusus bumper LED 16:9 & Reels 9:16 mulai Rp 30rb dengan kode lacak otomatis.
 - [Lacak Status Order Bumper](https://akv.zakariamp.id/lacak-order): Pantau progres 6 tahap produksi bumper memakai kode order AKV.
 - [Syarat & Ketentuan Order](https://akv.zakariamp.id/syarat-ketentuan) · [Kebijakan Privasi](https://akv.zakariamp.id/privasi)
@@ -16,6 +17,14 @@
 - [Jasa Desain Logo Vektor & Panduan Identitas Brand](https://akv.zakariamp.id/layanan/jasa-logo-branding): Perancangan logo baru maupun redesain aset logo lama berbasis vektor presisi agar tetap tajam di ukuran foto profil kecil, stempel, kemasan, hingga spanduk panggung besar. (Mulai Rp 150rb, 3-5 hari kerja)
 - [Jasa Pembuatan Website & Desain UI/UX Aplikasi](https://akv.zakariamp.id/layanan/jasa-website-ui-ux): Landing page jualan UMKM, website portofolio profesional, hingga prototipe UI/UX Figma untuk dashboard pemilik usaha, sistem kasir POS, dan aplikasi belanja mobile. (Mulai Rp 350rb, 3-7 hari kerja)
 - [Jasa Pembuatan CV ATS, Tata Letak Dokumen & Slide PPT](https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt): Penataan CV satu kolom ramah mesin ATS (Indonesia & Inggris), CV kreatif dua kolom, tata letak proposal CSR perusahaan, buku pelatihan multi-bab, diagram riset Fishbone, hingga slide presentasi rapi. (Mulai Rp 50rb, 1-3 hari kerja)
+
+## Panduan & Artikel Pilihan AKV
+- [Panduan Ukuran Layar LED, Rasio 16:9, & Durasi Ideal Bumper Acara](https://akv.zakariamp.id/panduan/panduan-ukuran-led-bumper-acara): Supaya bumper pembuka dan holding screen tidak gepeng atau terpotong di panggung, pahami rasio LED, durasi aman, serta format file yang dibutuhkan operator.
+- [Cara Menyusun CV ATS Satu Kolom yang Terbaca Sistem HRD (ID & EN)](https://akv.zakariamp.id/panduan/cara-membuat-cv-ats-lolos-hrd): Banyak kandidat gugur sebelum dibaca HRD bukan karena kurang pengalaman, melainkan layout CV tidak terbaca sistem ATS. Ini struktur bersih yang terbukti rapi.
+- [Checklist File Desain Siap Cetak: CMYK, 300 DPI, Bleed, & Dieline Kemasan](https://akv.zakariamp.id/panduan/checklist-siap-cetak-poster-banner-kemasan): Hasil cetak poster atau kemasan sering berbeda warna, pecah, atau terpotong teksnya? Cek 5 parameter teknis ini sebelum mengirim file ke percetakan.
+- [Struktur Video Reels & TikTok 9:16 yang Enak Ditonton Sampai Habis](https://akv.zakariamp.id/panduan/format-video-reels-tiktok-jualan-umkm): Cara menata 3 detik pertama, zona aman subtitle agar tidak tertutup tombol TikTok/IG, serta checklist kirim rekaman mentah supaya proses editing lebih cepat.
+- [Kenapa Logo Brand Wajib Punya File Vektor (SVG/PDF) dan Bukan Cuma PNG](https://akv.zakariamp.id/panduan/file-master-logo-vektor-svg-pdf-umkm): Banyak UMKM dan organisasi baru sadar logo mereka pecah saat mau cetak spanduk atau kemasan. Ini daftar file master logo yang wajib kamu simpan sejak awal.
+- [Panduan Persiapan Materi Sebelum Membuat Website UMKM atau Portofolio](https://akv.zakariamp.id/panduan/persiapan-buat-website-landing-page-umkm): Ingin proyek website selesai tepat waktu 3-7 hari tanpa bolak-balik revisi? Siapkan 4 materi kunci ini sebelum diskusi brief dengan tim desain dan developer.
 
 ## Paket Harga Transparan
 - Starter (Mulai Rp 50rb / per proyek): Untuk pesanan satuan seperti poster, CV ATS, slide presentasi, atau portofolio ringkas.

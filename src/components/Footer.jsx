@@ -91,6 +91,14 @@ export default function Footer() {
                     {locale === 'en' ? 'Track Order' : 'Lacak Order'}
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    to={locale === 'en' ? '/panduan?locale=en' : '/panduan'}
+                    className="text-xs sm:text-sm font-semibold text-akv-navy/75 transition-colors duration-200 hover:text-akv-blue"
+                  >
+                    {locale === 'en' ? 'Guides & Articles' : 'Panduan & Artikel'}
+                  </Link>
+                </li>
               </ul>
             </motion.nav>
 

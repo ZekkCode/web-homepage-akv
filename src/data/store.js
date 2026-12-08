@@ -18,6 +18,7 @@ import {
   teamMembers as defaultTeam,
   promoPopups as defaultPromoPopups,
 } from './site.js'
+import { defaultArticles, slugifyArticle } from './articles.js'
 
 const STORAGE_KEY = 'akv-content'
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '')
@@ -32,6 +33,13 @@ const defaults = () => ({
   faqs: defaultFaqs.map((f) => ({ ...f })),
   teamMembers: defaultTeam.map((m) => ({ ...m })),
   promoPopups: defaultPromoPopups.map((p) => ({ ...p })),
+  articles: defaultArticles.map((a) => ({
+    ...a,
+    sections_id: (a.sections_id || []).map((s) => ({ ...s, paragraphs: [...(s.paragraphs || [])], bullets: [...(s.bullets || [])] })),
+    sections_en: (a.sections_en || []).map((s) => ({ ...s, paragraphs: [...(s.paragraphs || [])], bullets: [...(s.bullets || [])] })),
+    faqs_id: (a.faqs_id || []).map((f) => ({ ...f })),
+    faqs_en: (a.faqs_en || []).map((f) => ({ ...f })),
+  })),
 })
 
 const LEGACY_SERVICE_TITLES = [
@@ -182,6 +190,59 @@ function normalizePromoPopups(items) {
     .sort((a, b) => a.sort_order - b.sort_order)
 }
 
+function normalizeArticles(items) {
+  if (!Array.isArray(items)) return []
+  return items
+    .map((a, idx) => {
+      const fallback = defaultArticles.find((d) => d.slug === a.slug) || defaultArticles[idx]
+      const cleanSlug = slugifyArticle(a.slug || a.title_id || a.title_en || `panduan-${idx + 1}`) || `panduan-${idx + 1}`
+      const readMin = Number(a.read_minutes ?? a.readMinutes ?? fallback?.read_minutes ?? 4)
+      const sortNum = Number(a.sort_order ?? a.sortOrder ?? idx + 1)
+      const parseArr = (val, fb) => {
+        if (Array.isArray(val)) return val
+        if (typeof val === 'string') {
+          try {
+            const p = JSON.parse(val)
+            if (Array.isArray(p)) return p
+          } catch {
+            // abaikan
+          }
+        }
+        return fb || []
+      }
+      return {
+        id: a.id ?? idx + 1,
+        slug: cleanSlug,
+        category: String(a.category || fallback?.category || 'Desain Grafis').trim(),
+        cover_image: String(a.cover_image ?? a.coverImage ?? fallback?.cover_image ?? '/assets/og-akv.webp').trim(),
+        read_minutes: Number.isFinite(readMin) ? Math.min(30, Math.max(1, Math.round(readMin))) : 4,
+        author: String(a.author || fallback?.author || 'Tim AKV').trim(),
+        published_at: String(a.published_at ?? a.publishedAt ?? fallback?.published_at ?? new Date().toISOString().slice(0, 10)).slice(0, 10),
+        updated_at: String(a.updated_at ?? a.updatedAt ?? fallback?.updated_at ?? new Date().toISOString().slice(0, 10)).slice(0, 10),
+        sort_order: Number.isFinite(sortNum) ? sortNum : idx + 1,
+        published: a.published !== undefined ? Boolean(a.published) : true,
+        cta_service_slug: String(a.cta_service_slug ?? a.ctaServiceSlug ?? fallback?.cta_service_slug ?? '').trim(),
+        cta_route: String(a.cta_route ?? a.ctaRoute ?? fallback?.cta_route ?? '/order-bumper').trim(),
+        cta_label_id: String(a.cta_label_id ?? a.ctaLabelId ?? fallback?.cta_label_id ?? 'Konsultasi Sekarang').trim(),
+        cta_label_en: String(a.cta_label_en ?? a.ctaLabelEn ?? fallback?.cta_label_en ?? 'Consult Now').trim(),
+        wa_message_id: String(a.wa_message_id ?? a.waMessageId ?? fallback?.wa_message_id ?? '').trim(),
+        wa_message_en: String(a.wa_message_en ?? a.waMessageEn ?? fallback?.wa_message_en ?? '').trim(),
+        title_id: String(a.title_id ?? a.titleId ?? fallback?.title_id ?? '').trim(),
+        title_en: String(a.title_en ?? a.titleEn ?? a.title_id ?? fallback?.title_en ?? '').trim(),
+        excerpt_id: String(a.excerpt_id ?? a.excerptId ?? fallback?.excerpt_id ?? '').trim(),
+        excerpt_en: String(a.excerpt_en ?? a.excerptEn ?? a.excerpt_id ?? fallback?.excerpt_en ?? '').trim(),
+        seo_title_id: String(a.seo_title_id ?? a.seoTitleId ?? fallback?.seo_title_id ?? '').trim(),
+        seo_desc_id: String(a.seo_desc_id ?? a.seoDescId ?? fallback?.seo_desc_id ?? '').trim(),
+        sections_id: parseArr(a.sections_id ?? a.sectionsId, fallback?.sections_id),
+        sections_en: parseArr(a.sections_en ?? a.sectionsEn, fallback?.sections_en),
+        faqs_id: parseArr(a.faqs_id ?? a.faqsId, fallback?.faqs_id),
+        faqs_en: parseArr(a.faqs_en ?? a.faqsEn, fallback?.faqs_en),
+      }
+    })
+    .filter((a) => a.slug && (a.title_id || a.title_en))
+    .sort((a, b) => a.sort_order - b.sort_order)
+}
+
 /** Attempt load from localStorage (offline cache). */
 function loadLocal() {
   try {
@@ -208,6 +269,10 @@ function loadLocal() {
       promoPopups: Array.isArray(saved.promoPopups)
         ? normalizePromoPopups(saved.promoPopups)
         : base.promoPopups,
+      articles:
+        Array.isArray(saved.articles) && saved.articles.length > 0
+          ? normalizeArticles(saved.articles)
+          : base.articles,
     }
   } catch {
     return defaults()
@@ -290,6 +355,7 @@ export async function hydrate() {
   let pricingPackages = null
   let faqs = null
   let promoPopups = null
+  let articles = null
 
   const edge = await fetchEdgePublicContent()
   if (edge) {
@@ -302,9 +368,10 @@ export async function hydrate() {
     pricingPackages = Array.isArray(d.pricingPackages) && d.pricingPackages.length > 0 ? d.pricingPackages : null
     faqs = Array.isArray(d.faqs) && d.faqs.length > 0 ? d.faqs : null
     promoPopups = Array.isArray(d.promoPopups) && d.promoPopups.length > 0 ? d.promoPopups : null
+    articles = Array.isArray(d.articles) && d.articles.length > 0 ? d.articles : null
     if (promoPopups) promoHydrateAttempted = true
   } else {
-    ;[contact, services, portfolioItems, testimonials, teamMembers, pricingPackages, faqs] =
+    ;[contact, services, portfolioItems, testimonials, teamMembers, pricingPackages, faqs, articles] =
       await Promise.all([
         fetchContactSafe(),
         fetchTableSafe('services'),
@@ -313,6 +380,7 @@ export async function hydrate() {
         fetchTableSafe('team_members'),
         fetchTableSafe('pricing_packages'),
         fetchTableSafe('faqs'),
+        fetchTableSafe('articles', 'sort_order.asc,id.desc'),
       ])
   }
 
@@ -351,6 +419,10 @@ export async function hydrate() {
     next.promoPopups = normalizePromoPopups(promoPopups)
     changed = true
   }
+  if (articles) {
+    next.articles = normalizeArticles(articles)
+    changed = true
+  }
 
   if (changed) {
     cache = next
@@ -372,6 +444,26 @@ export async function hydratePromoPopups(force = false) {
     syncVersion += 1
     persistLocal(cache)
     emit()
+  }
+}
+
+/** Muat semua artikel (termasuk draft) memakai sesi auth Supabase khusus Admin. */
+export async function hydrateAdminArticles() {
+  try {
+    const { supabase } = await import('../utils/supabase.js')
+    const { data, error } = await supabase
+      .from('articles')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .order('id', { ascending: false })
+    if (!error && Array.isArray(data) && data.length > 0) {
+      cache = { ...cache, articles: normalizeArticles(data) }
+      syncVersion += 1
+      persistLocal(cache)
+      emit()
+    }
+  } catch {
+    // Abaikan jika tabel articles belum dibuat; tetap gunakan 6 artikel bawaan
   }
 }
 
@@ -558,6 +650,41 @@ export async function saveContent(partial) {
       const r = await replaceTable(supabase, 'promo_popups', rows)
       if (!r.ok)
         warnings.push('Tabel promo_popups belum ada di Supabase (tersimpan di lokal). Jalankan supabase/setup.sql.')
+    }
+
+    if (partial.articles) {
+      const normalized = normalizeArticles(partial.articles)
+      const rows = normalized.map((a, i) => ({
+        id: i + 1,
+        slug: a.slug,
+        category: a.category,
+        cover_image: a.cover_image,
+        read_minutes: a.read_minutes,
+        author: a.author,
+        published_at: a.published_at,
+        updated_at: new Date().toISOString().slice(0, 10),
+        sort_order: i + 1,
+        published: Boolean(a.published),
+        cta_service_slug: a.cta_service_slug,
+        cta_route: a.cta_route,
+        cta_label_id: a.cta_label_id,
+        cta_label_en: a.cta_label_en,
+        wa_message_id: a.wa_message_id,
+        wa_message_en: a.wa_message_en,
+        title_id: a.title_id,
+        title_en: a.title_en,
+        excerpt_id: a.excerpt_id,
+        excerpt_en: a.excerpt_en,
+        seo_title_id: a.seo_title_id,
+        seo_desc_id: a.seo_desc_id,
+        sections_id: a.sections_id,
+        sections_en: a.sections_en,
+        faqs_id: a.faqs_id,
+        faqs_en: a.faqs_en,
+      }))
+      const r = await replaceTable(supabase, 'articles', rows)
+      if (!r.ok)
+        warnings.push('Tabel articles belum ada di Supabase (tersimpan di lokal). Jalankan supabase/setup.sql.')
     }
 
     // Best-effort: segarkan cache Edge CDN & Runtime Cache agar update admin langsung live

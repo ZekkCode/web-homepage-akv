@@ -8,6 +8,7 @@ const TABS = [
   { id: 'portofolio', label: 'Portofolio', icon: 'image' },
   { id: 'promo', label: 'Promo Popup', icon: 'megaphone' },
   { id: 'orders', label: 'Order Bumper', icon: 'film' },
+  { id: 'artikel', label: 'Panduan / Artikel', icon: 'file' },
   { id: 'testimoni', label: 'Testimoni', icon: 'chat' },
   { id: 'faq', label: 'FAQ', icon: 'helpCircle' },
   { id: 'tim', label: 'Tim', icon: 'badge' },

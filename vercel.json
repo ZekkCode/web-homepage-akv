@@ -36,13 +36,13 @@
       ]
     },
     {
-      "source": "/(portofolio|order-bumper|lacak-order|syarat-ketentuan|privasi)",
+      "source": "/(portofolio|panduan|order-bumper|lacak-order|syarat-ketentuan|privasi)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, s-maxage=300, stale-while-revalidate=86400" }
       ]
     },
     {
-      "source": "/layanan/(.+)",
+      "source": "/(layanan|panduan)/(.+)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, s-maxage=300, stale-while-revalidate=86400" }
       ]
@@ -94,9 +94,23 @@
       "source": "/portfolio",
       "destination": "/portofolio",
       "permanent": true
+    },
+    {
+      "source": "/artikel",
+      "destination": "/panduan",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/panduan",
+      "permanent": true
     }
   ],
   "rewrites": [
+    {
+      "source": "/panduan/:slug",
+      "destination": "/panduan-shell"
+    },
     {
       "source": "/lacak-order/:code",
       "destination": "/lacak-order-detail"
