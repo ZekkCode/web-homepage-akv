@@ -9,6 +9,12 @@ import { useLocale, t } from '../data/i18n.js'
 import { useInfiniteHorizontalScroll } from '../hooks/useInfiniteHorizontalScroll.js'
 import useMediaQuery from '../hooks/useMediaQuery.js'
 import { parseProofMedia, MEDIA_TYPE_LABELS } from '../utils/mediaLinks.js'
+import {
+  getCaseStudyDefaults,
+  getPortfolioSlug,
+  hasCaseStudy,
+  normalizeDeliverables,
+} from '../data/caseStudies.js'
 
 const CATEGORY_EN_MAP = {
   'Video & Bumper': 'Video & Bumper',
@@ -49,8 +55,48 @@ export function useLocalizedPortfolio(locale) {
   return adminItems.map((adminItem, idx) => {
     const tr = i18nById.get(adminItem.id) || i18nItems[idx]
     const rawFolder = adminItem.folder || tr?.folder || 'Desain Grafis & Poster'
-    return {
+    const cs = getCaseStudyDefaults(adminItem.id)
+    const slug = getPortfolioSlug(adminItem)
+    const customDeliverables = normalizeDeliverables(adminItem.deliverables)
+    const isDefaultProblem = !adminItem.problem || (cs && adminItem.problem === cs.problem_id)
+    const isDefaultSolution = !adminItem.solution || (cs && adminItem.solution === cs.solution_id)
+    const isDefaultResult = !adminItem.result || (cs && adminItem.result === cs.result_id)
+    const isDefaultClient = !adminItem.client || (cs && adminItem.client === cs.client_id)
+    const isDefaultDuration = !adminItem.duration || (cs && adminItem.duration === cs.duration_id)
+    const isDefaultDeliverables =
+      customDeliverables.length === 0 ||
+      (cs && JSON.stringify(customDeliverables) === JSON.stringify(cs.deliverables_id))
+
+    const client =
+      locale === 'en' && cs && isDefaultClient
+        ? cs.client_en
+        : String(adminItem.client || cs?.client_id || '').trim()
+    const duration =
+      locale === 'en' && cs && isDefaultDuration
+        ? cs.duration_en
+        : String(adminItem.duration || cs?.duration_id || '').trim()
+    const problem =
+      locale === 'en' && cs && isDefaultProblem
+        ? cs.problem_en
+        : String(adminItem.problem || cs?.problem_id || '').trim()
+    const solution =
+      locale === 'en' && cs && isDefaultSolution
+        ? cs.solution_en
+        : String(adminItem.solution || cs?.solution_id || '').trim()
+    const result =
+      locale === 'en' && cs && isDefaultResult
+        ? cs.result_en
+        : String(adminItem.result || cs?.result_id || '').trim()
+    const deliverables =
+      locale === 'en' && cs && isDefaultDeliverables
+        ? cs.deliverables_en
+        : customDeliverables.length > 0
+          ? customDeliverables
+          : cs?.deliverables_id || []
+
+    const mapped = {
       ...adminItem,
+      slug,
       folderId: rawFolder,
       folder:
         locale === 'en'
@@ -68,16 +114,29 @@ export function useLocalizedPortfolio(locale) {
         locale === 'en'
           ? (tr?.description ?? adminItem.description ?? '')
           : (adminItem.description ?? ''),
+      client,
+      duration,
+      deliverables,
+      problem,
+      solution,
+      result,
+    }
+    return {
+      ...mapped,
+      hasCaseStudy: hasCaseStudy(mapped),
     }
   })
 }
 
 export function PortfolioModal({ item, locale, onClose }) {
   const reduce = useReducedMotion()
+  const isEn = locale === 'en'
   const [embedActive, setEmbedActive] = useState(false)
+  const [activeTab, setActiveTab] = useState('overview')
 
   useEffect(() => {
     setEmbedActive(false)
+    setActiveTab('overview')
     if (!item) return
     const onKey = (e) => {
       if (e.key === 'Escape') onClose()
@@ -89,6 +148,10 @@ export function PortfolioModal({ item, locale, onClose }) {
   const waMsgPrefix = t(locale, 'portfolio.waMsg')
   const proof = item ? parseProofMedia(item.proofUrl) : null
   const badge = item ? getMediaBadge(locale, item.mediaType) : null
+  const canInlinePlay = Boolean(proof?.embedUrl || proof?.videoUrl)
+  const itemHasCaseStudy = Boolean(item?.hasCaseStudy || hasCaseStudy(item))
+  const itemSlug = item ? item.slug || getPortfolioSlug(item) : ''
+  const caseStudyPath = itemSlug ? `/portofolio/${encodeURIComponent(itemSlug)}${isEn ? '?locale=en' : ''}` : ''
 
   return (
     <AnimatePresence>
@@ -121,7 +184,19 @@ export function PortfolioModal({ item, locale, onClose }) {
               <Icon name="close" size={18} />
             </button>
 
-            {embedActive && proof?.embedUrl ? (
+            {embedActive && proof?.videoUrl ? (
+              <div className="aspect-[16/9] w-full bg-akv-navy">
+                <video
+                  src={proof.videoUrl}
+                  poster={item.image || undefined}
+                  controls
+                  autoPlay
+                  playsInline
+                  preload="metadata"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            ) : embedActive && proof?.embedUrl ? (
               <div className="aspect-[16/9] w-full bg-akv-navy">
                 <iframe
                   src={proof.embedUrl}
@@ -140,20 +215,20 @@ export function PortfolioModal({ item, locale, onClose }) {
                   height={600}
                   className="aspect-[4/3] w-full bg-akv-pale object-cover"
                 />
-                {proof?.embedUrl && (
+                {canInlinePlay && (
                   <button
                     type="button"
                     onClick={() => setEmbedActive(true)}
                     className="absolute inset-0 flex items-center justify-center bg-akv-navy/25 transition-colors hover:bg-akv-navy/40"
                     aria-label={
-                      item.mediaType === 'video'
+                      item.mediaType === 'video' || proof?.videoUrl
                         ? t(locale, 'portfolio.modalPlayVideo')
                         : t(locale, 'portfolio.modalPreviewDoc')
                     }
                   >
                     <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-xs font-extrabold text-akv-navy shadow-panel">
-                      <Icon name={item.mediaType === 'video' ? 'play' : 'file'} size={16} className="text-akv-blue" />
-                      {item.mediaType === 'video'
+                      <Icon name={item.mediaType === 'video' || proof?.videoUrl ? 'play' : 'file'} size={16} className="text-akv-blue" />
+                      {item.mediaType === 'video' || proof?.videoUrl
                         ? t(locale, 'portfolio.modalPlayVideo')
                         : t(locale, 'portfolio.modalPreviewDoc')}
                     </span>
@@ -200,16 +275,101 @@ export function PortfolioModal({ item, locale, onClose }) {
               <h3 id="portfolio-modal-title" className="mt-1 text-xl font-extrabold text-akv-navy">
                 {item.title}
               </h3>
-              {item.description && (
-                <p className="mt-2 text-sm leading-relaxed text-akv-navy/70">
-                  {item.description}
-                </p>
+
+              {/* Quick Tab Switcher when Case Study exists */}
+              {itemHasCaseStudy && (
+                <div
+                  role="tablist"
+                  aria-label={isEn ? 'Project detail tabs' : 'Tab detail proyek'}
+                  className="mt-3.5 inline-flex rounded-full bg-akv-pale p-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'overview'}
+                    onClick={() => setActiveTab('overview')}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-colors ${
+                      activeTab === 'overview'
+                        ? 'bg-akv-blue text-white'
+                        : 'text-akv-navy/70 hover:text-akv-navy'
+                    }`}
+                  >
+                    {isEn ? 'Overview' : 'Ringkasan'}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    data-testid="modal-tab-case-study"
+                    aria-selected={activeTab === 'case-study'}
+                    onClick={() => setActiveTab('case-study')}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-colors ${
+                      activeTab === 'case-study'
+                        ? 'bg-akv-blue text-white'
+                        : 'text-akv-navy/70 hover:text-akv-navy'
+                    }`}
+                  >
+                    {isEn ? 'Case Study' : 'Studi Kasus'}
+                  </button>
+                </div>
               )}
 
-              {!proof && (
-                <p className="mt-3 rounded-lg bg-akv-pale/80 px-3 py-2 text-[11px] font-medium text-akv-navy/65">
-                  {t(locale, 'portfolio.modalProofHint')}
-                </p>
+              {activeTab === 'case-study' && itemHasCaseStudy ? (
+                <div data-testid="modal-case-study-panel" className="mt-3.5 space-y-2.5">
+                  {(item.client || item.duration) && (
+                    <div className="flex flex-wrap gap-2 text-[11px] font-bold text-akv-navy/75">
+                      {item.client && (
+                        <span className="rounded-lg bg-akv-pale px-2.5 py-1">
+                          {isEn ? 'Client: ' : 'Klien: '}
+                          <strong className="text-akv-navy">{item.client}</strong>
+                        </span>
+                      )}
+                      {item.duration && (
+                        <span className="rounded-lg bg-akv-pale px-2.5 py-1">
+                          {isEn ? 'Timeline: ' : 'Durasi: '}
+                          <strong className="text-akv-royal">{item.duration}</strong>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {item.problem && (
+                    <div className="rounded-xl border border-akv-navy/10 bg-white p-3">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-akv-navy/55">
+                        01 · {isEn ? 'Challenge' : 'Masalah & Kebutuhan'}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-akv-navy/80">{item.problem}</p>
+                    </div>
+                  )}
+                  {item.solution && (
+                    <div className="rounded-xl border border-akv-blue/15 bg-akv-pale/80 p-3">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-akv-royal">
+                        02 · {isEn ? 'AKV Solution' : 'Solusi & Eksekusi AKV'}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-akv-navy/80">{item.solution}</p>
+                    </div>
+                  )}
+                  {item.result && (
+                    <div className="rounded-xl border border-akv-blue/25 bg-akv-light/55 p-3">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-akv-blue">
+                        03 · {isEn ? 'Final Outcome' : 'Hasil & Output Final'}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-akv-navy/85">{item.result}</p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {item.description && (
+                    <p className="mt-2.5 text-sm leading-relaxed text-akv-navy/70">
+                      {item.description}
+                    </p>
+                  )}
+
+                  {!proof && (
+                    <p className="mt-3 rounded-lg bg-akv-pale/80 px-3 py-2 text-[11px] font-medium text-akv-navy/65">
+                      {t(locale, 'portfolio.modalProofHint')}
+                    </p>
+                  )}
+                </>
               )}
 
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
@@ -227,6 +387,24 @@ export function PortfolioModal({ item, locale, onClose }) {
                   {t(locale, 'portfolio.modalOrder')}
                 </a>
 
+                {caseStudyPath && (
+                  <Link
+                    to={caseStudyPath}
+                    onClick={onClose}
+                    data-testid="modal-open-case-study-page"
+                    className="btn-secondary !py-2.5 !text-sm"
+                  >
+                    <Icon name="file" size={15} />
+                    {itemHasCaseStudy
+                      ? isEn
+                        ? 'Full Case Study'
+                        : 'Halaman Studi Kasus'
+                      : isEn
+                        ? 'Project Page'
+                        : 'Detail Proyek'}
+                  </Link>
+                )}
+
                 {(item.folderId === 'Video & Bumper' || /bumper/i.test(String(item.title || ''))) && (
                   <Link
                     to={`/order-bumper?ref=${encodeURIComponent(item.title)}${locale === 'en' ? '&locale=en' : ''}`}
@@ -238,16 +416,16 @@ export function PortfolioModal({ item, locale, onClose }) {
                   </Link>
                 )}
 
-                {proof?.embedUrl && (
+                {canInlinePlay && (
                   <button
                     type="button"
                     onClick={() => setEmbedActive((prev) => !prev)}
                     className="btn-secondary !py-2.5 !text-sm"
                   >
-                    <Icon name={embedActive ? 'image' : item.mediaType === 'video' ? 'play' : 'file'} size={16} />
+                    <Icon name={embedActive ? 'image' : item.mediaType === 'video' || proof?.videoUrl ? 'play' : 'file'} size={16} />
                     {embedActive
                       ? t(locale, 'portfolio.modalHideEmbed')
-                      : item.mediaType === 'video'
+                      : item.mediaType === 'video' || proof?.videoUrl
                         ? t(locale, 'portfolio.modalPlayVideo')
                         : t(locale, 'portfolio.modalPreviewDoc')}
                   </button>
@@ -405,6 +583,11 @@ export default function Portfolio({ onModalChange }) {
                     <Icon name={badge.icon} size={10} />
                     {badge.label}
                   </span>
+                  {item.hasCaseStudy && (
+                    <span aria-hidden="true" className="absolute bottom-2 left-2 rounded-full bg-akv-blue px-2 py-0.5 text-[9px] font-extrabold text-white shadow-sm">
+                      {locale === 'en' ? 'Case Study' : 'Studi Kasus'}
+                    </span>
+                  )}
 
                   <div className="flex items-center justify-between px-3 py-2.5">
                     <div className="min-w-0 pr-1">
@@ -466,6 +649,11 @@ export default function Portfolio({ onModalChange }) {
                     <Icon name={badge.icon} size={11} />
                     {badge.label}
                   </span>
+                  {item.hasCaseStudy && (
+                    <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-akv-blue px-2.5 py-1 text-[10px] font-extrabold text-white shadow-sm transition-opacity duration-200 group-hover:opacity-0">
+                      {locale === 'en' ? 'Case Study' : 'Studi Kasus'}
+                    </span>
+                  )}
 
                   <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-akv-navy/95 via-akv-navy/45 to-transparent p-5 opacity-0 transition-all duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
                     <div className="translate-y-2 transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0">

@@ -3,6 +3,7 @@ import path from 'path'
 import { contact, portfolioItems, pricingPackages } from '../src/data/site.js'
 import { SERVICE_PAGES } from '../src/data/servicePages.js'
 import { defaultArticles } from '../src/data/articles.js'
+import { FLAGSHIP_CASE_STUDIES, getPortfolioSlug } from '../src/data/caseStudies.js'
 
 export function getLastModISO() {
   return new Date().toISOString()
@@ -54,6 +55,14 @@ export function generateMainSitemap(baseUrl = 'https://akv.zakariamp.id') {
   const pages = [
     { path: '/', priorityId: '1.0', priorityEn: '0.9', changefreq: 'weekly' },
     { path: '/portofolio', priorityId: '0.9', priorityEn: '0.8', changefreq: 'weekly' },
+    ...portfolioItems
+      .filter((it) => Boolean(FLAGSHIP_CASE_STUDIES[it.id]))
+      .map((it) => ({
+        path: `/portofolio/${getPortfolioSlug(it)}`,
+        priorityId: '0.8',
+        priorityEn: '0.7',
+        changefreq: 'monthly',
+      })),
     ...SERVICE_PAGES.map((svc) => ({
       path: `/layanan/${svc.slug}`,
       priorityId: '0.9',
@@ -258,13 +267,20 @@ export function generateLlmsTxt(baseUrl = 'https://akv.zakariamp.id') {
     .filter((a) => a.published !== false)
     .map((a) => `- [${a.title_id}](${cleanBase}/panduan/${a.slug}): ${a.excerpt_id}`)
     .join('\n')
+  const caseStudyLines = portfolioItems
+    .filter((it) => Boolean(FLAGSHIP_CASE_STUDIES[it.id]))
+    .map((it) => {
+      const cs = FLAGSHIP_CASE_STUDIES[it.id]
+      return `- [${it.title}](${cleanBase}/portofolio/${getPortfolioSlug(it)}): ${cs.result_id}`
+    })
+    .join('\n')
   const pkgLines = pricingPackages
     .map((p) => `- ${p.name} (${p.price} / ${p.unit}): ${p.desc}`)
     .join('\n')
 
   return `# AKV - Arah Karya Visual
 
-> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
+> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan 1.000+ proyek selesai untuk klien korporat, kampus, dan UMKM. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
 
 ## Halaman Utama
 - [Beranda AKV](${cleanBase}/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
@@ -276,6 +292,9 @@ export function generateLlmsTxt(baseUrl = 'https://akv.zakariamp.id') {
 
 ## Layanan Komersial AKV
 ${serviceLines}
+
+## Studi Kasus Portofolio Pilihan AKV
+${caseStudyLines}
 
 ## Panduan & Artikel Pilihan AKV
 ${guideLines}

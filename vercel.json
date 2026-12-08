@@ -25,7 +25,7 @@
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.r2.dev https://*.r2.cloudflarestorage.com https://cdn.akv.zakariamp.id https://*.zakariamp.id https://*.supabase.co https://i.ytimg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://drive.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.r2.dev https://*.r2.cloudflarestorage.com https://cdn.akv.zakariamp.id https://*.zakariamp.id https://*.supabase.co https://i.ytimg.com; media-src 'self' blob: https://*.r2.dev https://*.r2.cloudflarestorage.com https://cdn.akv.zakariamp.id https://*.zakariamp.id; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://drive.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
         }
       ]
     },
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "source": "/(layanan|panduan)/(.+)",
+      "source": "/(layanan|panduan|portofolio)/(.+)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, s-maxage=300, stale-while-revalidate=86400" }
       ]
@@ -117,6 +117,10 @@
     {
       "source": "/panduan/:slug",
       "destination": "/panduan-shell"
+    },
+    {
+      "source": "/portofolio/:slug",
+      "destination": "/portofolio-shell"
     },
     {
       "source": "/lacak-order/:code",

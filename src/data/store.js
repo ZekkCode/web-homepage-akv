@@ -19,6 +19,7 @@ import {
   promoPopups as defaultPromoPopups,
 } from './site.js'
 import { defaultArticles, slugifyArticle } from './articles.js'
+import { getCaseStudyDefaults, getPortfolioSlug, normalizeDeliverables } from './caseStudies.js'
 
 const STORAGE_KEY = 'akv-content'
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '')
@@ -28,7 +29,19 @@ const defaults = () => ({
   contact: { ...defaultContact },
   services: defaultServices.map((s) => ({ ...s })),
   pricingPackages: defaultPackages.map((p) => ({ ...p, features: [...p.features] })),
-  portfolioItems: defaultPortfolio.map((p) => ({ ...p })),
+  portfolioItems: defaultPortfolio.map((p) => {
+    const cs = getCaseStudyDefaults(p.id)
+    return {
+      ...p,
+      slug: getPortfolioSlug(p),
+      client: p.client ?? cs?.client_id ?? '',
+      duration: p.duration ?? cs?.duration_id ?? '',
+      deliverables: Array.isArray(p.deliverables) ? [...p.deliverables] : [...(cs?.deliverables_id || [])],
+      problem: p.problem ?? cs?.problem_id ?? '',
+      solution: p.solution ?? cs?.solution_id ?? '',
+      result: p.result ?? cs?.result_id ?? '',
+    }
+  }),
   testimonials: defaultTestimonials.map((t) => ({ ...t })),
   faqs: defaultFaqs.map((f) => ({ ...f })),
   teamMembers: defaultTeam.map((m) => ({ ...m })),
@@ -127,14 +140,23 @@ function hasCustomPortfolioData(items) {
 function mergePortfolioDefaults(items) {
   return items.map((item, idx) => {
     const fallback = defaultPortfolio.find((d) => d.id === item.id) || defaultPortfolio[idx]
+    const cs = getCaseStudyDefaults(item.id ?? fallback?.id)
+    const rawDeliverables = normalizeDeliverables(item.deliverables)
     return {
       ...item,
+      slug: getPortfolioSlug({ ...fallback, ...item, id: item.id ?? fallback?.id ?? idx + 1 }),
       folder:
         item.folder || fallback?.folder || FOLDER_BY_CATEGORY[item.category] || 'Desain Grafis & Poster',
       year: item.year || fallback?.year || '2026',
       description: item.description ?? fallback?.description ?? '',
       mediaType: item.media_type ?? item.mediaType ?? fallback?.mediaType ?? 'image',
       proofUrl: item.proof_url ?? item.proofUrl ?? fallback?.proofUrl ?? '',
+      client: String(item.client ?? cs?.client_id ?? '').trim(),
+      duration: String(item.duration ?? cs?.duration_id ?? '').trim(),
+      deliverables: rawDeliverables.length > 0 ? rawDeliverables : (cs?.deliverables_id || []),
+      problem: String(item.problem ?? cs?.problem_id ?? '').trim(),
+      solution: String(item.solution ?? cs?.solution_id ?? '').trim(),
+      result: String(item.result ?? cs?.result_id ?? '').trim(),
     }
   })
 }
@@ -555,6 +577,7 @@ export async function saveContent(partial) {
     if (partial.portfolioItems) {
       const fullRows = partial.portfolioItems.map((p, i) => ({
         id: i + 1,
+        slug: getPortfolioSlug({ ...p, id: i + 1 }),
         title: p.title || '',
         category: p.category || '',
         folder: p.folder || '',
@@ -564,13 +587,24 @@ export async function saveContent(partial) {
         description: p.description || '',
         media_type: p.mediaType || 'image',
         proof_url: p.proofUrl || '',
+        client: String(p.client || '').trim(),
+        duration: String(p.duration || '').trim(),
+        deliverables: normalizeDeliverables(p.deliverables),
+        problem: String(p.problem || '').trim(),
+        solution: String(p.solution || '').trim(),
+        result: String(p.result || '').trim(),
       }))
       const baseRows = partial.portfolioItems.map((p, i) => ({
         id: i + 1,
         title: p.title || '',
         category: p.category || '',
+        folder: p.folder || '',
+        year: p.year || '',
         image: p.image || null,
         tone: p.tone || 'from-akv-blue to-akv-royal',
+        description: p.description || '',
+        media_type: p.mediaType || 'image',
+        proof_url: p.proofUrl || '',
       }))
       const r = await replaceTable(supabase, 'portfolio_items', fullRows, baseRows)
       if (r.warning) warnings.push(r.warning)

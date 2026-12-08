@@ -46,6 +46,11 @@ function DeliverableCard({ item, idx, locale, reduce, onSelect }) {
           <Icon name={badge.icon} size={11} className="text-akv-blue" />
           <span>{badge.label}</span>
         </div>
+        {item.hasCaseStudy && (
+          <div className="absolute bottom-3 right-3 rounded-full bg-akv-blue px-2.5 py-1 text-[10px] font-extrabold text-white shadow-sm">
+            {locale === 'en' ? 'Case Study' : 'Studi Kasus'}
+          </div>
+        )}
 
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-akv-navy/60 via-akv-navy/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-akv-navy opacity-0 shadow-sm transition-all duration-300 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0">
@@ -120,6 +125,11 @@ function DeliverableRow({ item, idx, locale, reduce, onSelect }) {
             <Icon name={badge.icon} size={10} className="text-akv-blue" />
             {badge.label}
           </span>
+          {item.hasCaseStudy && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-akv-blue px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+              {locale === 'en' ? 'Case Study' : 'Studi Kasus'}
+            </span>
+          )}
         </div>
 
         <h3 className="mt-2 text-base font-extrabold leading-snug text-akv-navy transition-colors group-hover:text-akv-blue sm:text-[17px]">
@@ -158,6 +168,7 @@ export default function PortfolioPage() {
     return new URLSearchParams(window.location.search).get('q') || ''
   })
   const [viewMode, setViewMode] = useState('folder')
+  const [onlyCaseStudies, setOnlyCaseStudies] = useState(false)
   const [openFolder, setOpenFolder] = useState(null)
   const [selectedItem, setSelectedItem] = useState(null)
 
@@ -198,9 +209,15 @@ export default function PortfolioPage() {
 
   const cleanQuery = query.trim().toLowerCase()
 
+  const caseStudyCount = useMemo(
+    () => portfolioItems.filter((item) => item.hasCaseStudy).length,
+    [portfolioItems]
+  )
+
   const filtered = useMemo(
     () =>
       portfolioItems.filter((item) => {
+        if (onlyCaseStudies && !item.hasCaseStudy) return false
         const matchCategory = active === filterAll || item.category === active
         if (!matchCategory) return false
         if (!cleanQuery) return true
@@ -208,11 +225,12 @@ export default function PortfolioPage() {
           String(item.title || '').toLowerCase().includes(cleanQuery) ||
           String(item.folder || '').toLowerCase().includes(cleanQuery) ||
           String(item.category || '').toLowerCase().includes(cleanQuery) ||
+          String(item.client || '').toLowerCase().includes(cleanQuery) ||
           String(item.year || '').toLowerCase().includes(cleanQuery) ||
           String(item.description || '').toLowerCase().includes(cleanQuery)
         )
       }),
-    [portfolioItems, active, filterAll, cleanQuery]
+    [portfolioItems, onlyCaseStudies, active, filterAll, cleanQuery]
   )
 
   const folderGroups = useMemo(() => {
@@ -258,7 +276,19 @@ export default function PortfolioPage() {
   const resetAll = () => {
     setQuery('')
     setActive(filterAll)
+    setOnlyCaseStudies(false)
     setOpenFolder(null)
+  }
+
+  const handleToggleCaseStudies = () => {
+    setOnlyCaseStudies((prev) => {
+      const next = !prev
+      if (next) {
+        setViewMode('list')
+        setOpenFolder(null)
+      }
+      return next
+    })
   }
 
   const handleSelectCategory = (filterName) => {
@@ -326,6 +356,29 @@ export default function PortfolioPage() {
           <p className="mt-3 text-sm leading-relaxed text-akv-navy/70 sm:text-base">
             {t(locale, 'portfolioPage.desc')}
           </p>
+
+          {/* Credibility Strip (1.000+ Proyek Selesai Sejak 2023) */}
+          <dl
+            data-testid="portfolio-credibility-strip"
+            className="mx-auto mt-6 grid max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
+          >
+            {[
+              { value: '1.000+', label: isEn ? 'Projects Delivered' : 'Proyek Selesai' },
+              { value: isEn ? 'Since 2023' : 'Sejak 2023', label: isEn ? 'Active Studio' : 'Studio Aktif' },
+              { value: isEn ? '6 Categories' : '6 Kategori', label: isEn ? 'Full Creative Scope' : 'Layanan Kreatif' },
+              { value: `${caseStudyCount} ${isEn ? 'Featured' : 'Unggulan'}`, label: isEn ? 'Case Studies' : 'Studi Kasus' },
+            ].map((stat) => (
+              <div
+                key={stat.value}
+                className="rounded-2xl border border-akv-navy/10 bg-white px-3 py-3 text-center shadow-xs"
+              >
+                <dd className="text-base font-extrabold tabular-nums text-akv-blue sm:text-lg">
+                  {stat.value}
+                </dd>
+                <dt className="mt-0.5 text-[11px] font-bold text-akv-navy/65">{stat.label}</dt>
+              </div>
+            ))}
+          </dl>
         </div>
 
         {/* Search + View Mode Switcher + Filter bar */}
@@ -408,6 +461,22 @@ export default function PortfolioPage() {
                 </button>
               )
             })}
+            {caseStudyCount > 0 && (
+              <button
+                type="button"
+                data-testid="filter-case-studies-only"
+                aria-pressed={onlyCaseStudies}
+                onClick={handleToggleCaseStudies}
+                className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-extrabold transition-colors duration-200 sm:border-2 sm:px-5 sm:py-2 sm:text-sm ${
+                  onlyCaseStudies
+                    ? 'border-akv-navy bg-akv-navy text-white shadow-soft'
+                    : 'border-akv-blue/30 bg-akv-light/70 text-akv-royal hover:border-akv-blue hover:bg-akv-blue hover:text-white'
+                }`}
+              >
+                <Icon name="file" size={13} />
+                {isEn ? `Case Studies Only (${caseStudyCount})` : `Hanya Studi Kasus (${caseStudyCount})`}
+              </button>
+            )}
           </div>
         </div>
 

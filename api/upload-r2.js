@@ -10,7 +10,7 @@ import {
 
 const MAX_BYTES = 4 * 1024 * 1024 // 4 MB (di bawah limit 4.5 MB Vercel Function)
 const MAX_REQUEST_BYTES = Math.floor(4.4 * 1024 * 1024)
-const ALLOWED_FOLDERS = new Set(['portfolio', 'promos', 'team', 'assets'])
+const ALLOWED_FOLDERS = new Set(['portfolio', 'promos', 'team', 'assets', 'videos'])
 
 function getR2Config() {
   const accountId = process.env.R2_ACCOUNT_ID?.trim()
@@ -154,41 +154,69 @@ export async function POST(request) {
     const folder = ALLOWED_FOLDERS.has(rawFolder) ? rawFolder : 'portfolio'
 
     if (!file || typeof file.arrayBuffer !== 'function') {
-      return jsonResponse({ ok: false, error: 'File gambar tidak ditemukan.' }, 400, rl.headers)
+      return jsonResponse({ ok: false, error: 'File media tidak ditemukan.' }, 400, rl.headers)
     }
 
-    const mime = (file.type || '').toLowerCase()
-    if (mime !== 'image/webp') {
-      return jsonResponse({ ok: false, error: 'Format gambar harus WebP. Pastikan kompresi WebP aktif.' }, 400, rl.headers)
+    const mime = (file.type || '').toLowerCase().split(';')[0].trim()
+    const allowedMap = {
+      'image/webp': { ext: 'webp', contentType: 'image/webp', kind: 'image' },
+      'video/mp4': { ext: 'mp4', contentType: 'video/mp4', kind: 'video' },
+      'video/webm': { ext: 'webm', contentType: 'video/webm', kind: 'video' },
+    }
+    const spec = allowedMap[mime]
+    if (!spec) {
+      return jsonResponse(
+        { ok: false, error: 'Format harus WebP (gambar) atau MP4/WebM (klip video preview <= 4 MB).' },
+        400,
+        rl.headers
+      )
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
     if (buffer.length === 0) {
-      return jsonResponse({ ok: false, error: 'File gambar kosong.' }, 400, rl.headers)
+      return jsonResponse({ ok: false, error: 'File kosong.' }, 400, rl.headers)
     }
     if (buffer.length > MAX_BYTES) {
-      return jsonResponse({ ok: false, error: 'Ukuran file melebihi batas 4 MB setelah kompresi.' }, 413, rl.headers)
+      return jsonResponse({ ok: false, error: 'Ukuran file melebihi batas 4 MB.' }, 413, rl.headers)
     }
 
-    // Validasi header magic bytes RIFF....WEBP
-    const isWebpMagic =
-      buffer.length >= 12 &&
-      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
-      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
-    if (!isWebpMagic) {
-      return jsonResponse({ ok: false, error: 'File bukan gambar WebP yang valid.' }, 400, rl.headers)
+    // Validasi header magic bytes sesuai tipe file
+    if (spec.ext === 'webp') {
+      const isWebpMagic =
+        buffer.length >= 12 &&
+        buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+      if (!isWebpMagic) {
+        return jsonResponse({ ok: false, error: 'File bukan gambar WebP yang valid.' }, 400, rl.headers)
+      }
+    } else if (spec.ext === 'mp4') {
+      const isMp4Magic = buffer.length >= 12 && buffer.subarray(4, 8).toString('ascii') === 'ftyp'
+      if (!isMp4Magic) {
+        return jsonResponse({ ok: false, error: 'File bukan video MP4 yang valid.' }, 400, rl.headers)
+      }
+    } else if (spec.ext === 'webm') {
+      const isWebmMagic =
+        buffer.length >= 4 &&
+        buffer[0] === 0x1a &&
+        buffer[1] === 0x45 &&
+        buffer[2] === 0xdf &&
+        buffer[3] === 0xa3
+      if (!isWebmMagic) {
+        return jsonResponse({ ok: false, error: 'File bukan video WebM yang valid.' }, 400, rl.headers)
+      }
     }
 
+    const targetFolder = spec.kind === 'video' ? 'videos' : folder
     const slug = sanitizeSlug(file.name)
     const suffix = `${Date.now()}-${crypto.randomBytes(3).toString('hex')}`
-    const key = `${folder}/${slug}-${suffix}.webp`
+    const key = `${targetFolder}/${slug}-${suffix}.${spec.ext}`
 
     const signed = buildSignedR2Request({
       method: 'PUT',
       config,
       key,
       body: buffer,
-      contentType: 'image/webp',
+      contentType: spec.contentType,
       cacheControl: 'public, max-age=31536000, immutable',
     })
 

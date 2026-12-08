@@ -2,8 +2,9 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { isAuthed, logout } from '../admin/auth.js'
 import { usePageSeo } from '../utils/seo.js'
-import { uploadImageToR2, deleteImageFromR2 } from '../utils/r2Upload.js'
+import { uploadImageToR2, uploadVideoToR2, deleteImageFromR2 } from '../utils/r2Upload.js'
 import { formatBytes } from '../utils/imageWebp.js'
+import { getPortfolioSlug, normalizeDeliverables } from '../data/caseStudies.js'
 import LoginForm from '../admin/LoginForm.jsx'
 import Sidebar from '../admin/Sidebar.jsx'
 import ArticlesPanel from '../admin/ArticlesPanel.jsx'
@@ -609,41 +610,141 @@ function R2ImageField({
   )
 }
 
+/* ---------- uploader video preview ringan (<= 4 MB) ke Cloudflare R2 ---------- */
+
+function R2VideoProofField({ value, onChange, onUploadedVideo }) {
+  const inputRef = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+  const [error, setError] = useState('')
+
+  const handleVideoFile = async (file) => {
+    if (!file) return
+    setError('')
+    setStatus('')
+    setBusy(true)
+    const previousUrl = value
+    try {
+      const result = await uploadVideoToR2(file, {
+        folder: 'videos',
+        onStatus: (msg) => setStatus(msg),
+      })
+      onChange(result.url)
+      onUploadedVideo?.(result.url)
+      setStatus(`Video preview (${formatBytes(result.size)}) terunggah ke Cloudflare R2. Klik Simpan untuk menerbitkan.`)
+      if (previousUrl && previousUrl !== result.url && /\.(mp4|webm)$/i.test(previousUrl)) {
+        deleteImageFromR2(previousUrl)
+      }
+    } catch (err) {
+      setError(err?.message || 'Gagal mengunggah video ke Cloudflare R2.')
+      setStatus('')
+    } finally {
+      setBusy(false)
+      if (inputRef.current) inputRef.current.value = ''
+    }
+  }
+
+  return (
+    <div className="space-y-2.5 rounded-xl border border-akv-blue/20 bg-akv-pale/60 p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-extrabold text-akv-navy">
+          Link Bukti Karya / Video Preview (YouTube, Google Drive, atau MP4/WebM R2)
+        </span>
+        <div className="flex items-center gap-2">
+          <input
+            ref={inputRef}
+            type="file"
+            accept="video/mp4,video/webm"
+            onChange={(e) => handleVideoFile(e.target.files?.[0])}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-akv-navy px-3.5 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-akv-blue disabled:opacity-60"
+          >
+            <Icon name="video" size={13} />
+            {busy ? 'Mengunggah...' : 'Upload Klip MP4/WebM (<= 4 MB)'}
+          </button>
+        </div>
+      </div>
+
+      <input
+        className={inputCls}
+        value={value ?? ''}
+        placeholder="https://youtu.be/... , https://drive.google.com/file/d/.../view , atau URL .mp4 R2"
+        onChange={(e) => onChange(e.target.value)}
+      />
+
+      <p className="text-[11px] leading-snug text-akv-navy/60">
+        Unggah klip preview ringan MP4/WebM (&lt;= 4 MB) langsung ke Cloudflare R2 untuk pemutaran native tanpa iklan, atau tempel link YouTube Unlisted / Google Drive untuk video durasi panjang.
+      </p>
+
+      {status && <p className="text-xs font-bold text-akv-blue">{status}</p>}
+      {error && (
+        <p role="alert" className="text-xs font-bold text-akv-royal">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /* ---------- panel portofolio ---------- */
 
 const MEDIA_TYPE_OPTIONS = [
   { value: 'image', label: 'Desain / Foto (Gambar)' },
-  { value: 'video', label: 'Video / Bumper (YouTube)' },
+  { value: 'video', label: 'Video / Bumper (YouTube / R2 MP4)' },
   { value: 'document', label: 'Dokumen / PPT (Google Drive)' },
   { value: 'website', label: 'Website / UI Sistem' },
 ]
 
 function PortfolioPanel() {
   const { portfolioItems } = useContent()
-  const [items, setItems, markClean] = useSyncedDraft(portfolioItems, (list) => list.map((p) => ({ ...p })))
+  const [items, setItems, markClean] = useSyncedDraft(portfolioItems, (list) =>
+    list.map((p) => ({
+      ...p,
+      deliverablesText: normalizeDeliverables(p.deliverables).join('\n'),
+    }))
+  )
   const { saved, warning, handleSave } = useSaveState(markClean)
   const categories = portfolioFilters.filter((f) => f !== 'Semua')
   const folderOptions = portfolioFolders.map((f) => f.id)
 
   return (
     <PanelShell
-      title="Portofolio"
-      hint="Upload thumbnail WebP super-kompres ke Cloudflare R2, atur folder & tahun, lalu tempel link YouTube atau Google Drive."
+      title="Portofolio & Studi Kasus"
+      hint="Upload thumbnail WebP atau klip video MP4/WebM (<= 4 MB) ke Cloudflare R2, tempel link YouTube/Drive, dan isi studi kasus (Masalah -> Solusi -> Hasil) untuk halaman /portofolio/:slug."
       saved={saved}
       warning={warning}
       onSave={() =>
         handleSave({
-          portfolioItems: items.map((it, i) => ({
-            tone: 'from-akv-blue to-akv-royal',
-            ...it,
-            id: i + 1,
-            folder: it.folder || folderOptions[0],
-            year: it.year?.trim() || '2026',
-            mediaType: it.mediaType || 'image',
-            proofUrl: it.proofUrl?.trim() || '',
-            image: it.image?.trim() ? it.image.trim() : null,
-            description: it.description?.trim() || '',
-          })),
+          portfolioItems: items.map((it, i) => {
+            const { deliverablesText, ...rest } = it
+            const parsedDeliverables =
+              deliverablesText !== undefined
+                ? normalizeDeliverables(deliverablesText)
+                : normalizeDeliverables(it.deliverables)
+            return {
+              tone: 'from-akv-blue to-akv-royal',
+              ...rest,
+              id: i + 1,
+              slug: getPortfolioSlug({ ...rest, id: i + 1 }),
+              folder: it.folder || folderOptions[0],
+              year: it.year?.trim() || '2026',
+              mediaType: it.mediaType || 'image',
+              proofUrl: it.proofUrl?.trim() || '',
+              image: it.image?.trim() ? it.image.trim() : null,
+              description: it.description?.trim() || '',
+              client: it.client?.trim() || '',
+              duration: it.duration?.trim() || '',
+              deliverables: parsedDeliverables,
+              problem: it.problem?.trim() || '',
+              solution: it.solution?.trim() || '',
+              result: it.result?.trim() || '',
+            }
+          }),
         })
       }
     >
@@ -652,6 +753,7 @@ function PortfolioPanel() {
         setItems={setItems}
         addLabel="Tambah project"
         makeNew={() => ({
+          slug: '',
           title: '',
           category: categories[0],
           folder: folderOptions[0],
@@ -660,85 +762,189 @@ function PortfolioPanel() {
           proofUrl: '',
           image: '',
           description: '',
+          client: '',
+          duration: '',
+          deliverables: [],
+          deliverablesText: '',
+          problem: '',
+          solution: '',
+          result: '',
           tone: 'from-akv-blue to-akv-royal',
         })}
-        renderFields={(item, patch) => (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Judul project">
-              <input className={inputCls} value={item.title} onChange={(e) => patch({ title: e.target.value })} />
-            </Field>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Field label="Kategori">
+        renderFields={(item, patch) => {
+          const previewSlug = getPortfolioSlug(item)
+          const hasCs = Boolean(item.problem?.trim() || item.solution?.trim() || item.result?.trim())
+          return (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Judul project">
+                <input className={inputCls} value={item.title} onChange={(e) => patch({ title: e.target.value })} />
+              </Field>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field label="Kategori">
+                  <select
+                    className={inputCls}
+                    value={item.category}
+                    onChange={(e) => patch({ category: e.target.value })}
+                  >
+                    {categories.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Tipe Media">
+                  <select
+                    className={inputCls}
+                    value={item.mediaType || 'image'}
+                    onChange={(e) => patch({ mediaType: e.target.value })}
+                  >
+                    {MEDIA_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Field label="Folder (untuk View Folder di /portofolio)">
                 <select
                   className={inputCls}
-                  value={item.category}
-                  onChange={(e) => patch({ category: e.target.value })}
+                  value={item.folder || folderOptions[0]}
+                  onChange={(e) => patch({ folder: e.target.value })}
                 >
-                  {categories.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                  {folderOptions.map((f) => (
+                    <option key={f} value={f}>{f}</option>
                   ))}
                 </select>
               </Field>
-              <Field label="Tipe Media">
-                <select
-                  className={inputCls}
-                  value={item.mediaType || 'image'}
-                  onChange={(e) => patch({ mediaType: e.target.value })}
-                >
-                  {MEDIA_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-              </Field>
-            </div>
-            <Field label="Folder (untuk View Folder di /portofolio)">
-              <select
-                className={inputCls}
-                value={item.folder || folderOptions[0]}
-                onChange={(e) => patch({ folder: e.target.value })}
-              >
-                {folderOptions.map((f) => (
-                  <option key={f} value={f}>{f}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Tahun Pengerjaan">
-              <input
-                className={inputCls}
-                value={item.year || '2026'}
-                placeholder="2026"
-                onChange={(e) => patch({ year: e.target.value })}
-              />
-            </Field>
-            <div className="sm:col-span-2">
-              <Field label="Link Bukti Karya (YouTube / Google Drive / URL Live)">
+              <Field label="Tahun Pengerjaan">
                 <input
                   className={inputCls}
+                  value={item.year || '2026'}
+                  placeholder="2026"
+                  onChange={(e) => patch({ year: e.target.value })}
+                />
+              </Field>
+              <div className="sm:col-span-2">
+                <R2VideoProofField
                   value={item.proofUrl || ''}
-                  placeholder="https://youtu.be/... atau https://drive.google.com/file/d/.../view"
-                  onChange={(e) => patch({ proofUrl: e.target.value })}
+                  onChange={(url) => patch({ proofUrl: url })}
+                  onUploadedVideo={() => patch({ mediaType: 'video' })}
                 />
-              </Field>
-            </div>
-            <div className="sm:col-span-2">
-              <Field label="Deskripsi singkat (tampil di modal detail)">
-                <textarea
-                  rows={2}
-                  className={inputCls}
-                  value={item.description || ''}
-                  placeholder="Ringkasan hasil dan konsep desain yang dikerjakan..."
-                  onChange={(e) => patch({ description: e.target.value })}
+              </div>
+              <div className="sm:col-span-2">
+                <Field label="Deskripsi singkat (tampil di kartu & modal detail)">
+                  <textarea
+                    rows={2}
+                    className={inputCls}
+                    value={item.description || ''}
+                    placeholder="Ringkasan hasil dan konsep desain yang dikerjakan..."
+                    onChange={(e) => patch({ description: e.target.value })}
+                  />
+                </Field>
+              </div>
+              <div className="sm:col-span-2">
+                <R2ImageField
+                  value={item.image || ''}
+                  onChange={(url) => patch({ image: url })}
                 />
-              </Field>
+              </div>
+
+              {/* Detail Studi Kasus (Masalah -> Solusi -> Hasil) */}
+              <div className="sm:col-span-2 rounded-xl border border-akv-navy/12 bg-akv-pale/55 p-3.5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-extrabold text-akv-navy">
+                      Studi Kasus: Masalah -&gt; Solusi -&gt; Hasil {hasCs ? '(Aktif)' : '(Opsional)'}
+                    </p>
+                    <p className="text-[11px] text-akv-navy/60">
+                      Jika diisi, muncul tab Studi Kasus di modal dan halaman SEO /portofolio/{previewSlug}
+                    </p>
+                  </div>
+                  {previewSlug && (
+                    <a
+                      href={`/portofolio/${encodeURIComponent(previewSlug)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-akv-navy/15 bg-white px-3 py-1 text-[11px] font-extrabold text-akv-navy hover:border-akv-blue hover:text-akv-blue"
+                    >
+                      <Icon name="externalLink" size={12} />
+                      Lihat Halaman
+                    </a>
+                  )}
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Field label="Slug URL (otomatis jika kosong)">
+                    <input
+                      className={inputCls}
+                      value={item.slug || ''}
+                      placeholder={previewSlug}
+                      onChange={(e) => patch({ slug: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Klien / Instansi">
+                    <input
+                      className={inputCls}
+                      value={item.client || ''}
+                      placeholder="Contoh: PT Smelting Gresik"
+                      onChange={(e) => patch({ client: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Durasi Pengerjaan">
+                    <input
+                      className={inputCls}
+                      value={item.duration || ''}
+                      placeholder="Contoh: 2 hari kerja"
+                      onChange={(e) => patch({ duration: e.target.value })}
+                    />
+                  </Field>
+                  <div className="sm:col-span-3">
+                    <Field label="01. Masalah / Tantangan Awal">
+                      <textarea
+                        rows={2}
+                        className={inputCls}
+                        value={item.problem || ''}
+                        placeholder="Apa kebutuhan atau kendala utama klien sebelum dikerjakan AKV?"
+                        onChange={(e) => patch({ problem: e.target.value })}
+                      />
+                    </Field>
+                  </div>
+                  <div className="sm:col-span-3">
+                    <Field label="02. Solusi & Eksekusi AKV">
+                      <textarea
+                        rows={2}
+                        className={inputCls}
+                        value={item.solution || ''}
+                        placeholder="Pendekatan desain, teknis rasio/warna/motion, dan eksekusi tim AKV..."
+                        onChange={(e) => patch({ solution: e.target.value })}
+                      />
+                    </Field>
+                  </div>
+                  <div className="sm:col-span-3">
+                    <Field label="03. Hasil & Output Final (faktual)">
+                      <textarea
+                        rows={2}
+                        className={inputCls}
+                        value={item.result || ''}
+                        placeholder="Hasil nyata proyek (mis. lolos uji tayang LED 16:9 sebelum gladi bersih)..."
+                        onChange={(e) => patch({ result: e.target.value })}
+                      />
+                    </Field>
+                  </div>
+                  <div className="sm:col-span-3">
+                    <Field label="Daftar Output / Deliverables (1 poin per baris)">
+                      <textarea
+                        rows={3}
+                        className={inputCls}
+                        value={item.deliverablesText ?? normalizeDeliverables(item.deliverables).join('\n')}
+                        placeholder={'Bumper Opening 16:9 Full HD\nHolding Screen Loop 30 Detik\nFile Master MP4 + Versi Tanpa Audio'}
+                        onChange={(e) => patch({ deliverablesText: e.target.value })}
+                      />
+                    </Field>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="sm:col-span-2">
-              <R2ImageField
-                value={item.image || ''}
-                onChange={(url) => patch({ image: url })}
-              />
-            </div>
-          </div>
-        )}
+          )
+        }}
       />
     </PanelShell>
   )

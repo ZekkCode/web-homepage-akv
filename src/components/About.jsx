@@ -11,7 +11,7 @@ export default function About() {
   return (
     <section id="tentang" className="relative overflow-hidden bg-white py-12 sm:py-20 md:py-28" aria-labelledby="tentang-heading">
       <EdgeAsset src="/assets/deco-pen-tool.webp" side="left" top="10%" width={165} speed={56} rotate={-4} />
-      <EdgeAsset src="/assets/deco-copy-paste.webp" side="right" bottom="14%" width={185} speed={38} rotate={3} />
+      <EdgeAsset src="/assets/deco-copy-paste.webp" side="right" top="8%" width={175} speed={38} rotate={3} />
       <div className="container-akv relative z-10">
         <div className="flex flex-col gap-8 sm:grid sm:grid-cols-12 sm:items-center sm:gap-8 lg:gap-16">
           {/* Pegi illustration */}
@@ -55,7 +55,7 @@ export default function About() {
               </p>
             </Reveal>
 
-            {/* Founder credits — inline after copy */}
+            {/* Founder credits - inline after copy */}
             <Reveal delay={0.26}>
               <div className="mt-5 sm:mt-7">
                 <p className="text-xs font-bold text-akv-navy/55 mb-2.5">
@@ -89,6 +89,43 @@ export default function About() {
                   })}
                 </ul>
               </div>
+            </Reveal>
+
+            {/* Credibility Strip (1.000+ Proyek Selesai Sejak 2023) */}
+            <Reveal delay={0.32}>
+              <dl
+                data-testid="about-credibility-strip"
+                className="mt-6 grid grid-cols-2 gap-2.5 border-t border-akv-navy/10 pt-5 sm:mt-8 sm:grid-cols-4 sm:gap-3"
+              >
+                {[
+                  {
+                    value: '1.000+',
+                    label: locale === 'en' ? 'Projects Delivered' : 'Proyek Selesai',
+                  },
+                  {
+                    value: locale === 'en' ? 'Since 2023' : 'Sejak 2023',
+                    label: locale === 'en' ? 'Active Studio' : 'Studio Aktif',
+                  },
+                  {
+                    value: locale === 'en' ? '6 Services' : '6 Layanan',
+                    label: locale === 'en' ? 'Design, Bumper & Web' : 'Grafis, Bumper & Web',
+                  },
+                  {
+                    value: locale === 'en' ? 'Nationwide' : 'Nasional',
+                    label: locale === 'en' ? 'Corporate, Campus & SME' : 'Korporat, Kampus & UMKM',
+                  },
+                ].map((stat) => (
+                  <div
+                    key={stat.value}
+                    className="rounded-xl border border-akv-navy/10 bg-akv-pale px-3 py-2.5"
+                  >
+                    <dt className="text-[11px] font-semibold text-akv-navy/60">{stat.label}</dt>
+                    <dd className="mt-0.5 text-sm font-extrabold tabular-nums text-akv-navy sm:text-base">
+                      {stat.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </Reveal>
           </div>
         </div>

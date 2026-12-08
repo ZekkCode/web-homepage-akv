@@ -7,6 +7,7 @@ import Landing from './pages/Landing.jsx'
 // Halaman admin, legal, order & 404 di-lazy-load supaya bundle landing tetap ramping
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage.jsx'))
+const PortfolioDetailPage = lazy(() => import('./pages/PortfolioDetailPage.jsx'))
 const ServiceLandingPage = lazy(() => import('./pages/ServiceLandingPage.jsx'))
 const OrderBumperPage = lazy(() => import('./pages/OrderBumperPage.jsx'))
 const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage.jsx'))
@@ -35,6 +36,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/portofolio" element={<PortfolioPage />} />
+          <Route path="/portofolio/:slug" element={<PortfolioDetailPage />} />
           <Route path="/portfolio" element={<Navigate to="/portofolio" replace />} />
           <Route path="/layanan/:slug" element={<ServiceLandingPage />} />
           <Route path="/order-bumper" element={<OrderBumperPage />} />

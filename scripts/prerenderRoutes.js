@@ -9,6 +9,7 @@ import {
 } from '../src/data/site.js'
 import { SERVICE_PAGES } from '../src/data/servicePages.js'
 import { defaultArticles } from '../src/data/articles.js'
+import { FLAGSHIP_CASE_STUDIES, getPortfolioSlug } from '../src/data/caseStudies.js'
 
 function escHtml(str = '') {
   return String(str)
@@ -154,6 +155,26 @@ function buildHomeShell() {
   <p>AKV - Arah Karya Visual (Mojokerto, Jawa Timur) oleh Zakaria Mujur Prasetyo &amp; Lia Nur Khasanah.</p>
   <nav><a href="/portofolio">Portofolio</a> · <a href="/panduan">Panduan &amp; Artikel</a> · <a href="/order-bumper">Order Bumper</a> · <a href="/lacak-order">Lacak Order</a> · <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a> · <a href="/privasi">Kebijakan Privasi</a></nav>
 </footer>`
+}
+
+function buildCaseStudyShell(item, cs) {
+  const deliverablesHtml = (cs.deliverables_id || [])
+    .map((d) => `<li>${escHtml(d)}</li>`)
+    .join('')
+
+  return `<main style="max-width:860px;margin:0 auto;padding:40px 20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1B3D">
+  <nav><a href="/">Beranda</a> / <a href="/portofolio">Portofolio</a> / <span>${escHtml(item.title)}</span></nav>
+  <p style="font-size:12px;font-weight:700;color:#0B5CFF">Studi Kasus · ${escHtml(item.folder || item.category)} · ${escHtml(item.year || '2026')}</p>
+  <h1>${escHtml(item.title)}</h1>
+  <p>${escHtml(item.description || '')}</p>
+  <p><strong>Klien:</strong> ${escHtml(cs.client_id || 'Klien AKV')} · <strong>Durasi:</strong> ${escHtml(cs.duration_id || '1-3 hari kerja')}</p>
+  ${item.image ? `<img src="${escHtml(item.image)}" alt="${escHtml(item.title)}" width="800" height="600" style="max-width:100%;height:auto;border-radius:16px" />` : ''}
+  <section><h2>01. Masalah &amp; Tantangan</h2><p>${escHtml(cs.problem_id || '')}</p></section>
+  <section><h2>02. Solusi &amp; Eksekusi AKV</h2><p>${escHtml(cs.solution_id || '')}</p></section>
+  <section><h2>03. Hasil &amp; Output Final</h2><p>${escHtml(cs.result_id || '')}</p></section>
+  ${deliverablesHtml ? `<section><h2>Output &amp; Deliverables</h2><ul>${deliverablesHtml}</ul></section>` : ''}
+  <p><a href="/portofolio">Jelajahi Semua Portofolio AKV</a> · <a href="/order-bumper">Form Order Bumper</a></p>
+</main>`
 }
 
 function buildPortfolioShell() {
@@ -587,6 +608,62 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
     ],
   }
 
+  const caseStudyRoutes = portfolioItems
+    .filter((item) => Boolean(FLAGSHIP_CASE_STUDIES[item.id]))
+    .map((item) => {
+      const cs = FLAGSHIP_CASE_STUDIES[item.id]
+      const slug = getPortfolioSlug(item)
+      const fullUrl = `${cleanBase}/portofolio/${slug}`
+      const imgUrl = item.image
+        ? item.image.startsWith('http')
+          ? item.image
+          : `${cleanBase}${item.image}`
+        : `${cleanBase}/assets/og-akv.webp`
+
+      return {
+        file: path.join('portofolio', `${slug}.html`),
+        title: `${item.title} - Studi Kasus Portofolio | AKV`,
+        description: item.description || `${item.title} oleh studio kreatif AKV (Arah Karya Visual).`,
+        canonical: fullUrl,
+        alternates: { id: fullUrl, en: `${fullUrl}?locale=en` },
+        ogImage: imgUrl,
+        ogImageAlt: `${item.title} - Studi Kasus AKV Arah Karya Visual`,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CreativeWork',
+              '@id': `${fullUrl}#work`,
+              url: fullUrl,
+              name: item.title,
+              headline: item.title,
+              description: `${item.description} ${cs.result_id}`.trim(),
+              image: imgUrl,
+              genre: item.folder || item.category,
+              datePublished: item.year ? `${item.year}-01-01` : '2026-01-01',
+              inLanguage: 'id-ID',
+              creator: {
+                '@type': 'Organization',
+                '@id': `${cleanBase}/#organization`,
+                name: 'AKV - Arah Karya Visual',
+              },
+              about: cs.client_id,
+            },
+            {
+              '@type': 'BreadcrumbList',
+              '@id': `${fullUrl}#breadcrumb`,
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${cleanBase}/` },
+                { '@type': 'ListItem', position: 2, name: 'Portofolio', item: `${cleanBase}/portofolio` },
+                { '@type': 'ListItem', position: 3, name: item.title, item: fullUrl },
+              ],
+            },
+          ],
+        },
+        body: buildCaseStudyShell(item, cs),
+      }
+    })
+
   const routes = [
     {
       file: 'portofolio.html',
@@ -597,6 +674,13 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
       alternates: { id: `${cleanBase}/portofolio`, en: `${cleanBase}/portofolio?locale=en` },
       jsonLd: portfolioJsonLd,
       body: buildPortfolioShell(),
+    },
+    ...caseStudyRoutes,
+    {
+      file: 'portofolio-shell.html',
+      title: 'Studi Kasus Portofolio | AKV - Arah Karya Visual',
+      description: 'Detail studi kasus proyek desain, bumper video, UI/UX, dan dokumen dari studio kreatif AKV.',
+      body: '',
     },
     ...serviceRoutes,
     {

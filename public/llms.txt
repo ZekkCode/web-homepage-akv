@@ -1,6 +1,6 @@
 # AKV - Arah Karya Visual
 
-> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
+> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan 1.000+ proyek selesai untuk klien korporat, kampus, dan UMKM. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
 
 ## Halaman Utama
 - [Beranda AKV](https://akv.zakariamp.id/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
@@ -17,6 +17,16 @@
 - [Jasa Desain Logo Vektor & Panduan Identitas Brand](https://akv.zakariamp.id/layanan/jasa-logo-branding): Perancangan logo baru maupun redesain aset logo lama berbasis vektor presisi agar tetap tajam di ukuran foto profil kecil, stempel, kemasan, hingga spanduk panggung besar. (Mulai Rp 150rb, 3-5 hari kerja)
 - [Jasa Pembuatan Website & Desain UI/UX Aplikasi](https://akv.zakariamp.id/layanan/jasa-website-ui-ux): Landing page jualan UMKM, website portofolio profesional, hingga prototipe UI/UX Figma untuk dashboard pemilik usaha, sistem kasir POS, dan aplikasi belanja mobile. (Mulai Rp 350rb, 3-7 hari kerja)
 - [Jasa Pembuatan CV ATS, Tata Letak Dokumen & Slide PPT](https://akv.zakariamp.id/layanan/jasa-cv-ats-dokumen-ppt): Penataan CV satu kolom ramah mesin ATS (Indonesia & Inggris), CV kreatif dua kolom, tata letak proposal CSR perusahaan, buku pelatihan multi-bab, diagram riset Fishbone, hingga slide presentasi rapi. (Mulai Rp 50rb, 1-3 hari kerja)
+
+## Studi Kasus Portofolio Pilihan AKV
+- [Bumper Korporat PT Smelting x PT Kussan](https://akv.zakariamp.id/portofolio/bumper-korporat-pt-smelting-x-pt-kussan): Paket video bumper dan holding screen langsung lolos uji tayang operator LED 16:9 tanpa perlu penyesuaian ulang rasio serta selesai sebelum gladi bersih acara.
+- [Bumper Seminar BIOSYNC Universitas Udayana](https://akv.zakariamp.id/portofolio/bumper-seminar-biosync-universitas-udayana): Bumper pembuka dan visual layar selesai dalam 2 hari kerja termasuk 1 putaran revisi teks narasumber, siap diputar baik di auditorium maupun siaran daring.
+- [Film Animasi AI Edukasi Kerajaan Gigi](https://akv.zakariamp.id/portofolio/film-animasi-ai-edukasi-kerajaan-gigi): Tercipta film edukasi 4 menit beresolusi HD yang siap diputar di kelas, posyandu, maupun media sosial sebagai materi penyuluhan yang menarik perhatian anak.
+- [Video Reel Promosi Produk Everderm](https://akv.zakariamp.id/portofolio/video-reel-promosi-produk-everderm): Video promosi 9:16 langsung siap unggah ke Instagram Reels dan TikTok dengan pesan produk terbaca jelas bahkan saat ditonton tanpa suara.
+- [Peta 3D Isometrik Taman Botani Sukorambi](https://akv.zakariamp.id/portofolio/peta-3d-isometrik-taman-botani-sukorambi): Peta 3D beresolusi tinggi siap dicetak pada papan informasi besar, brosur lipat pengunjung, dan mudah dibaca di layar ponsel wisatawan.
+- [UI/UX Dashboard Analitik Pemilik Usaha](https://akv.zakariamp.id/portofolio/ui-ux-dashboard-analitik-pemilik-usaha): Prototipe antarmuka lengkap dengan komponen terstandar yang langsung dipakai sebagai acuan implementasi aplikasi kasir dan dashboard pemilik.
+- [Laporan Program CSR Korporat PT Zebra](https://akv.zakariamp.id/portofolio/laporan-program-csr-korporat-pt-zebra): Dokumen laporan & proposal CSR tampil siap cetak untuk jilid fisik sekaligus ringan dikirim secara digital ke mitra dan manajemen.
+- [CV Standar ATS Rapi Profesional](https://akv.zakariamp.id/portofolio/cv-standar-ats-rapi-profesional): Kandidat menerima CV ATS siap lamar dalam 1 hari kerja lengkap dengan file editable agar mudah disesuaikan tiap melamar lowongan baru.
 
 ## Panduan & Artikel Pilihan AKV
 - [Panduan Ukuran Layar LED, Rasio 16:9, & Durasi Ideal Bumper Acara](https://akv.zakariamp.id/panduan/panduan-ukuran-led-bumper-acara): Supaya bumper pembuka dan holding screen tidak gepeng atau terpotong di panggung, pahami rasio LED, durasi aman, serta format file yang dibutuhkan operator.
