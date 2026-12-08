@@ -23,6 +23,7 @@ export default function Landing() {
     locale,
   })
 
+  // Navbar & Hero langsung tampil di paint pertama; section bawah-lipatan di-stream segera setelah Hero tergambar
   const [navVisible, setNavVisible] = useState(true)
   const [portfolioModalOpen, setPortfolioModalOpen] = useState(false)
   const [mountBelowFold, setMountBelowFold] = useState(() => Boolean(window.location.hash))
@@ -40,7 +41,7 @@ export default function Landing() {
       setMountBelowFold(true)
     }
     const raf = window.requestAnimationFrame(() => {
-      window.setTimeout(trigger, 180)
+      window.setTimeout(trigger, 250)
     })
     window.addEventListener('scroll', trigger, { passive: true, once: true })
     window.addEventListener('pointerdown', trigger, { passive: true, once: true })
@@ -63,7 +64,7 @@ export default function Landing() {
       <main>
         <Hero onPhase={handleHeroPhase} />
         {mountBelowFold && (
-          <Suspense fallback={<div className="min-h-[40svh] bg-white" aria-hidden="true" />}>
+          <Suspense fallback={<div className="min-h-[100svh] bg-white" aria-hidden="true" />}>
             <LandingBelowFold onModalChange={setPortfolioModalOpen} />
           </Suspense>
         )}
@@ -78,7 +79,7 @@ export default function Landing() {
         <PromoPopup
           promos={promoPopups}
           locale={locale}
-          firstVisitDelayMs={45000}
+          firstVisitDelayMs={18000}
           suppressed={!navVisible || portfolioModalOpen}
         />
       </Suspense>

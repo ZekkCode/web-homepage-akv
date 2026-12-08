@@ -73,20 +73,22 @@ const strings = {
 
     // Nav links
     'navLinks': [
-      { label: 'Portofolio', href: '#portofolio' },
+      { label: 'Beranda', href: '#beranda' },
       { label: 'Layanan', href: '#layanan' },
-      { label: 'Tentang', href: '#tentang' },
       { label: 'Paket', href: '#paket' },
+      { label: 'Portofolio', href: '#portofolio' },
+      { label: 'Tentang Kami', href: '#tentang' },
       { label: 'FAQ', href: '#faq' },
+      { label: 'Kontak', href: '#kontak' },
     ],
 
     // Hero
-    'hero.eyebrow': '',
+    'hero.eyebrow': 'Studio Kreatif · Est 2023',
     'hero.headline1': 'Arahkan Konten,',
     'hero.headline2': 'Urus Visual.',
-    'hero.desc': 'Studio desain di Mojokerto sejak 2023. Kami mengerjakan desain grafis, bumper acara, video, CV, dokumen, dan website dari brief sampai file siap tayang.',
+    'hero.desc': 'AKV mengerjakan desain grafis, bumper acara, editing video, CV, dokumen, dan website dari brief awal sampai file siap pakai.',
     'hero.cta1': 'Mulai Proyek',
-    'hero.cta2': 'Lihat 33+ Karya',
+    'hero.cta2': 'Lihat Paket Harga',
     'hero.trust': ['Diskusi brief gratis', 'Revisi jelas', 'Harga di awal'],
     'hero.card1.title': 'Desain & Peta 3D',
     'hero.card1.desc': 'Poster, logo, kemasan & ilustrasi',
@@ -252,15 +254,15 @@ const strings = {
     ],
 
     // Process
-    'process.eyebrow': '',
-    'process.title': 'Lima Tahap Dari Brief Sampai File Final',
-    'process.desc': 'Setiap proyek berjalan berurutan supaya kamu tahu kapan pratinjau datang dan kapan file master siap dipakai.',
+    'process.eyebrow': 'Alur Kerja',
+    'process.title': 'Lima Tahap Pengerjaan',
+    'process.desc': 'Urutan kerja yang jelas supaya kamu tahu proyekmu sudah sampai tahap mana.',
     'process.steps': [
-      { step: 1, title: 'Diskusi & Brief', desc: 'Kirim kebutuhan, ukuran file, referensi, dan deadline lewat WhatsApp atau form order.' },
-      { step: 2, title: 'Konsep & Sketsa', desc: 'Kami susun arah warna, tipografi, dan alur visual sebelum masuk produksi penuh.' },
-      { step: 3, title: 'Produksi', desc: 'Desain, animasi, atau koding dikerjakan dengan kabar progres berkala.' },
-      { step: 4, title: 'Revisi', desc: 'Kamu cek pratinjau hasil, lalu kami rapikan bagian yang perlu disesuaikan.' },
-      { step: 5, title: 'File Final', desc: 'Setelah disetujui dan lunas, file resolusi tinggi langsung kami kirim siap tayang.' },
+      { num: '01', title: 'Diskusi & Brief', desc: 'Kirim kebutuhan, ukuran file, referensi, dan deadline lewat WhatsApp atau form order.' },
+      { num: '02', title: 'Konsep & Sketsa', desc: 'Kami susun arahan warna, tipografi, dan alur visual sebelum masuk eksekusi penuh.' },
+      { num: '03', title: 'Produksi', desc: 'Desain, animasi, atau koding dikerjakan dan progresnya kami kabari berkala.' },
+      { num: '04', title: 'Revisi', desc: 'Kamu cek pratinjau hasil, lalu kami rapikan bagian yang perlu disesuaikan.' },
+      { num: '05', title: 'File Final', desc: 'Setelah disetujui dan lunas, file resolusi tinggi langsung kami kirim siap pakai.' },
     ],
 
     // Why AKV
@@ -342,20 +344,22 @@ const strings = {
 
     // Nav links
     'navLinks': [
-      { label: 'Portfolio', href: '#portofolio' },
+      { label: 'Home', href: '#beranda' },
       { label: 'Services', href: '#layanan' },
-      { label: 'About', href: '#tentang' },
       { label: 'Pricing', href: '#paket' },
+      { label: 'Portfolio', href: '#portofolio' },
+      { label: 'About Us', href: '#tentang' },
       { label: 'FAQ', href: '#faq' },
+      { label: 'Contact', href: '#kontak' },
     ],
 
     // Hero
-    'hero.eyebrow': '',
+    'hero.eyebrow': 'Creative Studio · Est 2023',
     'hero.headline1': 'Direct Your Content,',
     'hero.headline2': 'We Handle the Visuals.',
-    'hero.desc': 'Mojokerto creative studio since 2023. We produce graphic design, stage bumpers, video edits, CVs, documents, and websites from initial brief to final files.',
+    'hero.desc': 'AKV handles graphic design, event bumpers, video editing, CVs, documents, and websites from initial brief to ready-to-use files.',
     'hero.cta1': 'Start Project',
-    'hero.cta2': 'Browse 33+ Works',
+    'hero.cta2': 'See Pricing',
     'hero.trust': ['Free brief chat', 'Clear revisions', 'Upfront pricing'],
     'hero.card1.title': 'Design & 3D Maps',
     'hero.card1.desc': 'Posters, logos, packaging & maps',
@@ -571,15 +575,15 @@ const strings = {
     ],
 
     // Process
-    'process.eyebrow': '',
-    'process.title': 'Five Steps From Brief to Final Files',
-    'process.desc': 'Every project follows one clear sequence so you know when previews arrive and when master files ship.',
+    'process.eyebrow': 'Workflow',
+    'process.title': 'Five Steps From Brief to Files',
+    'process.desc': 'A clear sequence so you always know what happens next.',
     'process.steps': [
-      { step: 1, title: 'Discussion & Brief', desc: 'Send your goals, dimensions, references, and deadline via WhatsApp or the order form.' },
-      { step: 2, title: 'Concept & Layout', desc: 'We map out colors, typography, and scene flow before full execution.' },
-      { step: 3, title: 'Production', desc: 'Design, animation, or code runs while we share regular progress updates.' },
-      { step: 4, title: 'Revision', desc: 'Review the draft and tell us what needs adjusting until it matches the brief.' },
-      { step: 5, title: 'Final Files', desc: 'Once approved and settled, we send high-resolution files ready to publish.' },
+      { num: '01', title: 'Discussion & Brief', desc: 'Send your goals, dimensions, references, and deadline via WhatsApp or the order form.' },
+      { num: '02', title: 'Concept & Layout', desc: 'We map out colors, typography, and scene flow before full execution.' },
+      { num: '03', title: 'Production', desc: 'Design, animation, or code runs while we share regular progress updates.' },
+      { num: '04', title: 'Revision', desc: 'Review the draft and tell us what needs adjusting until it matches the brief.' },
+      { num: '05', title: 'Final Files', desc: 'Once approved and settled, we send high-resolution files ready to publish.' },
     ],
 
     // Why AKV

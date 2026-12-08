@@ -112,10 +112,10 @@ function buildHomeShell() {
     .map((f) => `<div><h3>${escHtml(f.question)}</h3><p>${escHtml(f.answer)}</p></div>`)
     .join('')
 
-  return `<header style="background:#F4F8FF;padding:16px 20px">
-  <nav style="max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px">
+  return `<header style="border-bottom:1px solid #DCEBFF;background:#fff;padding:12px 20px">
+  <nav style="max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px">
     <a href="/"><img src="/assets/logo-akv-sm.webp" alt="Logo AKV, Arah Karya Visual" width="120" height="71" style="height:36px;width:auto" /></a>
-    <div style="display:flex;flex-wrap:wrap;gap:20px;font-size:15px;font-weight:600">
+    <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;font-weight:600">
       <a href="/layanan/jasa-desain-bumper-acara" style="color:#0D1B3D;text-decoration:none">Bumper Acara</a>
       <a href="/layanan/jasa-desain-grafis-poster" style="color:#0D1B3D;text-decoration:none">Desain Grafis</a>
       <a href="/layanan/jasa-website-ui-ux" style="color:#0D1B3D;text-decoration:none">Website &amp; UI/UX</a>
@@ -125,14 +125,15 @@ function buildHomeShell() {
     </div>
   </nav>
 </header>
-<main style="background:#F4F8FF;color:#0D1B3D;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
-  <section style="max-width:1280px;margin:0 auto;padding:64px 20px 56px;display:grid;gap:28px;align-items:center">
-    <h1 style="font-size:64px;line-height:1.04;font-weight:800;margin:0;letter-spacing:-0.03em">Arahkan Konten,<br />Urus Visual.</h1>
-    <p style="max-width:540px;font-size:17px;line-height:1.6;color:#12275E;margin:0">Studio desain di Mojokerto sejak 2023. Kami mengerjakan desain grafis, bumper acara, video, CV, dokumen, dan website dari brief sampai file siap tayang.</p>
-    <img src="/assets/portfolio/bumper-pt-smelting.webp" alt="Bumper panggung korporat PT Smelting x PT Kussan karya AKV" width="800" height="600" fetchpriority="high" style="max-width:560px;width:100%;height:auto;border-radius:12px" />
-    <div style="display:flex;flex-wrap:wrap;gap:14px">
-      <a href="/order-bumper" style="background:#0B5CFF;color:#fff;padding:12px 26px;border-radius:999px;font-weight:700;text-decoration:none">Form Order Bumper</a>
-      <a href="/portofolio" style="background:#DCEBFF;color:#0D1B3D;padding:12px 26px;border-radius:999px;font-weight:700;text-decoration:none">Lihat ${portfolioItems.length}+ Portofolio</a>
+<main style="background:linear-gradient(180deg,#FFFFFF 0%,#F4F8FF 62%,#DCEBFF 100%);color:#0D1B3D;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
+  <section style="max-width:1160px;margin:0 auto;padding:56px 20px 48px;display:grid;gap:24px;align-items:center">
+    <p style="display:inline-block;width:fit-content;padding:4px 14px;border-radius:999px;background:#DCEBFF;color:#0B5CFF;font-size:12px;font-weight:700">Studio Kreatif · Est 2023</p>
+    <h1 style="font-size:40px;line-height:1.08;font-weight:800;margin:0">Arahkan Konten, <span style="color:#0B5CFF">Urus Visual.</span></h1>
+    <p style="max-width:520px;font-size:16px;line-height:1.6;color:#12275E;margin:0">AKV mengerjakan desain grafis, bumper acara, editing video, CV, dokumen, dan website dari brief awal sampai file siap pakai.</p>
+    <img src="/assets/pegi-present-sm.webp" srcset="/assets/pegi-present-sm.webp 480w, /assets/pegi-present.webp 900w" sizes="(max-width: 640px) 225px, 235px" alt="Pegi, maskot AKV, mempresentasikan layanan AKV" width="480" height="901" fetchpriority="high" style="width:225px;height:auto" />
+    <div style="display:flex;flex-wrap:wrap;gap:12px">
+      <a href="/order-bumper" style="background:#0B5CFF;color:#fff;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">Form Order Bumper</a>
+      <a href="/portofolio" style="background:#fff;color:#0D1B3D;border:2px solid #DCEBFF;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">Lihat ${portfolioItems.length}+ Portofolio</a>
     </div>
   </section>
   <section style="max-width:1160px;margin:0 auto;padding:24px 20px">

@@ -15,11 +15,13 @@ export const contact = {
 }
 
 export const navLinks = [
-  { label: 'Portofolio', href: '#portofolio' },
+  { label: 'Beranda', href: '#beranda' },
   { label: 'Layanan', href: '#layanan' },
-  { label: 'Tentang', href: '#tentang' },
   { label: 'Paket', href: '#paket' },
+  { label: 'Portofolio', href: '#portofolio' },
+  { label: 'Tentang Kami', href: '#tentang' },
   { label: 'FAQ', href: '#faq' },
+  { label: 'Kontak', href: '#kontak' },
 ]
 
 export const services = [
@@ -612,27 +614,27 @@ export const portfolioItems = [
 
 export const processSteps = [
   {
-    step: 1,
+    num: '01',
     title: 'Diskusi dan Brief',
     desc: 'Ceritakan kebutuhan dan tujuanmu, kami dengarkan dan catat detailnya.',
   },
   {
-    step: 2,
+    num: '02',
     title: 'Riset dan Konsep',
     desc: 'Kami riset referensi dan susun arah visual yang paling pas.',
   },
   {
-    step: 3,
+    num: '03',
     title: 'Proses Visual',
     desc: 'Eksekusi desain dimulai, progres selalu kami komunikasikan.',
   },
   {
-    step: 4,
+    num: '04',
     title: 'Revisi',
     desc: 'Masukanmu kami rapikan sampai hasilnya benar-benar sesuai.',
   },
   {
-    step: 5,
+    num: '05',
     title: 'Final dan Delivery',
     desc: 'File final dikirim lengkap dengan format yang siap dipakai.',
   },

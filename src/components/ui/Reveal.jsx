@@ -1,15 +1,15 @@
 import { motion, useReducedMotion } from 'framer-motion'
 
 /**
- * Scroll-triggered reveal (rise + gentle settle), tetap tampil permanen (once: true)
- * dan tidak pernah menyembunyikan konten menjadi ruang kosong saat scroll cepat.
- * Respects prefers-reduced-motion.
+ * Scroll-triggered reveal (fade + rise), hidup dua arah:
+ * animasi diputar ulang saat elemen masuk viewport lagi (scroll naik/turun).
+ * Respects prefers-reduced-motion: konten langsung tampil tanpa animasi.
  */
 export default function Reveal({
   children,
   delay = 0,
-  y = 14,
-  once = true,
+  y = 28,
+  once = false,
   className = '',
   as = 'div',
 }) {
@@ -24,10 +24,10 @@ export default function Reveal({
   return (
     <MotionTag
       className={className}
-      initial={{ opacity: 0.25, y }}
+      initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once, amount: 0 }}
-      transition={{ duration: 0.38, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once, margin: '-60px' }}
+      transition={{ duration: 0.55, delay, ease: [0.22, 0.65, 0.3, 1] }}
     >
       {children}
     </MotionTag>

@@ -63,7 +63,7 @@ export default function PenCursor() {
   return (
     <div ref={ref} aria-hidden="true" className="pen-cursor-el">
       <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-        <g>
+        <g filter="drop-shadow(1px 2px 3px rgba(13, 27, 61, 0.45))">
           {/* Main Pen Stylus Shaft */}
           <path
             d="M 1.5 1.5 L 11 5 C 13.5 7.5 16 10 16 10 L 26.5 20.5 C 28.5 22.5 28.5 25 26.5 27 C 24.5 29 22 29 20 27 L 9.5 16.5 C 9.5 16 7 13.5 4.5 11 Z"

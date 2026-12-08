@@ -1,134 +1,161 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import SectionHeading from './ui/SectionHeading.jsx'
+import Icon from './ui/Icon.jsx'
 import { useContent, waLink } from '../data/store.js'
 import { useLocale, t } from '../data/i18n.js'
 
 export default function Pricing() {
   const { pricingPackages: adminPackages } = useContent()
   const locale = useLocale()
-  const isEn = locale === 'en'
   const reduce = useReducedMotion()
 
-  const packages = isEn ? t(locale, 'pricing.items') : adminPackages
+  const packages = locale === 'id' ? adminPackages : t(locale, 'pricing.items')
   const waPrefix = t(locale, 'pricing.waPrefix')
 
   return (
     <section
       id="paket"
-      className="bg-white py-20 sm:py-28 lg:py-32"
+      className="relative overflow-hidden bg-white py-14 sm:py-20 md:py-28"
       aria-labelledby="paket-heading"
     >
-      <div className="container-akv">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeading
-            title={<span id="paket-heading">{t(locale, 'pricing.title')}</span>}
-            desc={t(locale, 'pricing.desc')}
-          />
+      <div className="container-akv relative z-10">
+        <SectionHeading
+          eyebrow={t(locale, 'pricing.eyebrow')}
+          title={<span id="paket-heading">{t(locale, 'pricing.title')}</span>}
+          desc={t(locale, 'pricing.desc')}
+        />
 
-          <div className="max-w-[40ch] lg:text-right">
-            <p className="text-sm leading-relaxed text-akv-navy/75">
-              {t(locale, 'pricing.note')}{' '}
-              <Link
-                to={isEn ? '/syarat-ketentuan?locale=en' : '/syarat-ketentuan'}
-                className="font-bold text-akv-royal underline-offset-4 hover:text-akv-blue hover:underline"
-              >
-                {isEn ? 'Terms of Order' : 'Syarat & Ketentuan'}
-              </Link>
-              .
-            </p>
-            <a
-              href={waLink(t(locale, 'pricing.waCustom'))}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-block text-sm font-extrabold text-akv-navy transition-colors duration-150 hover:text-akv-blue hover:underline"
-            >
-              {t(locale, 'pricing.customBtn')}
-            </a>
-          </div>
-        </div>
-
-        {/* 3-band horizontal studio tier comparison (distinct from vertical card grids) */}
-        <div className="mt-10 space-y-4 lg:mt-14">
+        <div className="grid gap-5 lg:grid-cols-3 lg:items-stretch lg:gap-6">
           {packages.map((pkg, i) => {
             const featured = Boolean(pkg.featured)
-            const suffix = isEn
-              ? 'Can we discuss my project requirements?'
-              : 'Boleh diskusi kebutuhan proyek saya?'
+            const suffix =
+              locale === 'en'
+                ? 'Can we discuss my project requirements?'
+                : 'Boleh diskusi kebutuhan proyek saya?'
             const msg = `${waPrefix} "${pkg.name}" (${pkg.price}). ${suffix}`
-            const leadDesc = pkg.badge ? `${pkg.badge}. ${pkg.desc}` : pkg.desc
-
             return (
               <motion.article
                 key={`${pkg.name}-${i}`}
-                initial={reduce ? false : { opacity: 0.25, y: 14 }}
+                initial={reduce ? false : { opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0 }}
+                viewport={{ once: false, margin: '-40px' }}
                 transition={{
-                  duration: 0.36,
-                  delay: reduce ? 0 : i * 0.05,
-                  ease: [0.22, 1, 0.36, 1],
+                  duration: 0.45,
+                  delay: reduce ? 0 : i * 0.09,
+                  ease: [0.22, 0.65, 0.3, 1],
                 }}
-                className={`grid gap-6 rounded-2xl p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-8 ${
-                  featured ? 'bg-akv-navy text-white' : 'bg-akv-pale text-akv-navy'
+                className={`relative flex flex-col rounded-feature border-2 p-6 transition-all duration-200 sm:p-7 ${
+                  featured
+                    ? 'border-akv-blue bg-akv-navy text-white shadow-panel lg:-translate-y-2'
+                    : 'border-akv-navy/10 bg-akv-pale/60 text-akv-navy shadow-card hover:border-akv-blue/40 hover:bg-white hover:shadow-card-hover'
                 }`}
               >
-                {/* Left: tier name + audience/scope */}
-                <div className="lg:col-span-4">
-                  <h3 className={`text-xl font-extrabold leading-snug ${featured ? 'text-white' : 'text-akv-navy'}`}>
-                    {pkg.name}
-                  </h3>
-                  <p className={`mt-2 max-w-[38ch] text-base leading-relaxed ${featured ? 'text-white/85' : 'text-akv-navy/80'}`}>
-                    {leadDesc}
-                  </p>
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-block rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] ${
+                      featured
+                        ? 'bg-akv-blue text-white'
+                        : 'bg-akv-light text-akv-blue'
+                    }`}
+                  >
+                    {pkg.badge || pkg.name}
+                  </span>
                 </div>
 
-                {/* Center: plain typographic deliverables (zero repeated check SVGs) */}
-                <ul
-                  className={`grid list-disc gap-x-6 gap-y-2 pl-5 text-base leading-snug sm:grid-cols-2 lg:col-span-5 ${
-                    featured
-                      ? 'text-white/90 marker:text-akv-sky'
-                      : 'text-akv-navy/85 marker:text-akv-royal'
+                <h3
+                  className={`mt-4 text-xl font-extrabold sm:text-2xl ${
+                    featured ? 'text-white' : 'text-akv-navy'
                   }`}
                 >
+                  {pkg.name}
+                </h3>
+
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span
+                    className={`text-2xl font-extrabold tabular-nums tracking-tight sm:text-3xl ${
+                      featured ? 'text-akv-sky' : 'text-akv-blue'
+                    }`}
+                  >
+                    {pkg.price}
+                  </span>
+                  {pkg.unit && (
+                    <span
+                      className={`text-xs font-semibold ${
+                        featured ? 'text-white/60' : 'text-akv-navy/50'
+                      }`}
+                    >
+                      / {pkg.unit}
+                    </span>
+                  )}
+                </div>
+
+                <p
+                  className={`mt-3 text-sm leading-relaxed ${
+                    featured ? 'text-white/75' : 'text-akv-navy/70'
+                  }`}
+                >
+                  {pkg.desc}
+                </p>
+
+                <ul className="mt-6 flex-1 space-y-2.5 border-t pt-5 text-sm leading-snug border-current/10">
                   {(pkg.features || []).map((feat, idx) => (
-                    <li key={idx}>{feat}</li>
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                          featured
+                            ? 'bg-akv-blue/30 text-akv-sky'
+                            : 'bg-akv-light text-akv-blue'
+                        }`}
+                      >
+                        <Icon name="check" size={12} strokeWidth={2.6} />
+                      </span>
+                      <span className={featured ? 'text-white/85' : 'text-akv-navy/80'}>
+                        {feat}
+                      </span>
+                    </li>
                   ))}
                 </ul>
 
-                {/* Right: price + primary action */}
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:col-span-3 lg:flex-col lg:items-end lg:text-right">
-                  <div>
-                    <p
-                      className={`text-xl font-extrabold tabular-nums ${
-                        featured ? 'text-white' : 'text-akv-royal'
-                      }`}
-                    >
-                      {pkg.price}
-                    </p>
-                    {pkg.unit && (
-                      <p className={`mt-0.5 text-sm font-medium ${featured ? 'text-white/75' : 'text-akv-navy/65'}`}>
-                        / {pkg.unit}
-                      </p>
-                    )}
-                  </div>
-
-                  <a
-                    href={waLink(msg)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex min-h-[46px] items-center justify-center rounded-full px-6 py-3 text-base font-bold transition-colors transition-transform duration-150 active:scale-[0.97] ${
-                      featured
-                        ? 'bg-akv-blue text-white hover:bg-white hover:text-akv-navy'
-                        : 'bg-akv-navy text-white hover:bg-akv-blue'
-                    }`}
-                  >
-                    {pkg.ctaLabel || (isEn ? 'Choose Package' : 'Pilih Paket')}
-                  </a>
-                </div>
+                <a
+                  href={waLink(msg)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${
+                    featured
+                      ? 'bg-akv-blue text-white shadow-card hover:bg-white hover:text-akv-navy'
+                      : 'bg-akv-navy text-white shadow-card hover:bg-akv-blue'
+                  }`}
+                >
+                  {pkg.ctaLabel || (locale === 'en' ? 'Choose Package' : 'Pilih Paket')}
+                  <Icon name="arrowRight" size={16} />
+                </a>
               </motion.article>
             )
           })}
+        </div>
+
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-card border-2 border-akv-navy/10 bg-akv-pale/70 px-5 py-4 text-center sm:flex-row sm:text-left">
+          <p className="text-xs font-medium leading-relaxed text-akv-navy/70 sm:text-sm">
+            {t(locale, 'pricing.note')}{' '}
+            <Link
+              to={locale === 'en' ? '/syarat-ketentuan?locale=en' : '/syarat-ketentuan'}
+              className="font-bold text-akv-blue underline-offset-4 hover:underline"
+            >
+              {locale === 'en' ? 'Read Terms of Order' : 'Lihat Syarat & Ketentuan'}
+            </Link>
+            .
+          </p>
+          <a
+            href={waLink(t(locale, 'pricing.waCustom'))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-extrabold text-akv-blue underline-offset-4 transition-colors hover:text-akv-royal hover:underline sm:text-sm"
+          >
+            {t(locale, 'pricing.customBtn')}
+            <Icon name="arrowRight" size={15} />
+          </a>
         </div>
       </div>
     </section>
