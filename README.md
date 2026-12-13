@@ -4,6 +4,10 @@ Website resmi **AKV (Arah Karya Visual)** di **[akv.zakariamp.id](https://akv.za
 
 **Tagline:** Arahkan Konten, Urus Visual. · EST 2023
 
+## English Summary
+
+Arah Karya Visual is a registered creative studio, and this repository contains its official website, live at [akv.zakariamp.id](https://akv.zakariamp.id). The platform presents the studio's portfolio, services, and pricing to prospective clients, with a Supabase-powered admin CMS for managing content. It is built with React, Supabase, and Tailwind CSS.
+
 ## Fitur Utama
 
 - **Landing Page Siap Jualan:** Hero interaktif (intro cepat ~1.5s, sekali per sesi), sekuens brand scroll-scrub (desktop) & showcase kompak (mobile), 8 Layanan dengan estimasi harga & tombol order WA langsung, 3 Paket Harga Utama, Portofolio dengan filter kategori & Modal Detail, Proses Kerja, Testimoni, FAQ Accordion, serta Floating WhatsApp CTA.
@@ -53,3 +57,9 @@ R2_PUBLIC_URL=https://cdn.akv.zakariamp.id
 ## Setup Database Supabase
 
 Jalankan isi [supabase/setup.sql](supabase/setup.sql) di **Supabase Dashboard → SQL Editor**. Script bersifat idempoten (aman dijalankan ulang) dan membuat 7 tabel, fungsi whitelist `public.is_akv_admin()`, RLS policies, serta seed data awal. Pastikan **Allow new users to sign up** di Supabase Auth dimatikan (OFF) agar hanya akun admin yang terdaftar yang bisa login.
+
+---
+
+## License
+
+All Rights Reserved — see [LICENSE](./LICENSE). This repository is shared for portfolio viewing and evaluation only; copying, modification, distribution, sublicensing, selling, redeployment, use of its design, assets, brand, or content for another business, or any commercial use requires prior written permission from Arah Karya Visual.
