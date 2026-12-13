@@ -116,13 +116,28 @@ export function checkSameOrigin(request) {
       '127.0.0.1',
     ])
 
+    // Tambahkan hanya hostname deployment proyek Vercel ini sendiri (bukan wildcard *.vercel.app)
+    for (const envHost of [
+      process.env.VERCEL_URL,
+      process.env.VERCEL_BRANCH_URL,
+      process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    ]) {
+      const clean = String(envHost || '')
+        .trim()
+        .replace(/^https?:\/\//i, '')
+        .split('/')[0]
+        .split(':')[0]
+        .toLowerCase()
+      if (clean) allowedHosts.add(clean)
+    }
+
     const extraOrigins = (process.env.ALLOWED_ORIGINS || '')
       .split(',')
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean)
     for (const h of extraOrigins) allowedHosts.add(h)
 
-    if (allowedHosts.has(originHost) || originHost.endsWith('.vercel.app') || originHost.endsWith('.pages.dev')) {
+    if (allowedHosts.has(originHost)) {
       return { ok: true }
     }
 

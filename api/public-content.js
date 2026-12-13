@@ -138,7 +138,7 @@ export async function GET(request) {
         data: cachedFresh.data,
       },
       200,
-      { ...CDN_OK_HEADERS, 'X-AKV-Shield': 'runtime-hit', ...rl.headers }
+      { ...CDN_OK_HEADERS, 'X-AKV-Shield': 'runtime-hit' }
     )
   }
 
@@ -158,7 +158,6 @@ export async function GET(request) {
       {
         ...CDN_DEGRADED_HEADERS,
         'X-AKV-Shield': supabaseCircuit.isOpen() ? 'circuit-open' : 'unconfigured',
-        ...rl.headers,
       }
     )
   }
@@ -189,7 +188,7 @@ export async function GET(request) {
         data,
       },
       200,
-      { ...CDN_OK_HEADERS, 'X-AKV-Shield': 'origin-fresh', ...rl.headers }
+      { ...CDN_OK_HEADERS, 'X-AKV-Shield': 'origin-fresh' }
     )
   } catch (err) {
     supabaseCircuit.recordFailure(err?.message || String(err))
@@ -204,7 +203,7 @@ export async function GET(request) {
         data: stale?.data || {},
       },
       200,
-      { ...CDN_DEGRADED_HEADERS, 'X-AKV-Shield': 'stale-fallback', ...rl.headers }
+      { ...CDN_DEGRADED_HEADERS, 'X-AKV-Shield': 'stale-fallback' }
     )
   }
 }

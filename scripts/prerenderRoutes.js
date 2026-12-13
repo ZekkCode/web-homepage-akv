@@ -693,6 +693,7 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
       file: 'portofolio-shell.html',
       title: 'Studi Kasus Portofolio | AKV - Arah Karya Visual',
       description: 'Detail studi kasus proyek desain, bumper video, UI/UX, dan dokumen dari studio kreatif AKV.',
+      robots: 'noindex, nofollow',
       body: '',
     },
     ...serviceRoutes,
@@ -711,6 +712,7 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp
       file: 'panduan-shell.html',
       title: 'Panduan & Artikel | AKV - Arah Karya Visual',
       description: 'Panduan kreatif dan teknis dari tim studio AKV (Arah Karya Visual).',
+      robots: 'noindex, nofollow',
       body: '',
     },
     {
