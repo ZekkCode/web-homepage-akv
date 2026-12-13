@@ -122,9 +122,11 @@ export default function InvoicePage() {
   }
 
   const quote = parseRupiahInput(order?.quote_amount)
+  const discount = Math.min(quote, parseRupiahInput(order?.discount_amount))
+  const netTotal = Math.max(0, quote - discount)
   const payStatus = order?.payment_status || 'unpaid'
-  const paid = payStatus === 'paid' && quote > 0 ? quote : parseRupiahInput(order?.dp_amount)
-  const balance = Math.max(0, quote - paid)
+  const paid = payStatus === 'paid' && netTotal > 0 ? netTotal : parseRupiahInput(order?.dp_amount)
+  const balance = Math.max(0, netTotal - paid)
   const payMeta = getPaymentStatusMeta(payStatus)
   const orderService = getOrderService(order?.service_type)
   const stageObj =
@@ -142,8 +144,8 @@ export default function InvoicePage() {
 
   const waConfirmMessage = order
     ? isEn
-      ? `Hi AKV! I received ${payMeta.docTitleEn} ${invNumber} for order ${order.order_code} (${order.event_name}). Total: ${formatRupiah(quote)}, Paid: ${formatRupiah(paid)}, Balance: ${formatRupiah(balance)}. Please share official payment instructions.`
-      : `Halo AKV! Saya sudah melihat ${payMeta.docTitleId} ${invNumber} untuk order ${order.order_code} (${order.event_name}). Total: ${formatRupiah(quote)}, Terbayar/DP: ${formatRupiah(paid)}, Sisa: ${formatRupiah(balance)}. Mohon info instruksi pembayarannya ya kak.`
+      ? `Hi AKV! I received ${payMeta.docTitleEn} ${invNumber} for order ${order.order_code} (${order.event_name}). Total: ${formatRupiah(netTotal)}, Paid: ${formatRupiah(paid)}, Balance: ${formatRupiah(balance)}. Please share official payment instructions.`
+      : `Halo AKV! Saya sudah melihat ${payMeta.docTitleId} ${invNumber} untuk order ${order.order_code} (${order.event_name}). Total: ${formatRupiah(netTotal)}, Terbayar/DP: ${formatRupiah(paid)}, Sisa: ${formatRupiah(balance)}. Mohon info instruksi pembayarannya ya kak.`
     : isEn
       ? `Hi AKV! I need help accessing the invoice for order code ${cleanCode || '-'}.`
       : `Halo AKV! Saya butuh bantuan membuka invoice untuk kode order ${cleanCode || '-'}.`
@@ -486,12 +488,45 @@ export default function InvoicePage() {
                       <dl className="space-y-2.5 text-sm">
                         <div className="flex items-center justify-between gap-3">
                           <dt className="text-xs font-semibold text-akv-navy/70">
-                            {isEn ? 'Total Project Fee' : 'Total Harga'}
+                            {discount > 0
+                              ? isEn
+                                ? 'Subtotal'
+                                : 'Subtotal Layanan'
+                              : isEn
+                                ? 'Total Project Fee'
+                                : 'Total Harga'}
                           </dt>
                           <dd className="font-bold tabular-nums text-akv-navy">
                             {formatRupiah(quote)}
                           </dd>
                         </div>
+                        {discount > 0 && (
+                          <>
+                            <div className="flex items-center justify-between gap-3">
+                              <dt className="text-xs font-semibold text-akv-blue">
+                                {isEn ? 'Promo Voucher' : 'Diskon Voucher'}
+                                {order.voucher_code ? ` (${order.voucher_code})` : ''}
+                              </dt>
+                              <dd
+                                data-testid="invoice-discount-amount"
+                                className="font-extrabold tabular-nums text-akv-blue"
+                              >
+                                - {formatRupiah(discount)}
+                              </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3 border-t border-akv-navy/8 pt-2">
+                              <dt className="text-xs font-bold text-akv-navy">
+                                {isEn ? 'Net Total' : 'Total Tagihan'}
+                              </dt>
+                              <dd
+                                data-testid="invoice-net-amount"
+                                className="font-extrabold tabular-nums text-akv-navy"
+                              >
+                                {formatRupiah(netTotal)}
+                              </dd>
+                            </div>
+                          </>
+                        )}
                         <div className="flex items-center justify-between gap-3">
                           <dt className="text-xs font-semibold text-akv-navy/70">
                             {isEn ? 'Paid / Deposit (DP)' : 'Sudah Dibayar / DP'}
@@ -511,13 +546,13 @@ export default function InvoicePage() {
                             <dd
                               data-testid="invoice-balance-amount"
                               className={`text-lg font-extrabold tabular-nums ${
-                                balance === 0 && quote > 0 ? 'text-akv-blue' : 'text-akv-navy'
+                                balance === 0 && netTotal > 0 ? 'text-akv-blue' : 'text-akv-navy'
                               }`}
                             >
                               {formatRupiah(balance)}
                             </dd>
                           </div>
-                          {balance === 0 && quote > 0 && (
+                          {balance === 0 && netTotal > 0 && (
                             <p className="mt-1 text-right text-[11px] font-extrabold uppercase tracking-wider text-akv-blue">
                               {isEn ? 'Settled in Full' : 'Lunas 100%'}
                             </p>

@@ -27,7 +27,7 @@ export default function TapeDivider({ className = '' }) {
       className={`relative overflow-hidden h-20 sm:h-28 md:h-32 ${className}`}
       aria-hidden="true"
     >
-      {/* tape 1: miring ke kanan — akv-blue */}
+      {/* tape 1: miring ke kanan - akv-blue */}
       <div
         className={`${tapeBase} ${h} ${w} top-1/2 -translate-y-[75%] -rotate-2`}
         style={{
@@ -38,7 +38,7 @@ export default function TapeDivider({ className = '' }) {
       >
         <span className={tapeText}>{repeated}</span>
       </div>
-      {/* tape 2: miring ke kiri — akv-navy */}
+      {/* tape 2: miring ke kiri - akv-navy */}
       <div
         className={`${tapeBase} ${h} ${w} top-1/2 -translate-y-[25%] rotate-2`}
         style={{

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 
 /**
  * Kursor custom berbentuk pen digital (stylus).
- * - Hanya aktif di perangkat pointer presisi (mouse) — di layar sentuh
+ * - Hanya aktif di perangkat pointer presisi (mouse) - di layar sentuh
  *   dan saat prefers-reduced-motion kursor bawaan tetap dipakai.
  * - Membesar saat hover elemen interaktif, "menekan" saat klik.
  * - Ujung pena = titik klik (hotspot di kiri-atas SVG 0,0).

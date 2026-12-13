@@ -77,7 +77,7 @@ function replaceMetaBlock(html, { title, description, canonical, alternates, rob
   }
 
   if (jsonLd) {
-    const serialized = JSON.stringify(jsonLd).replace(/<\/script>/gi, '<\\/script>')
+    const serialized = JSON.stringify(jsonLd).replace(/</g, '\\u003c')
     out = out.replace(
       /<script\s+id="structured-data"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
       `<script id="structured-data" type="application/ld+json">${serialized}</script>`

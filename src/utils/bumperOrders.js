@@ -383,6 +383,8 @@ export function toPublicOrderView(row) {
     admin_notes: row.admin_notes || '',
     admin_reply: row.admin_reply || '',
     quote_amount: parseRupiahInput(row.quote_amount),
+    voucher_code: String(row.voucher_code || '').trim().toUpperCase(),
+    discount_amount: parseRupiahInput(row.discount_amount),
     dp_amount: parseRupiahInput(row.dp_amount),
     payment_status: PAYMENT_STATUS_META[row.payment_status] ? row.payment_status : 'unpaid',
     invoice_note: row.invoice_note || '',
@@ -611,6 +613,8 @@ export async function createPublicBumperOrder(form) {
     admin_notes: 'Brief diterima. Silakan lanjut kirim ringkasan brief & konfirmasi DP melalui tombol WhatsApp agar segera masuk antrean produksi.',
     admin_reply: '',
     quote_amount: 0,
+    voucher_code: '',
+    discount_amount: 0,
     dp_amount: 0,
     payment_status: 'unpaid',
     invoice_note: '',
@@ -800,6 +804,8 @@ export async function adminCreateManualOrder(form) {
     admin_notes: String(form.admin_notes || '').trim(),
     admin_reply: String(form.admin_reply || '').trim(),
     quote_amount: parseRupiahInput(form.quote_amount),
+    voucher_code: String(form.voucher_code || '').trim().toUpperCase(),
+    discount_amount: parseRupiahInput(form.discount_amount),
     dp_amount: parseRupiahInput(form.dp_amount),
     payment_status: PAYMENT_STATUS_META[form.payment_status] ? form.payment_status : 'unpaid',
     invoice_note: String(form.invoice_note || '').trim(),
@@ -865,9 +871,12 @@ export async function adminCreateManualOrder(form) {
 export async function adminUpdateBumperOrder(order) {
   const updatedAt = new Date().toISOString()
   const quoteAmount = parseRupiahInput(order.quote_amount)
+  const voucherCode = String(order.voucher_code || '').trim().toUpperCase()
+  const discountAmount = Math.min(quoteAmount, parseRupiahInput(order.discount_amount))
+  const netAmount = Math.max(0, quoteAmount - discountAmount)
   const rawDp = parseRupiahInput(order.dp_amount)
   const paymentStatus = PAYMENT_STATUS_META[order.payment_status] ? order.payment_status : 'unpaid'
-  const dpAmount = paymentStatus === 'paid' && quoteAmount > 0 ? quoteAmount : rawDp
+  const dpAmount = paymentStatus === 'paid' && netAmount > 0 ? netAmount : rawDp
   const invoiceToken = String(order.invoice_token || '').trim() || generateInvoiceToken()
 
   const basePatch = {
@@ -885,6 +894,8 @@ export async function adminUpdateBumperOrder(order) {
     ...basePatch,
     service_type: resolveOrderServiceKey(order.service_type || 'bumper'),
     quote_amount: quoteAmount,
+    voucher_code: voucherCode,
+    discount_amount: discountAmount,
     dp_amount: dpAmount,
     payment_status: paymentStatus,
     invoice_note: String(order.invoice_note || '').trim(),
@@ -966,13 +977,17 @@ export async function adminTestOrderNotifications() {
   }
 }
 
-function escapeCsvCell(val) {
-  const s = String(val ?? '').replace(/\r?\n/g, ' ')
+export function escapeCsvCell(val) {
+  let s = String(val ?? '').replace(/\r?\n/g, ' ')
+  // Proteksi CSV Formula Injection (CWE-1236) terhadap awalan =, +, -, @, tab, CR
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`
+  }
   return `"${s.replace(/"/g, '""')}"`
 }
 
 /**
- * Ekspor seluruh arsip order ke file CSV ramah Microsoft Excel (UTF-8 BOM, nomor WA aman tidak menjadi notasi ilmiah).
+ * Ekspor seluruh arsip order ke file CSV ramah Microsoft Excel (UTF-8 BOM, proteksi anti CSV Injection).
  */
 export function exportOrdersToCsv(orders = []) {
   const headers = [
@@ -992,7 +1007,10 @@ export function exportOrdersToCsv(orders = []) {
     'Gaya Visual',
     'Tahap Progres',
     'Estimasi Selesai',
-    'Total Harga (Rp)',
+    'Subtotal Harga (Rp)',
+    'Kode Voucher',
+    'Diskon Voucher (Rp)',
+    'Total Netto (Rp)',
     'DP / Terbayar (Rp)',
     'Sisa Tagihan (Rp)',
     'Status Bayar',
@@ -1008,10 +1026,13 @@ export function exportOrdersToCsv(orders = []) {
     const stage = BUMPER_STAGES.find((s) => s.step === Number(ord.stage_step)) || BUMPER_STAGES[0]
     const svc = getOrderService(ord.service_type)
     const quote = parseRupiahInput(ord.quote_amount)
-    const paid = ord.payment_status === 'paid' && quote > 0 ? quote : parseRupiahInput(ord.dp_amount)
-    const balance = Math.max(0, quote - paid)
+    const discount = Math.min(quote, parseRupiahInput(ord.discount_amount))
+    const netTotal = Math.max(0, quote - discount)
+    const paid = ord.payment_status === 'paid' && netTotal > 0 ? netTotal : parseRupiahInput(ord.dp_amount)
+    const balance = Math.max(0, netTotal - paid)
     const payMeta = getPaymentStatusMeta(ord.payment_status)
-    const waText = ord.buyer_whatsapp ? `="${String(ord.buyer_whatsapp).replace(/"/g, '')}"` : ''
+    const waDigits = String(ord.buyer_whatsapp || '').replace(/\D/g, '')
+    const waText = waDigits ? `="${waDigits}"` : ''
 
     return [
       escapeCsvCell(ord.order_code),
@@ -1031,6 +1052,9 @@ export function exportOrdersToCsv(orders = []) {
       escapeCsvCell(`${stage.step}/6 - ${stage.labelId}`),
       escapeCsvCell(ord.estimated_finish),
       quote,
+      escapeCsvCell(ord.voucher_code || ''),
+      discount,
+      netTotal,
       paid,
       balance,
       escapeCsvCell(payMeta.labelId),
@@ -1200,8 +1224,10 @@ export function buildAdminWaUpdateLink(order, trackingUrl) {
 export function buildAdminWaInvoiceLink(order, invoiceUrl, trackingUrl) {
   const intl = normalizeWhatsappIntl(order.buyer_whatsapp || '')
   const quote = parseRupiahInput(order.quote_amount)
-  const paid = order.payment_status === 'paid' && quote > 0 ? quote : parseRupiahInput(order.dp_amount)
-  const balance = Math.max(0, quote - paid)
+  const discount = Math.min(quote, parseRupiahInput(order.discount_amount))
+  const netTotal = Math.max(0, quote - discount)
+  const paid = order.payment_status === 'paid' && netTotal > 0 ? netTotal : parseRupiahInput(order.dp_amount)
+  const balance = Math.max(0, netTotal - paid)
   const payMeta = getPaymentStatusMeta(order.payment_status)
   const invNo = formatInvoiceNumber(order.order_code)
 
@@ -1211,9 +1237,11 @@ export function buildAdminWaInvoiceLink(order, invoiceUrl, trackingUrl) {
     `No. Invoice: *${invNo}*`,
     `Kode Order: *${order.order_code}*`,
     `Status: *${payMeta.labelId}*`,
-    quote > 0 ? `Total Biaya: *${formatRupiah(quote)}*` : null,
+    quote > 0 && discount > 0 ? `Subtotal: ${formatRupiah(quote)}` : null,
+    discount > 0 ? `Diskon Voucher${order.voucher_code ? ` (${order.voucher_code})` : ''}: -${formatRupiah(discount)}` : null,
+    netTotal > 0 ? `Total Tagihan: *${formatRupiah(netTotal)}*` : null,
     paid > 0 ? `Sudah Dibayar / DP: ${formatRupiah(paid)}` : null,
-    quote > 0 ? `Sisa Tagihan: *${formatRupiah(balance)}*` : null,
+    netTotal > 0 ? `Sisa Tagihan: *${formatRupiah(balance)}*` : null,
     order.invoice_note ? `Catatan: ${order.invoice_note}` : null,
     ``,
     `Lihat & Unduh PDF Invoice / Kwitansi:`,

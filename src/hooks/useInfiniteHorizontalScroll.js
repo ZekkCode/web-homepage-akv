@@ -58,7 +58,7 @@ export function useInfiniteHorizontalScroll(deps = []) {
 
         metaRef.current.setWidth = singleSetWidth
 
-        // Set initial scroll position to start of set 2 (middle) — tanpa snap interference
+        // Set initial scroll position to start of set 2 (middle) - tanpa snap interference
         const prevSnap = el.style.scrollSnapType
         el.style.scrollSnapType = 'none'
         el.scrollLeft = singleSetWidth

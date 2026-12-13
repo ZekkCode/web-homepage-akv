@@ -4,7 +4,7 @@ import { getLocale, t } from '../data/i18n.js'
 
 /**
  * Menangkap error runtime di tree React agar halaman tidak blank putih.
- * ponytail: class component wajib — React belum punya hook error boundary.
+ * ponytail: class component wajib - React belum punya hook error boundary.
  */
 export default class ErrorBoundary extends Component {
   state = { error: null }

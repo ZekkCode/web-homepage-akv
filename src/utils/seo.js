@@ -44,7 +44,7 @@ function upsertJsonLd(id, data) {
     el.type = 'application/ld+json'
     document.head.appendChild(el)
   }
-  el.textContent = JSON.stringify(data)
+  el.textContent = JSON.stringify(data).replace(/</g, '\\u003c')
 }
 
 /**

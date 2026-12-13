@@ -12,6 +12,17 @@ import Icon from '../components/ui/Icon.jsx'
 import PromoPopup from '../components/PromoPopup.jsx'
 import { portfolioFilters, portfolioFolders } from '../data/site.js'
 import { ORDER_SERVICES, getOrderService } from '../data/orderServices.js'
+import {
+  adminDeleteVoucher,
+  adminFetchRecapSettings,
+  adminFetchVouchers,
+  adminIncrementVoucherUsage,
+  adminSaveRecapSettings,
+  adminSaveVoucher,
+  adminTestGoogleSheetSync,
+  computeVoucherDiscount,
+  normalizeVoucherCode,
+} from '../utils/vouchers.js'
 import { hydrateAdminArticles, hydratePromoPopups, resetContent, saveContent, useContent, useContentSyncVersion, waLink } from '../data/store.js'
 import {
   BUMPER_STAGES,
@@ -1222,6 +1233,33 @@ function BumperOrdersPanel() {
   const [copiedInvoiceCode, setCopiedInvoiceCode] = useState('')
   const [testingNotify, setTestingNotify] = useState(false)
   const [notifyResult, setNotifyResult] = useState(null)
+  const [showRecapPanel, setShowRecapPanel] = useState(false)
+  const [recap, setRecap] = useState({
+    google_sheet_url: '',
+    google_form_buyer_url: '',
+    google_form_edit_url: '',
+    google_apps_script_url: '',
+    show_gform_on_order: false,
+  })
+  const [savingRecap, setSavingRecap] = useState(false)
+  const [testingSheet, setTestingSheet] = useState(false)
+  const [sheetTestResult, setSheetTestResult] = useState(null)
+  const [copiedRecapKey, setCopiedRecapKey] = useState('')
+
+  const [showVoucherPanel, setShowVoucherPanel] = useState(false)
+  const [vouchers, setVouchers] = useState([])
+  const [voucherForm, setVoucherForm] = useState({
+    code: '',
+    discount_type: 'percent',
+    discount_value: '10',
+    min_amount: '0',
+    max_uses: '0',
+    service_scope: 'all',
+    expires_at: '',
+    active: true,
+  })
+  const [savingVoucher, setSavingVoucher] = useState(false)
+  const [savedVoucherByOrder, setSavedVoucherByOrder] = useState({})
 
   const [manual, setManual] = useState({
     service_type: 'bumper',
@@ -1254,8 +1292,18 @@ function BumperOrdersPanel() {
 
   const reload = async () => {
     setLoading(true)
-    const res = await adminFetchBumperOrders()
-    setOrders(res.orders || [])
+    const [res, vRes, rRes] = await Promise.all([
+      adminFetchBumperOrders(),
+      adminFetchVouchers(),
+      adminFetchRecapSettings(),
+    ])
+    const list = res.orders || []
+    setOrders(list)
+    setSavedVoucherByOrder(
+      Object.fromEntries(list.map((o) => [o.order_code, String(o.voucher_code || '').trim().toUpperCase()]))
+    )
+    setVouchers(vRes.vouchers || [])
+    if (rRes.settings) setRecap(rRes.settings)
     setWarning(res.warning || '')
     setLoading(false)
   }
@@ -1282,9 +1330,97 @@ function BumperOrdersPanel() {
     if (res.order) {
       patchOrderLocal(order.order_code, res.order)
     }
+    const prevVoucher = savedVoucherByOrder[order.order_code] || ''
+    const nextVoucher = String(order.voucher_code || '').trim().toUpperCase()
+    if (nextVoucher && nextVoucher !== prevVoucher && parseRupiahInput(order.discount_amount) > 0) {
+      await adminIncrementVoucherUsage(nextVoucher)
+      const vRefresh = await adminFetchVouchers()
+      setVouchers(vRefresh.vouchers || [])
+    }
+    setSavedVoucherByOrder((prev) => ({ ...prev, [order.order_code]: nextVoucher }))
     setNotice(`Progres ${order.order_code} tersimpan.`)
     setSavingCode('')
     setTimeout(() => setNotice(''), 2500)
+  }
+
+  const handleSaveRecap = async (e) => {
+    e.preventDefault()
+    setSavingRecap(true)
+    setWarning('')
+    const res = await adminSaveRecapSettings(recap)
+    setSavingRecap(false)
+    if (!res.ok) {
+      setWarning(res.error || 'Gagal menyimpan link rekapan.')
+      return
+    }
+    if (res.warning) setWarning(res.warning)
+    setNotice('Pengaturan Kartu Rekapan Orderan tersimpan.')
+    setTimeout(() => setNotice(''), 2500)
+  }
+
+  const handleTestSheetSync = async () => {
+    setTestingSheet(true)
+    setSheetTestResult(null)
+    setWarning('')
+    const res = await adminTestGoogleSheetSync()
+    setTestingSheet(false)
+    if (!res.ok) {
+      setWarning(res.error || 'Gagal menguji sinkronisasi Google Sheet.')
+      return
+    }
+    setSheetTestResult(res.result || {})
+  }
+
+  const handleCopyRecapUrl = async (key, val) => {
+    if (!val) return
+    const ok = await copyTextReliable(val)
+    if (ok) {
+      setCopiedRecapKey(key)
+      setTimeout(() => setCopiedRecapKey(''), 1800)
+    }
+  }
+
+  const handleSaveVoucher = async (e) => {
+    e.preventDefault()
+    setSavingVoucher(true)
+    setWarning('')
+    const res = await adminSaveVoucher(voucherForm)
+    setSavingVoucher(false)
+    if (!res.ok) {
+      setWarning(res.error || 'Gagal menyimpan voucher promo.')
+      return
+    }
+    if (res.warning) setWarning(res.warning)
+    setVouchers((prev) => [res.voucher, ...prev.filter((v) => v.code !== res.voucher.code)])
+    setVoucherForm({
+      code: '',
+      discount_type: 'percent',
+      discount_value: '10',
+      min_amount: '0',
+      max_uses: '0',
+      service_scope: 'all',
+      expires_at: '',
+      active: true,
+    })
+    setNotice(`Voucher ${res.voucher.code} disimpan.`)
+    setTimeout(() => setNotice(''), 2500)
+  }
+
+  const handleToggleVoucher = async (v) => {
+    const res = await adminSaveVoucher({ ...v, active: !v.active })
+    if (res.ok && res.voucher) {
+      setVouchers((prev) => prev.map((it) => (it.code === v.code ? res.voucher : it)))
+    }
+  }
+
+  const handleDeleteVoucher = async (code) => {
+    if (!window.confirm(`Hapus voucher promo ${code}?`)) return
+    const res = await adminDeleteVoucher(code)
+    if (res.ok) {
+      setVouchers((prev) => prev.filter((it) => it.code !== code))
+      setNotice(`Voucher ${code} dihapus.`)
+      setTimeout(() => setNotice(''), 2000)
+    }
   }
 
   const handleDeleteOrder = async (orderCode) => {
@@ -1412,9 +1548,11 @@ function BumperOrdersPanel() {
   const billingSummary = orders.reduce(
     (acc, ord) => {
       const quote = parseRupiahInput(ord.quote_amount)
-      const paid = ord.payment_status === 'paid' && quote > 0 ? quote : parseRupiahInput(ord.dp_amount)
-      acc.quote += quote
-      acc.paid += Math.min(paid, quote > 0 ? quote : paid)
+      const discount = Math.min(quote, parseRupiahInput(ord.discount_amount))
+      const net = Math.max(0, quote - discount)
+      const paid = ord.payment_status === 'paid' && net > 0 ? net : parseRupiahInput(ord.dp_amount)
+      acc.quote += net
+      acc.paid += Math.min(paid, net > 0 ? net : paid)
       if (Number(ord.stage_step) >= 6) acc.done += 1
       return acc
     },
@@ -1439,6 +1577,22 @@ function BumperOrdersPanel() {
             className="btn-primary !py-2.5 !text-xs sm:!text-sm"
           >
             {showManualForm ? 'Tutup Form Manual' : '+ Buat Order Manual'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowVoucherPanel((v) => !v)}
+            className="btn-secondary !py-2.5 !text-xs sm:!text-sm"
+          >
+            <Icon name="tag" size={14} />
+            Voucher ({vouchers.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowRecapPanel((v) => !v)}
+            className="btn-secondary !py-2.5 !text-xs sm:!text-sm"
+          >
+            <Icon name="file" size={14} />
+            Rekapan Sheet/Form
           </button>
           <button
             type="button"
@@ -1501,6 +1655,227 @@ function BumperOrdersPanel() {
           </p>
         </div>
       </div>
+
+      {/* Kartu Keterangan Rekapan Orderan (Admin-Only, Google Sheet & Form 2-Arah) */}
+      {showRecapPanel && (
+        <form
+          onSubmit={handleSaveRecap}
+          className="mb-5 rounded-2xl border-2 border-akv-blue/25 bg-white p-5 shadow-soft"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-extrabold text-akv-navy">
+                Keterangan Rekapan Orderan (Google Sheet &amp; Form 2-Arah)
+              </h2>
+              <p className="mt-0.5 text-xs text-akv-navy/65">
+                Khusus internal Admin (tidak pernah tampil ke publik kecuali URL Google Form Pembeli bila dicentang). Script setup 1-klik tersedia di <code className="font-mono font-bold text-akv-royal">scripts/google-apps-script/akv-order-sync.gs</code>.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleTestSheetSync}
+              disabled={testingSheet}
+              className="btn-secondary !py-2 !text-xs disabled:opacity-60"
+            >
+              <Icon name="check" size={13} />
+              {testingSheet ? 'Menguji Sinkron...' : 'Tes Sinkron Sheet'}
+            </button>
+          </div>
+
+          {sheetTestResult && (
+            <div className="mt-3 rounded-xl border border-akv-blue/20 bg-akv-pale p-3 text-xs font-semibold text-akv-navy">
+              {sheetTestResult.ok
+                ? `Sinkronisasi Google Sheet 2-Arah AKTIF! Sheet target: "${sheetTestResult.sheetName || 'Rekap Order AKV'}".`
+                : sheetTestResult.skipped
+                  ? 'Sinkronisasi belum aktif. Tambahkan env GOOGLE_APPS_SCRIPT_URL dan GOOGLE_WEBHOOK_SECRET di Vercel.'
+                  : `Gagal sinkron: ${sheetTestResult.error || 'cek URL /exec dan WEBHOOK_SECRET.'}`}
+            </div>
+          )}
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {[
+              { key: 'google_sheet_url', label: 'URL Google Spreadsheet Rekapan (Admin Only)', placeholder: 'https://docs.google.com/spreadsheets/d/...' },
+              { key: 'google_form_buyer_url', label: 'URL Google Form Pembeli (Opsional Publik)', placeholder: 'https://docs.google.com/forms/d/e/.../viewform' },
+              { key: 'google_form_edit_url', label: 'URL Google Form Edit (Admin Only)', placeholder: 'https://docs.google.com/forms/d/.../edit' },
+              { key: 'google_apps_script_url', label: 'URL Google Apps Script /exec (Admin Only)', placeholder: 'https://script.google.com/macros/s/.../exec' },
+            ].map((fld) => (
+              <div key={fld.key}>
+                <Field label={fld.label}>
+                  <input
+                    className={inputCls}
+                    value={recap[fld.key] || ''}
+                    placeholder={fld.placeholder}
+                    onChange={(e) => setRecap((r) => ({ ...r, [fld.key]: e.target.value }))}
+                  />
+                </Field>
+                {recap[fld.key] && (
+                  <div className="mt-1.5 flex items-center gap-2 text-[11px] font-bold">
+                    <a
+                      href={recap[fld.key]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-akv-blue hover:underline"
+                    >
+                      Buka Link
+                    </a>
+                    <span className="text-akv-navy/30">·</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyRecapUrl(fld.key, recap[fld.key])}
+                      className="text-akv-royal hover:underline"
+                    >
+                      {copiedRecapKey === fld.key ? 'Disalin!' : 'Salin URL'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-akv-navy/10 pt-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-akv-navy">
+              <input
+                type="checkbox"
+                checked={Boolean(recap.show_gform_on_order)}
+                onChange={(e) => setRecap((r) => ({ ...r, show_gform_on_order: e.target.checked }))}
+                className="h-4 w-4 accent-akv-blue"
+              />
+              <span>Tampilkan tombol alternatif Google Form di halaman /order publik</span>
+            </label>
+            <button type="submit" disabled={savingRecap} className="btn-primary !py-2 !text-xs disabled:opacity-60">
+              {savingRecap ? 'Menyimpan...' : 'Simpan Link Rekapan'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Panel Manajemen Voucher Promo (Admin-Only -> Potong Tagihan & Invoice PDF) */}
+      {showVoucherPanel && (
+        <div className="mb-5 rounded-2xl border-2 border-akv-blue/25 bg-white p-5 shadow-soft">
+          <h2 className="text-base font-extrabold text-akv-navy">
+            Voucher Promo (Khusus Admin &amp; Invoice PDF)
+          </h2>
+          <p className="mt-0.5 text-xs text-akv-navy/65">
+            Buat kode promo di sini, lalu pilih langsung di bagian Tagihan &amp; Invoice tiap order agar potongan diskon dan Total Netto terhitung otomatis di PDF Invoice A4.
+          </p>
+
+          <form onSubmit={handleSaveVoucher} className="mt-4 grid gap-3 sm:grid-cols-3">
+            <Field label="Kode Voucher *">
+              <input
+                required
+                className={`${inputCls} uppercase font-mono`}
+                value={voucherForm.code}
+                placeholder="Contoh: HEMAT20"
+                onChange={(e) => setVoucherForm((v) => ({ ...v, code: normalizeVoucherCode(e.target.value) }))}
+              />
+            </Field>
+            <Field label="Tipe Potongan">
+              <select
+                className={inputCls}
+                value={voucherForm.discount_type}
+                onChange={(e) => setVoucherForm((v) => ({ ...v, discount_type: e.target.value }))}
+              >
+                <option value="percent">Persentase (%)</option>
+                <option value="fixed">Nominal Tetap (Rp)</option>
+              </select>
+            </Field>
+            <Field label={voucherForm.discount_type === 'percent' ? 'Persen Diskon (1-100)' : 'Nominal Diskon (Rp)'}>
+              <input
+                required
+                inputMode="numeric"
+                className={inputCls}
+                value={voucherForm.discount_value}
+                placeholder={voucherForm.discount_type === 'percent' ? '15' : '25000'}
+                onChange={(e) => setVoucherForm((v) => ({ ...v, discount_value: e.target.value.replace(/\D/g, '') }))}
+              />
+            </Field>
+            <Field label="Minimal Tagihan (Rp, 0 = bebas)">
+              <input
+                inputMode="numeric"
+                className={inputCls}
+                value={voucherForm.min_amount}
+                placeholder="0"
+                onChange={(e) => setVoucherForm((v) => ({ ...v, min_amount: e.target.value.replace(/\D/g, '') }))}
+              />
+            </Field>
+            <Field label="Batas Kuota (0 = tanpa batas)">
+              <input
+                inputMode="numeric"
+                className={inputCls}
+                value={voucherForm.max_uses}
+                placeholder="0"
+                onChange={(e) => setVoucherForm((v) => ({ ...v, max_uses: e.target.value.replace(/\D/g, '') }))}
+              />
+            </Field>
+            <Field label="Cakupan Layanan">
+              <select
+                className={inputCls}
+                value={voucherForm.service_scope}
+                onChange={(e) => setVoucherForm((v) => ({ ...v, service_scope: e.target.value }))}
+              >
+                <option value="all">Semua 6 Layanan</option>
+                {ORDER_SERVICES.map((svc) => (
+                  <option key={svc.key} value={svc.key}>{svc.shortId}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Tanggal Kedaluwarsa (opsional)">
+              <input
+                type="date"
+                className={inputCls}
+                value={voucherForm.expires_at}
+                onChange={(e) => setVoucherForm((v) => ({ ...v, expires_at: e.target.value }))}
+              />
+            </Field>
+            <div className="flex items-end sm:col-span-2 justify-end">
+              <button type="submit" disabled={savingVoucher} className="btn-primary !py-2.5 !text-xs disabled:opacity-60">
+                {savingVoucher ? 'Menyimpan...' : '+ Simpan Voucher Promo'}
+              </button>
+            </div>
+          </form>
+
+          {vouchers.length > 0 && (
+            <div className="mt-4 divide-y divide-akv-navy/10 rounded-xl border border-akv-navy/10 bg-akv-pale/50">
+              {vouchers.map((v) => (
+                <div key={v.code} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-akv-navy px-2.5 py-0.5 font-mono font-extrabold text-white">
+                      {v.code}
+                    </span>
+                    <span className="font-extrabold text-akv-blue">
+                      {v.discount_type === 'percent' ? `${v.discount_value}%` : formatRupiah(v.discount_value)}
+                    </span>
+                    <span className="text-akv-navy/65">
+                      Scope: {v.service_scope === 'all' ? 'Semua' : v.service_scope}
+                      {Number(v.min_amount) > 0 ? ` · Min ${formatRupiah(v.min_amount)}` : ''}
+                      {Number(v.max_uses) > 0 ? ` · Kuota ${v.used_count || 0}/${v.max_uses}` : ` · Dipakai ${v.used_count || 0}x`}
+                      {v.expires_at ? ` · Exp ${v.expires_at}` : ''}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleVoucher(v)}
+                      className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${
+                        v.active ? 'bg-akv-light text-akv-royal' : 'bg-white text-akv-navy/50 border border-akv-navy/15'
+                      }`}
+                    >
+                      {v.active ? 'Aktif' : 'Nonaktif'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteVoucher(v.code)}
+                      className="text-[11px] font-bold text-akv-navy/55 hover:text-akv-royal"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Hasil Tes Notifikasi Telegram & Email */}
       {notifyResult && (
@@ -1799,9 +2174,11 @@ function BumperOrdersPanel() {
             const svcObj = getOrderService(ord.service_type)
             const stageObj = BUMPER_STAGES.find((s) => s.step === Number(ord.stage_step)) || BUMPER_STAGES[0]
             const quoteVal = parseRupiahInput(ord.quote_amount)
+            const discountVal = Math.min(quoteVal, parseRupiahInput(ord.discount_amount))
+            const netVal = Math.max(0, quoteVal - discountVal)
             const payStatus = PAYMENT_STATUS_META[ord.payment_status] ? ord.payment_status : 'unpaid'
-            const paidVal = payStatus === 'paid' && quoteVal > 0 ? quoteVal : parseRupiahInput(ord.dp_amount)
-            const balanceVal = Math.max(0, quoteVal - paidVal)
+            const paidVal = payStatus === 'paid' && netVal > 0 ? netVal : parseRupiahInput(ord.dp_amount)
+            const balanceVal = Math.max(0, netVal - paidVal)
             const payMeta = getPaymentStatusMeta(payStatus)
             const payPillCls =
               payStatus === 'paid'
@@ -1829,7 +2206,8 @@ function BumperOrdersPanel() {
                       </span>
                       {(quoteVal > 0 || paidVal > 0) && (
                         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${payPillCls}`}>
-                          {payMeta.labelId} · {formatRupiah(quoteVal)}
+                          {payMeta.labelId} · {formatRupiah(netVal)}
+                          {discountVal > 0 ? ` (${ord.voucher_code})` : ''}
                         </span>
                       )}
                     </div>
@@ -2040,7 +2418,7 @@ function BumperOrdersPanel() {
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <Field label="Total Harga (Rp)">
+                    <Field label="Subtotal Harga (Rp)">
                       <input
                         inputMode="numeric"
                         className={inputCls}
@@ -2048,13 +2426,20 @@ function BumperOrdersPanel() {
                         placeholder="Contoh: 150000"
                         onChange={(e) => {
                           const nextQuote = parseRupiahInput(e.target.value)
-                          const patch = { quote_amount: nextQuote }
-                          if (payStatus === 'paid') patch.dp_amount = nextQuote
+                          const appliedVoucher = vouchers.find((v) => v.code === ord.voucher_code)
+                          const nextDiscount = appliedVoucher
+                            ? computeVoucherDiscount(appliedVoucher, nextQuote, ord.service_type).discount
+                            : Math.min(nextQuote, discountVal)
+                          const nextNet = Math.max(0, nextQuote - nextDiscount)
+                          const patch = { quote_amount: nextQuote, discount_amount: nextDiscount }
+                          if (payStatus === 'paid') patch.dp_amount = nextNet
                           patchOrderLocal(ord.order_code, patch)
                         }}
                       />
                       <span className="mt-1 block text-[11px] font-semibold tabular-nums text-akv-navy/60">
-                        {formatRupiah(quoteVal)}
+                        {discountVal > 0
+                          ? `Netto: ${formatRupiah(netVal)} (Diskon -${formatRupiah(discountVal)})`
+                          : formatRupiah(quoteVal)}
                       </span>
                     </Field>
 
@@ -2067,7 +2452,7 @@ function BumperOrdersPanel() {
                         onChange={(e) => {
                           const nextDp = parseRupiahInput(e.target.value)
                           let nextStatus = payStatus
-                          if (quoteVal > 0 && nextDp >= quoteVal) nextStatus = 'paid'
+                          if (netVal > 0 && nextDp >= netVal) nextStatus = 'paid'
                           else if (nextDp > 0) nextStatus = 'dp_paid'
                           else nextStatus = 'unpaid'
                           patchOrderLocal(ord.order_code, { dp_amount: nextDp, payment_status: nextStatus })
@@ -2076,10 +2461,10 @@ function BumperOrdersPanel() {
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         <button
                           type="button"
-                          disabled={quoteVal <= 0}
+                          disabled={netVal <= 0}
                           onClick={() =>
                             patchOrderLocal(ord.order_code, {
-                              dp_amount: Math.round(quoteVal * 0.5),
+                              dp_amount: Math.round(netVal * 0.5),
                               payment_status: 'dp_paid',
                             })
                           }
@@ -2089,10 +2474,10 @@ function BumperOrdersPanel() {
                         </button>
                         <button
                           type="button"
-                          disabled={quoteVal <= 0}
+                          disabled={netVal <= 0}
                           onClick={() =>
                             patchOrderLocal(ord.order_code, {
-                              dp_amount: quoteVal,
+                              dp_amount: netVal,
                               payment_status: 'paid',
                             })
                           }
@@ -2110,7 +2495,7 @@ function BumperOrdersPanel() {
                         onChange={(e) => {
                           const nextStatus = e.target.value
                           const patch = { payment_status: nextStatus }
-                          if (nextStatus === 'paid' && quoteVal > 0) patch.dp_amount = quoteVal
+                          if (nextStatus === 'paid' && netVal > 0) patch.dp_amount = netVal
                           if (nextStatus === 'unpaid') patch.dp_amount = 0
                           patchOrderLocal(ord.order_code, patch)
                         }}
@@ -2121,7 +2506,42 @@ function BumperOrdersPanel() {
                       </select>
                     </Field>
 
-                    <div className="sm:col-span-3">
+                    <div className="sm:col-span-3 grid gap-3 sm:grid-cols-2">
+                      <Field label="Voucher Promo (Admin-Only)">
+                        <select
+                          className={inputCls}
+                          value={ord.voucher_code || ''}
+                          onChange={(e) => {
+                            const selectedCode = e.target.value
+                            if (!selectedCode) {
+                              const patch = { voucher_code: '', discount_amount: 0 }
+                              if (payStatus === 'paid' && quoteVal > 0) patch.dp_amount = quoteVal
+                              patchOrderLocal(ord.order_code, patch)
+                              return
+                            }
+                            const vObj = vouchers.find((v) => v.code === selectedCode)
+                            const calc = computeVoucherDiscount(vObj, quoteVal, ord.service_type)
+                            if (!calc.valid) {
+                              setWarning(calc.reason)
+                              return
+                            }
+                            setWarning('')
+                            const patch = { voucher_code: calc.code, discount_amount: calc.discount }
+                            if (payStatus === 'paid' && calc.netTotal > 0) patch.dp_amount = calc.netTotal
+                            patchOrderLocal(ord.order_code, patch)
+                          }}
+                        >
+                          <option value="">Tanpa Voucher</option>
+                          {vouchers
+                            .filter((v) => v.active || v.code === ord.voucher_code)
+                            .map((v) => (
+                              <option key={v.code} value={v.code}>
+                                {v.code} ({v.discount_type === 'percent' ? `${v.discount_value}%` : formatRupiah(v.discount_value)})
+                              </option>
+                            ))}
+                        </select>
+                      </Field>
+
                       <Field label="Catatan Tagihan / Invoice (opsional, tampil di PDF)">
                         <input
                           className={inputCls}

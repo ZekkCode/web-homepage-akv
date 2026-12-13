@@ -71,7 +71,7 @@ export default function Hero({ onPhase }) {
       className="relative flex min-h-[100svh] flex-col overflow-hidden"
       aria-label={t(locale, 'hero.ariaLabel')}
     >
-      {/* ===== Layer 1 — clean AKV pale canvas + crisp drafting grid ===== */}
+      {/* ===== Layer 1 - clean AKV pale canvas + crisp drafting grid ===== */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div
           className="absolute inset-0"
@@ -89,7 +89,7 @@ export default function Hero({ onPhase }) {
         />
       </div>
 
-      {/* ===== Layer 2 — clean bottom wave divider ===== */}
+      {/* ===== Layer 2 - clean bottom wave divider ===== */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -108,7 +108,7 @@ export default function Hero({ onPhase }) {
         </svg>
       </div>
 
-      {/* ===== Layer 3 — drafting marks & studio vector elements (desktop/tablet) ===== */}
+      {/* ===== Layer 3 - drafting marks & studio vector elements (desktop/tablet) ===== */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 hidden text-akv-royal/30 sm:block"
@@ -163,7 +163,7 @@ export default function Hero({ onPhase }) {
             <TrustBar locale={locale} className="mt-5 hidden lg:flex lg:justify-start" />
           </div>
 
-          {/* --- Mobile/tablet CTA — sits below Pegi --- */}
+          {/* --- Mobile/tablet CTA - sits below Pegi --- */}
           <div className="order-3 flex flex-col items-center gap-4 lg:hidden">
             <div className="flex flex-wrap justify-center gap-3">
               <CtaButtons locale={locale} />
@@ -173,7 +173,7 @@ export default function Hero({ onPhase }) {
 
           {/* --- Center: Pegi + interface panels --- */}
           <div className="relative order-2 mx-auto flex w-full max-w-[460px] items-end justify-center lg:col-span-4">
-            {/* Layer 4 — big design-canvas panel behind Pegi */}
+            {/* Layer 4 - big design-canvas panel behind Pegi */}
             <div
               aria-hidden="true"
               className="absolute left-1/2 top-1/2 z-0 w-full max-w-none sm:w-[108%]"
@@ -184,7 +184,7 @@ export default function Hero({ onPhase }) {
               <BrowserPanel />
             </div>
 
-            {/* Layer 6 — Pegi mascot (LCP image, eager + fetchPriority=high) */}
+            {/* Layer 6 - Pegi mascot (LCP image, eager + fetchPriority=high) */}
             <div
               className="relative z-10 w-[min(56vw,225px)] sm:w-[235px] lg:w-[205px] xl:w-[225px]"
               style={{
@@ -211,7 +211,7 @@ export default function Hero({ onPhase }) {
               />
             </div>
 
-            {/* Layer 5 — floating tool cards (desktop/tablet) */}
+            {/* Layer 5 - floating tool cards (desktop/tablet) */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-20 hidden sm:block"

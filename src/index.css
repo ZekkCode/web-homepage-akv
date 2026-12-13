@@ -29,6 +29,23 @@
   body {
     @apply bg-white font-sans text-akv-navy antialiased;
     overflow-x: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Izinkan seleksi teks pada input, kode, invoice, kode order & konten salin */
+  input,
+  textarea,
+  select,
+  pre,
+  code,
+  .selectable-text,
+  .invoice-sheet,
+  .invoice-sheet *,
+  [data-testid='created-order-code'],
+  [data-testid='tracked-order-code'] {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   /* Anchor targets clear the fixed navbar */

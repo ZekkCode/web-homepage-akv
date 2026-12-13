@@ -1,6 +1,6 @@
 /**
  * ====================================================================
- *  KONTEN & KONTAK — DATA BAWAAN SITUS AKV
+ *  KONTEN & KONTAK - DATA BAWAAN SITUS AKV
  *  Semua teks, link kontak, layanan, paket harga, portofolio, FAQ,
  *  dan testimoni diatur dari file ini. Perubahan via dashboard admin
  *  disimpan ke Supabase (dengan cache localStorage) dan menimpa nilai ini.

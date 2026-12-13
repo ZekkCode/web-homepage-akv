@@ -18,6 +18,7 @@ import {
   createPublicBumperOrder,
   isValidWhatsapp,
 } from '../utils/bumperOrders.js'
+import { fetchPublicOrderConfig } from '../utils/vouchers.js'
 
 const LAST_CREATED_KEY = 'akv-last-order-receipt-v2'
 const DRAFT_KEY = 'akv-order-draft-v2'
@@ -254,6 +255,17 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
   const [serverError, setServerError] = useState('')
   const [receipt, setReceipt] = useState(loadSessionReceipt)
   const [copiedKey, setCopiedKey] = useState('')
+  const [googleFormUrl, setGoogleFormUrl] = useState('')
+
+  useEffect(() => {
+    let active = true
+    fetchPublicOrderConfig().then((cfg) => {
+      if (active && cfg?.google_form_url) setGoogleFormUrl(cfg.google_form_url)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const buyerNameRef = useRef(null)
   const buyerWaRef = useRef(null)
@@ -800,6 +812,25 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                     {isEn ? 'Selected portfolio reference: ' : 'Referensi karya pilihanmu: '}
                   </span>
                   <span className="font-semibold">{refInspiration}</span>
+                </div>
+              )}
+
+              {googleFormUrl && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-akv-navy/10 bg-white px-4 py-3 text-xs text-akv-navy/80">
+                  <span>
+                    {isEn
+                      ? 'Prefer filling out via Google Forms? Your submission still syncs into AKV tracking.'
+                      : 'Lebih nyaman mengisi lewat Google Form? Isianmu tetap otomatis tersinkron ke sistem lacak AKV.'}
+                  </span>
+                  <a
+                    href={googleFormUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-extrabold text-akv-blue hover:underline"
+                  >
+                    <Icon name="externalLink" size={13} />
+                    {isEn ? 'Open Google Form' : 'Buka Google Form'}
+                  </a>
                 </div>
               )}
 
