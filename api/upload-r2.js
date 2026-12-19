@@ -4,8 +4,9 @@ import {
   checkRateLimit,
   checkSameOrigin,
   fetchWithTimeout,
+  getOrCreateRequestId,
   jsonResponse,
-  verifyAdminJwt,
+  requireOwnerAal2,
 } from './_lib/shield.js'
 
 const MAX_BYTES = 4 * 1024 * 1024 // 4 MB (di bawah limit 4.5 MB Vercel Function)
@@ -141,8 +142,8 @@ export async function POST(request) {
     )
   }
 
-  const auth = await verifyAdminJwt(request)
-  if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status, auth.headers || rl.headers)
+  const auth = await requireOwnerAal2(request)
+  if (!auth.ok) return jsonResponse({ ok: false, code: auth.code, error: auth.error }, auth.status, auth.headers || rl.headers)
 
   const config = getR2Config()
   if (config.error) return jsonResponse({ ok: false, error: config.error }, 503, rl.headers)
@@ -277,8 +278,8 @@ export async function DELETE(request) {
     )
   }
 
-  const auth = await verifyAdminJwt(request)
-  if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status, auth.headers || rl.headers)
+  const auth = await requireOwnerAal2(request)
+  if (!auth.ok) return jsonResponse({ ok: false, code: auth.code, error: auth.error }, auth.status, auth.headers || rl.headers)
 
   const config = getR2Config()
   if (config.error) return jsonResponse({ ok: false, error: config.error }, 503, rl.headers)

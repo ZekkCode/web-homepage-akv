@@ -355,6 +355,12 @@ export async function adminTestGoogleSheetSync() {
  */
 export async function fetchPublicOrderConfig() {
   const envUrl = String(import.meta.env.VITE_GOOGLE_FORM_URL || '').trim()
+  const base = {
+    google_form_url: envUrl,
+    order_form_open: true,
+    manual_payment_enabled: true,
+    turnstile_configured: false,
+  }
   if (typeof window !== 'undefined') {
     try {
       const res = await fetch('/api/bumper-order?mode=config', {
@@ -362,8 +368,13 @@ export async function fetchPublicOrderConfig() {
       })
       if (res.ok) {
         const data = await res.json().catch(() => null)
-        if (data?.ok && data.google_form_url) {
-          return { google_form_url: String(data.google_form_url).trim() }
+        if (data?.ok) {
+          return {
+            google_form_url: String(data.google_form_url || envUrl).trim(),
+            order_form_open: data.order_form_open !== false,
+            manual_payment_enabled: data.manual_payment_enabled !== false,
+            turnstile_configured: Boolean(data.turnstile_configured),
+          }
         }
       }
     } catch {
@@ -371,8 +382,8 @@ export async function fetchPublicOrderConfig() {
     }
     const local = readLocalRecap()
     if (local.show_gform_on_order && local.google_form_buyer_url) {
-      return { google_form_url: local.google_form_buyer_url }
+      return { ...base, google_form_url: local.google_form_buyer_url }
     }
   }
-  return { google_form_url: envUrl }
+  return base
 }

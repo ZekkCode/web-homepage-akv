@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import TurnstileEntryGate from './components/TurnstileEntryGate.jsx'
 import PenCursor from './components/ui/PenCursor.jsx'
 import Landing from './pages/Landing.jsx'
 
@@ -32,6 +33,7 @@ function PageLoader() {
 export default function App() {
   return (
     <ErrorBoundary>
+      <TurnstileEntryGate />
       <PenCursor />
       <Suspense fallback={<PageLoader />}>
         <Routes>

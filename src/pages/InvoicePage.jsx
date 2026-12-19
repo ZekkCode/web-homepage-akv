@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Icon from '../components/ui/Icon.jsx'
+import TurnstileWidget, { isTurnstileClientEnabled } from '../components/TurnstileWidget.jsx'
 import { useLocale, setLocale } from '../data/i18n.js'
 import { useContent, waLink } from '../data/store.js'
 import { usePageSeo } from '../utils/seo.js'
@@ -13,6 +14,7 @@ import {
   getPaymentStatusMeta,
   normalizeOrderCode,
   parseRupiahInput,
+  submitManualTransfer,
 } from '../utils/bumperOrders.js'
 import { getOrderService } from '../data/orderServices.js'
 
@@ -67,6 +69,18 @@ export default function InvoicePage() {
   const [order, setOrder] = useState(null)
   const [source, setSource] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copiedPayment, setCopiedPayment] = useState(false)
+
+  // Form Konfirmasi Transfer Manual (Screen-only di /invoice/:code?t=<token>)
+  const [senderName, setSenderName] = useState('')
+  const [transferRef, setTransferRef] = useState('')
+  const [transferAmount, setTransferAmount] = useState('')
+  const [transferNote, setTransferNote] = useState('')
+  const [transferSubmitting, setTransferSubmitting] = useState(false)
+  const [transferError, setTransferError] = useState('')
+  const [transferSuccess, setTransferSuccess] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -88,6 +102,18 @@ export default function InvoicePage() {
       if (res.found && res.order) {
         setOrder(res.order)
         setSource(res.source || '')
+        setSenderName((prev) => prev || res.order.transfer_sender_name || res.order.buyer_name || '')
+        setTransferRef((prev) => prev || res.order.transfer_reference || '')
+        setTransferNote((prev) => prev || res.order.transfer_note || '')
+        const q = parseRupiahInput(res.order.quote_amount)
+        const d = Math.min(q, parseRupiahInput(res.order.discount_amount))
+        const net = Math.max(0, q - d)
+        const alreadyPaid = parseRupiahInput(res.order.dp_amount)
+        const rem = Math.max(0, net - alreadyPaid)
+        const suggested =
+          parseRupiahInput(res.order.transfer_amount) ||
+          (alreadyPaid > 0 ? rem : Math.round(net * 0.5))
+        if (suggested > 0) setTransferAmount(String(suggested))
       } else {
         setOrder(null)
         setSource('')
@@ -140,7 +166,89 @@ export default function InvoicePage() {
       ? 'bg-akv-blue text-white border-2 border-akv-blue'
       : payStatus === 'dp_paid'
         ? 'bg-akv-light text-akv-royal border-2 border-akv-blue'
-        : 'bg-akv-pale text-akv-navy border-2 border-akv-navy/25'
+        : payStatus === 'pending_verification'
+          ? 'bg-akv-royal text-white border-2 border-akv-royal'
+          : 'bg-akv-pale text-akv-navy border-2 border-akv-navy/25'
+
+  const manualPayment = order?.manual_payment || null
+  const hasManualInstructions = Boolean(
+    manualPayment && String(manualPayment.instructions || '').trim().length > 0
+  )
+
+  const handleCopyManualInstructions = async () => {
+    const text = [
+      manualPayment?.bank_label,
+      manualPayment?.account_name ? `a.n. ${manualPayment.account_name}` : '',
+      manualPayment?.instructions,
+    ]
+      .filter(Boolean)
+      .join('\n')
+    const ok = await copyTextReliable(text)
+    if (ok) {
+      setCopiedPayment(true)
+      setTimeout(() => setCopiedPayment(false), 2000)
+    }
+  }
+
+  const handleSubmitTransfer = async (e) => {
+    e.preventDefault()
+    setTransferError('')
+    if (senderName.trim().length < 2) {
+      setTransferError(
+        isEn
+          ? 'Enter the sender account name (at least 2 characters).'
+          : 'Isi nama pengirim rekening minimal 2 karakter.'
+      )
+      return
+    }
+    if (isTurnstileClientEnabled() && !turnstileToken) {
+      setTransferError(
+        isEn
+          ? 'Please complete the security verification first.'
+          : 'Selesaikan verifikasi keamanan Cloudflare terlebih dahulu.'
+      )
+      return
+    }
+    setTransferSubmitting(true)
+    try {
+      const res = await submitManualTransfer({
+        order_code: order.order_code,
+        invoice_token: token || order.invoice_token || '',
+        sender_name: senderName.trim(),
+        reference: transferRef.trim(),
+        amount: parseRupiahInput(transferAmount),
+        note: transferNote.trim(),
+        turnstileToken,
+      })
+      if (!res.ok) {
+        setTransferError(
+          res.error || (isEn ? 'Failed to submit transfer confirmation.' : 'Gagal mengirim konfirmasi transfer.')
+        )
+        setTurnstileResetKey((k) => k + 1)
+        return
+      }
+      setTransferSuccess(true)
+      if (res.order) {
+        setOrder((prev) => ({
+          ...prev,
+          ...res.order,
+          manual_payment: prev?.manual_payment || res.order.manual_payment || null,
+        }))
+      } else {
+        setOrder((prev) => ({
+          ...prev,
+          payment_status: 'pending_verification',
+          transfer_sender_name: senderName.trim(),
+          transfer_reference: transferRef.trim(),
+          transfer_amount: parseRupiahInput(transferAmount),
+          transfer_note: transferNote.trim(),
+          transfer_submitted_at: new Date().toISOString(),
+        }))
+      }
+    } finally {
+      setTransferSubmitting(false)
+    }
+  }
 
   const waConfirmMessage = order
     ? isEn
@@ -593,6 +701,200 @@ export default function InvoicePage() {
                 </div>
               </div>
             </article>
+
+            {/* Screen-Only Manual Payment Instructions & Transfer Confirmation (Only inside private token Invoice) */}
+            {quote > 0 && payStatus !== 'paid' && (
+              <section
+                data-testid="manual-payment-section"
+                className="mx-auto mt-6 max-w-[820px] space-y-5 print:hidden"
+              >
+                {hasManualInstructions && (
+                  <div className="rounded-2xl border border-akv-blue/25 bg-white p-6 shadow-card">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-akv-blue">
+                          {isEn ? 'Official Manual Transfer Instructions' : 'Instruksi Pembayaran Transfer Manual'}
+                        </p>
+                        <h2 className="mt-1 text-lg font-extrabold text-akv-navy">
+                          {manualPayment.bank_label || (isEn ? 'Bank Transfer / QRIS' : 'Transfer Bank / QRIS Resmi AKV')}
+                        </h2>
+                        {manualPayment.account_name && (
+                          <p className="mt-0.5 text-xs font-bold text-akv-royal">
+                            a.n. {manualPayment.account_name}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyManualInstructions}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-akv-pale px-3.5 py-1.5 text-xs font-extrabold text-akv-royal transition-colors hover:bg-akv-blue hover:text-white"
+                      >
+                        <Icon name={copiedPayment ? 'check' : 'file'} size={14} />
+                        {copiedPayment
+                          ? isEn
+                            ? 'Copied'
+                            : 'Disalin'
+                          : isEn
+                            ? 'Copy Details'
+                            : 'Salin Instruksi'}
+                      </button>
+                    </div>
+                    <pre className="mt-4 whitespace-pre-wrap rounded-xl bg-akv-pale p-4 font-sans text-sm font-semibold leading-relaxed text-akv-navy">
+                      {manualPayment.instructions}
+                    </pre>
+                    <p className="mt-3 text-xs text-akv-navy/65">
+                      {isEn
+                        ? `Suggested 50% DP: ${formatRupiah(Math.round(netTotal * 0.5))} · Remaining balance: ${formatRupiah(balance)}.`
+                        : `Rekomendasi DP 50%: ${formatRupiah(Math.round(netTotal * 0.5))} · Sisa tagihan: ${formatRupiah(balance)}.`}
+                    </p>
+                  </div>
+                )}
+
+                <div className="rounded-2xl border border-akv-navy/10 bg-white p-6 shadow-card">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-base font-extrabold text-akv-navy sm:text-lg">
+                        {isEn ? 'Confirm Your Manual Transfer' : 'Konfirmasi Pembayaran Transfer Manual'}
+                      </h2>
+                      <p className="mt-1 text-xs leading-relaxed text-akv-navy/70">
+                        {isEn
+                          ? 'After transferring, submit the sender name and transfer reference so the AKV owner can verify in 1 click.'
+                          : 'Setelah melakukan transfer, isi nama pengirim dan nomor referensi agar Owner AKV langsung menerima notifikasi untuk verifikasi 1 klik.'}
+                      </p>
+                    </div>
+                    {payStatus === 'pending_verification' && (
+                      <span className="rounded-full bg-akv-royal px-3 py-1 text-xs font-extrabold text-white">
+                        {isEn ? 'Pending Verification' : 'Menunggu Verifikasi'}
+                      </span>
+                    )}
+                  </div>
+
+                  {payStatus === 'pending_verification' || transferSuccess ? (
+                    <div
+                      data-testid="transfer-submitted-card"
+                      className="mt-4 rounded-xl border border-akv-blue/25 bg-akv-pale p-4 text-xs text-akv-navy"
+                    >
+                      <p className="font-extrabold text-akv-royal">
+                        {isEn
+                          ? 'Transfer confirmation received! Waiting for AKV owner verification.'
+                          : 'Konfirmasi transfer sudah diterima! Pesanan berstatus Menunggu Verifikasi Owner AKV.'}
+                      </p>
+                      <dl className="mt-3 grid gap-2 sm:grid-cols-3">
+                        <div>
+                          <dt className="font-semibold text-akv-navy/60">{isEn ? 'Sender Name' : 'Nama Pengirim'}</dt>
+                          <dd className="mt-0.5 font-extrabold text-akv-navy">{order.transfer_sender_name || senderName || '-'}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-akv-navy/60">{isEn ? 'Amount' : 'Nominal'}</dt>
+                          <dd className="mt-0.5 font-extrabold tabular-nums text-akv-navy">
+                            {formatRupiah(order.transfer_amount || parseRupiahInput(transferAmount))}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-akv-navy/60">{isEn ? 'Reference / Bank' : 'No. Referensi / Bank'}</dt>
+                          <dd className="mt-0.5 font-bold text-akv-navy">{order.transfer_reference || transferRef || '-'}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSubmitTransfer} className="mt-4 space-y-4">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-bold text-akv-navy/80">
+                            {isEn ? 'Sender Account Name *' : 'Nama Pengirim / Rekening *'}
+                          </span>
+                          <input
+                            type="text"
+                            required
+                            data-testid="transfer-sender-input"
+                            value={senderName}
+                            onChange={(e) => setSenderName(e.target.value)}
+                            placeholder={isEn ? 'e.g. Raka Pratama' : 'Contoh: Raka Pratama'}
+                            className="w-full rounded-xl border-2 border-akv-navy/12 bg-white px-3.5 py-2.5 text-sm font-medium text-akv-navy focus:border-akv-blue focus:outline-none"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-bold text-akv-navy/80">
+                            {isEn ? 'Transfer Amount (IDR)' : 'Nominal Transfer (Rp)'}
+                          </span>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            data-testid="transfer-amount-input"
+                            value={transferAmount}
+                            onChange={(e) => setTransferAmount(e.target.value.replace(/\D/g, ''))}
+                            placeholder={String(Math.round(netTotal * 0.5))}
+                            className="w-full rounded-xl border-2 border-akv-navy/12 bg-white px-3.5 py-2.5 text-sm font-bold tabular-nums text-akv-navy focus:border-akv-blue focus:outline-none"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-bold text-akv-navy/80">
+                            {isEn ? 'Bank / QRIS Reference No.' : 'No. Referensi / Bank Asal'}
+                          </span>
+                          <input
+                            type="text"
+                            data-testid="transfer-ref-input"
+                            value={transferRef}
+                            onChange={(e) => setTransferRef(e.target.value)}
+                            placeholder={isEn ? 'e.g. BCA / QRIS Ref #123456' : 'Contoh: BCA / QRIS Ref 202612...'}
+                            className="w-full rounded-xl border-2 border-akv-navy/12 bg-white px-3.5 py-2.5 text-sm font-medium text-akv-navy focus:border-akv-blue focus:outline-none"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-bold text-akv-navy/80">
+                            {isEn ? 'Note (Optional)' : 'Catatan (Opsional)'}
+                          </span>
+                          <input
+                            type="text"
+                            value={transferNote}
+                            onChange={(e) => setTransferNote(e.target.value)}
+                            placeholder={isEn ? 'e.g. 50% DP transfer' : 'Contoh: Transfer DP 50%'}
+                            className="w-full rounded-xl border-2 border-akv-navy/12 bg-white px-3.5 py-2.5 text-sm font-medium text-akv-navy focus:border-akv-blue focus:outline-none"
+                          />
+                        </label>
+                      </div>
+
+                      {isTurnstileClientEnabled() && (
+                        <TurnstileWidget
+                          resetKey={turnstileResetKey}
+                          onToken={setTurnstileToken}
+                          onExpire={() => setTurnstileToken('')}
+                        />
+                      )}
+
+                      {transferError && (
+                        <p role="alert" className="rounded-xl bg-akv-pale px-3.5 py-2 text-xs font-bold text-akv-royal">
+                          {transferError}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-[11px] text-akv-navy/60">
+                          {isEn
+                            ? 'You may also send the transfer receipt screenshot on WhatsApp for faster confirmation.'
+                            : 'Kamu juga boleh melampirkan tangkapan layar bukti transfer lewat WhatsApp.'}
+                        </p>
+                        <button
+                          type="submit"
+                          data-testid="submit-transfer-btn"
+                          disabled={transferSubmitting}
+                          className="btn-primary !min-h-[42px] !px-5 !py-2 !text-xs sm:!text-sm disabled:opacity-60"
+                        >
+                          <Icon name="check" size={15} />
+                          {transferSubmitting
+                            ? isEn
+                              ? 'Submitting...'
+                              : 'Mengirim...'
+                            : isEn
+                              ? 'Submit Transfer Confirmation'
+                              : 'Kirim Konfirmasi Transfer'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              </section>
+            )}
 
             {/* Screen-Only Support Bar Below Invoice */}
             <div className="mx-auto mt-6 flex max-w-[820px] flex-wrap items-center justify-between gap-3 print:hidden">

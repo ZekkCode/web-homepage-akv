@@ -5,12 +5,16 @@ import {
   clearLocalCacheNamespace,
   createCircuitBreaker,
   fetchWithTimeout,
+  getOrCreateRequestId,
   getSupabaseServerConfig,
   jsonResponse,
   readCachedValue,
-  verifyAdminJwt,
+  recordRequestSlo,
+  requireOwnerAal2,
   writeCachedValue,
 } from './_lib/shield.js'
+import { getAllFeatureFlags, toPublicFlagsMap } from './_lib/featureFlags.js'
+import { writeAdminAuditLog } from './_lib/audit.js'
 
 const CACHE_NAMESPACE = 'akv-public'
 const FRESH_KEY = 'snapshot-v1'
@@ -27,7 +31,7 @@ const supabaseCircuit = createCircuitBreaker({
 
 async function fetchSupabaseRest(supabase, path, signal) {
   const res = await fetchWithTimeout(
-    `${supabase.url}/rest/v1/${path}`,
+    `${supabase.readUrl}/rest/v1/${path}`,
     {
       headers: {
         apikey: supabase.key,
@@ -89,6 +93,9 @@ async function fetchPublicSnapshot(supabase, signal) {
       data[name] = raw
     }
   }
+
+  const flagsList = await getAllFeatureFlags()
+  data.featureFlags = toPublicFlagsMap(flagsList, 'public')
 
   return data
 }
@@ -225,12 +232,13 @@ export async function POST(request) {
     return jsonResponse({ ok: false, error: 'Batas penyegaran cache tercapai.' }, 429, rl.headers)
   }
 
-  const auth = await verifyAdminJwt(request)
+  const auth = await requireOwnerAal2(request)
   if (!auth.ok) {
-    return jsonResponse({ ok: false, error: auth.error }, auth.status, auth.headers || {})
+    return jsonResponse({ ok: false, code: auth.code, error: auth.error }, auth.status, auth.headers || {})
   }
 
   await clearLocalCacheNamespace(CACHE_NAMESPACE)
+  await clearLocalCacheNamespace('akv-flags')
 
   if (process.env.VERCEL) {
     try {
@@ -243,5 +251,22 @@ export async function POST(request) {
     }
   }
 
-  return jsonResponse({ ok: true, invalidated: CACHE_TAG }, 200, rl.headers)
+  // Opsional: purge Cloudflare Edge cache bila CLOUDFLARE_ZONE_ID & CLOUDFLARE_API_TOKEN diset
+  const cfZone = String(process.env.CLOUDFLARE_ZONE_ID || '').trim()
+  const cfToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim()
+  if (cfZone && cfToken) {
+    await fetchWithTimeout(
+      `https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(cfZone)}/purge_cache`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${cfToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ purge_everything: true }),
+      },
+      4000
+    ).catch(() => {})
+  }
+
+  await writeAdminAuditLog(request, auth, { action: 'cms_cache_invalidated', target: CACHE_TAG })
+
+  return jsonResponse({ ok: true, invalidated: CACHE_TAG, requestId: getOrCreateRequestId(request) }, 200, rl.headers)
 }

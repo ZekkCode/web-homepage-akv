@@ -12,6 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
+    "backup": "node scripts/backup-export.mjs",
     "optimize-assets": "node scripts/optimize-assets.mjs",
     "build-portfolio": "node scripts/build-portfolio-showcase.mjs",
     "generate-seo-assets": "node scripts/generate-seo-assets.mjs"

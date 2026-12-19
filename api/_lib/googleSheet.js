@@ -1,5 +1,10 @@
 import crypto from 'node:crypto'
-import { fetchWithTimeout } from './shield.js'
+import {
+  createCircuitBreaker,
+  fetchWithTimeout,
+  logStructured,
+  withExponentialBackoff,
+} from './shield.js'
 
 const SERVICE_LABEL_MAP = {
   bumper: 'Bumper Acara & Motion',
@@ -9,6 +14,12 @@ const SERVICE_LABEL_MAP = {
   dokumen: 'CV ATS, Portofolio & Dokumen',
   website: 'Website & UI/UX Aplikasi',
 }
+
+export const googleAppsScriptBreaker = createCircuitBreaker({
+  name: 'google-apps-script',
+  failureThreshold: 3,
+  cooldownMs: 45000,
+})
 
 /**
  * Perbandingan rahasia webhook tahan timing-attack menggunakan SHA-256 + crypto.timingSafeEqual.
@@ -24,15 +35,27 @@ export function verifyWebhookSecret(received, expected) {
 
 /**
  * Kirim salinan order dari Web AKV ke Google Spreadsheet melalui Web App `/exec` Google Apps Script.
- * Wajib memakai `redirect: 'follow'` dan memverifikasi `parsed.ok === true` karena
- * Google Apps Script selalu mengembalikan HTTP 200 meskipun terjadi error internal.
+ * Dilindungi Circuit Breaker (`googleAppsScriptBreaker`) + Exponential Backoff Full Jitter.
  */
 export async function syncOrderToGoogleSheet(order, { isTest = false } = {}) {
-  const scriptUrl = String(process.env.GOOGLE_APPS_SCRIPT_URL || '').trim()
-  const secret = String(process.env.GOOGLE_WEBHOOK_SECRET || '').trim()
+  const scriptUrl = String(
+    process.env.GOOGLE_APPS_SCRIPT_URL || process.env.GOOGLE_SHEETS_WEBHOOK_URL || ''
+  ).trim()
+  const secret = String(
+    process.env.GOOGLE_WEBHOOK_SECRET || process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || ''
+  ).trim()
 
   if (!scriptUrl || !secret) {
     return { configured: false, ok: false, skipped: true }
+  }
+
+  if (!isTest && googleAppsScriptBreaker.isOpen()) {
+    return {
+      configured: true,
+      ok: false,
+      circuitOpen: true,
+      error: 'Circuit breaker Google Apps Script sedang terbuka; order akan disinkron ulang oleh Cron/Admin.',
+    }
   }
 
   const siteUrl = String(process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://akv.zakariamp.id')
@@ -68,51 +91,56 @@ export async function syncOrderToGoogleSheet(order, { isTest = false } = {}) {
   }
 
   try {
-    const res = await fetchWithTimeout(
-      scriptUrl,
-      {
-        method: 'POST',
-        redirect: 'follow',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
+    const result = await withExponentialBackoff(
+      async () => {
+        const res = await fetchWithTimeout(
+          scriptUrl,
+          {
+            method: 'POST',
+            redirect: 'follow',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify(payload),
+          },
+          6000
+        )
+
+        const text = await res.text().catch(() => '')
+        let parsed = null
+        try {
+          parsed = JSON.parse(text)
+        } catch {
+          throw new Error(
+            `Respons Apps Script bukan JSON valid (HTTP ${res.status}). Pastikan akses Web App diset "Anyone".`
+          )
+        }
+
+        if (!res.ok || parsed?.ok !== true) {
+          throw new Error(parsed?.error || `Google Apps Script menolak sinkronisasi (HTTP ${res.status}).`)
+        }
+
+        return {
+          configured: true,
+          ok: true,
+          sheetName: parsed.sheet_name || '',
+          rows: parsed.rows || null,
+        }
       },
-      6500
+      { attempts: isTest ? 1 : 3, baseDelayMs: 300, maxDelayMs: 2000 }
     )
 
-    const text = await res.text().catch(() => '')
-    let parsed = null
-    try {
-      parsed = JSON.parse(text)
-    } catch {
-      return {
-        configured: true,
-        ok: false,
-        error: `Respons Apps Script bukan JSON valid (HTTP ${res.status}). Pastikan akses Web App diset "Anyone".`,
-      }
-    }
-
-    if (!res.ok || parsed?.ok !== true) {
-      return {
-        configured: true,
-        ok: false,
-        error: parsed?.error || `Google Apps Script menolak sinkronisasi (HTTP ${res.status}).`,
-      }
-    }
-
-    return {
-      configured: true,
-      ok: true,
-      sheetName: parsed.sheet_name || '',
-      rows: parsed.rows || null,
-    }
+    googleAppsScriptBreaker.recordSuccess()
+    return result
   } catch (err) {
+    const msg = err?.message || 'Gagal menghubungi URL Google Apps Script.'
+    googleAppsScriptBreaker.recordFailure(msg)
+    logStructured('warn', 'google_sheet_sync_failed', { orderCode: code, error: msg })
     return {
       configured: true,
       ok: false,
-      error: err?.message || 'Gagal menghubungi URL Google Apps Script.',
+      error: msg,
     }
   }
 }

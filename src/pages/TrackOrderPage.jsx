@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Icon from '../components/ui/Icon.jsx'
+import TurnstileWidget, { isTurnstileClientEnabled } from '../components/TurnstileWidget.jsx'
 import { useLocale, setLocale } from '../data/i18n.js'
 import { useContent, waLink } from '../data/store.js'
 import { usePageSeo } from '../utils/seo.js'
@@ -109,8 +110,10 @@ export default function TrackOrderPage() {
   const [rateLimitError, setRateLimitError] = useState('')
   const [copiedLink, setCopiedLink] = useState(false)
   const [recentOrders, setRecentOrders] = useState(() => getRecentLocalOrders(5))
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
 
-  const performLookup = useCallback(async (rawCode, { fresh = false } = {}) => {
+  const performLookup = useCallback(async (rawCode, { fresh = false, token = '' } = {}) => {
     const clean = normalizeOrderCode(rawCode)
     if (!clean) return
     setLoading(true)
@@ -118,8 +121,8 @@ export default function TrackOrderPage() {
     setRateLimitError('')
     setSearchedCode(clean)
     try {
-      const res = await trackBumperOrderByCode(clean, { fresh })
-      if (res.rateLimited) {
+      const res = await trackBumperOrderByCode(clean, { fresh, turnstileToken: token })
+      if (res.rateLimited || res.forbidden) {
         setOrder(null)
         setNotFound(false)
         setRateLimitError(
@@ -128,6 +131,7 @@ export default function TrackOrderPage() {
               ? 'Too many lookup requests. Please wait a moment and try again.'
               : 'Terlalu banyak percobaan pencarian. Tunggu sebentar lalu coba lagi.')
         )
+        if (token) setTurnstileResetKey((k) => k + 1)
       } else if (res.found && res.order) {
         setOrder(res.order)
         setNotFound(false)
@@ -164,9 +168,17 @@ export default function TrackOrderPage() {
     e.preventDefault()
     const clean = normalizeOrderCode(inputCode)
     if (!clean) return
+    if (isTurnstileClientEnabled() && !turnstileToken) {
+      setRateLimitError(
+        isEn
+          ? 'Complete the security verification below before searching.'
+          : 'Selesaikan verifikasi keamanan Cloudflare di bawah sebelum melacak.'
+      )
+      return
+    }
     const currentClean = normalizeOrderCode(routeCode || '')
     if (clean === currentClean) {
-      performLookup(clean, { fresh: true })
+      performLookup(clean, { fresh: true, token: turnstileToken })
     } else {
       navigate(`/lacak-order/${encodeURIComponent(clean)}${isEn ? '?locale=en' : ''}`)
     }
@@ -261,32 +273,42 @@ export default function TrackOrderPage() {
 
           <form
             onSubmit={handleSubmit}
-            className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row"
+            className="mt-8 space-y-3"
           >
-            <label htmlFor="order-code-input" className="sr-only">
-              {isEn ? 'Order code' : 'Kode orderan'}
-            </label>
-            <input
-              id="order-code-input"
-              type="text"
-              value={inputCode}
-              onChange={(e) => setInputCode(e.target.value.toUpperCase())}
-              placeholder={isEn ? 'Example: AKV-DES01-4829' : 'Contoh: AKV-DES01-4829'}
-              className="flex-1 rounded-full border-2 border-akv-navy/15 bg-white px-5 py-3 text-base font-bold uppercase tabular-nums tracking-wider text-akv-navy placeholder:font-medium placeholder:normal-case placeholder:tracking-normal placeholder:text-akv-navy/50 focus:border-akv-blue focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={loading || !inputCode.trim()}
-              className="btn-primary justify-center !px-7 disabled:opacity-60"
-            >
-              {loading
-                ? isEn
-                  ? 'Checking...'
-                  : 'Mencari...'
-                : isEn
-                  ? 'Track Order'
-                  : 'Lacak Order'}
-            </button>
+            <div className="flex max-w-xl flex-col gap-3 sm:flex-row">
+              <label htmlFor="order-code-input" className="sr-only">
+                {isEn ? 'Order code' : 'Kode orderan'}
+              </label>
+              <input
+                id="order-code-input"
+                type="text"
+                value={inputCode}
+                onChange={(e) => setInputCode(e.target.value.toUpperCase())}
+                placeholder={isEn ? 'Example: AKV-DES01-4829' : 'Contoh: AKV-DES01-4829'}
+                className="flex-1 rounded-full border-2 border-akv-navy/15 bg-white px-5 py-3 text-base font-bold uppercase tabular-nums tracking-wider text-akv-navy placeholder:font-medium placeholder:normal-case placeholder:tracking-normal placeholder:text-akv-navy/50 focus:border-akv-blue focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={loading || !inputCode.trim()}
+                className="btn-primary justify-center !px-7 disabled:opacity-60"
+              >
+                {loading
+                  ? isEn
+                    ? 'Checking...'
+                    : 'Mencari...'
+                  : isEn
+                    ? 'Track Order'
+                    : 'Lacak Order'}
+              </button>
+            </div>
+            {isTurnstileClientEnabled() && (
+              <TurnstileWidget
+                size="compact"
+                resetKey={turnstileResetKey}
+                onToken={setTurnstileToken}
+                onExpire={() => setTurnstileToken('')}
+              />
+            )}
           </form>
 
           {/* Recent order shortcuts saved on this device */}
@@ -398,7 +420,9 @@ export default function TrackOrderPage() {
                               ? 'bg-akv-blue text-white'
                               : order.payment_status === 'dp_paid'
                                 ? 'bg-akv-light text-akv-royal'
-                                : 'bg-akv-pale text-akv-navy border border-akv-navy/15'
+                                : order.payment_status === 'pending_verification'
+                                  ? 'bg-akv-royal text-white'
+                                  : 'bg-akv-pale text-akv-navy border border-akv-navy/15'
                           }`}
                         >
                           {isEn ? payMeta.labelEn : payMeta.labelId}

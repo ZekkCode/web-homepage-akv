@@ -5,9 +5,25 @@ import path from 'node:path'
 
 import { computeVoucherDiscount, normalizeVoucherCode } from '../src/utils/vouchers.js'
 import { parseProofMedia } from '../src/utils/mediaLinks.js'
+import { validateOrderBriefAntiSpam } from '../src/utils/orderValidation.js'
 import { verifyWebhookSecret } from '../api/_lib/googleSheet.js'
+import { validateStageTransition } from '../api/_lib/orderFsm.js'
+import { getIdempotentResponse, saveIdempotentResponse } from '../api/_lib/idempotency.js'
+import { evaluateCanaryFlag } from '../api/_lib/featureFlags.js'
+import {
+  createCircuitBreaker,
+  createLoadShedder,
+  redactSensitiveFields,
+  withExponentialBackoff,
+} from '../api/_lib/shield.js'
 import { GET as orderGET, POST as orderPOST } from '../api/bumper-order.js'
 import { POST as r2POST, DELETE as r2DELETE } from '../api/upload-r2.js'
+import { GET as authGET, POST as authPOST } from '../api/auth.js'
+import { GET as turnstileGET, POST as turnstilePOST } from '../api/turnstile-verify.js'
+import { GET as adminOpsGET, POST as adminOpsPOST } from '../api/admin-ops.js'
+import { GET as cronGET } from '../api/cron-retry-sheet-sync.js'
+import { POST as clientErrorPOST } from '../api/client-error.js'
+import { GET as healthGET } from '../api/health.js'
 
 const ROOT = process.cwd()
 
@@ -195,10 +211,11 @@ test('supabase/setup.sql enables RLS on every table and revokes anon on private 
       `Missing RLS enable for table public.${tbl}`
     )
   }
-  for (const priv of ['bumper_orders', 'promo_vouchers', 'admin_settings']) {
+  for (const priv of ['bumper_orders', 'promo_vouchers', 'admin_settings', 'admin_roles', 'admin_audit_logs']) {
     assert.match(sql, new RegExp(`revoke all on public\\.${priv} from anon;`, 'i'))
     assert.match(sql, new RegExp(`grant all on public\\.${priv} to service_role;`, 'i'))
   }
+  assert.match(sql, /grant all on public\.feature_flags to service_role;/i)
 })
 
 // 9. API Pentest Suite (CSRF, Auth Bypass, Webhook Forgery, Honeypot, Timing, Path Traversal)
@@ -331,4 +348,253 @@ test('API endpoints enforce CSRF, JWT auth, webhook secret, anti-bot, and input 
     if (prevSecret === undefined) delete process.env.GOOGLE_WEBHOOK_SECRET
     else process.env.GOOGLE_WEBHOOK_SECRET = prevSecret
   }
+})
+
+// 10. Anti-Gibberish Order Validation (client + server shared module)
+test('validateOrderBriefAntiSpam blocks gibberish, digits in name, fake WA, and unsafe URLs', () => {
+  assert.equal(
+    validateOrderBriefAntiSpam({
+      buyer_name: 'Raka Pratama',
+      buyer_whatsapp: '0881081772005',
+      event_name: 'Dies Natalis Kampus 2026',
+      deadline_date: '20 Desember 2026',
+      reference_link: 'https://youtu.be/dQw4w9WgXcQ',
+      assets_drive_link: 'https://drive.google.com/drive/folders/abc123',
+    }).ok,
+    true
+  )
+
+  const badName = validateOrderBriefAntiSpam({
+    buyer_name: 'Raka12345',
+    buyer_whatsapp: '0881081772005',
+    event_name: 'Dies Natalis 2026',
+    deadline_date: '20 Des 2026',
+  })
+  assert.equal(badName.ok, false)
+  assert.equal(badName.field, 'buyer_name')
+
+  const gibberishName = validateOrderBriefAntiSpam({
+    buyer_name: 'asdfghjkl',
+    buyer_whatsapp: '0881081772005',
+    event_name: 'Dies Natalis 2026',
+    deadline_date: '20 Des 2026',
+  })
+  assert.equal(gibberishName.ok, false)
+
+  const fakeWa = validateOrderBriefAntiSpam({
+    buyer_name: 'Raka Pratama',
+    buyer_whatsapp: '08000000000',
+    event_name: 'Dies Natalis 2026',
+    deadline_date: '20 Des 2026',
+  })
+  assert.equal(fakeWa.ok, false)
+  assert.equal(fakeWa.field, 'buyer_whatsapp')
+
+  const fakeSeqWa = validateOrderBriefAntiSpam({
+    buyer_name: 'Raka Pratama',
+    buyer_whatsapp: '081234567890',
+    event_name: 'Dies Natalis 2026',
+    deadline_date: '20 Des 2026',
+  })
+  assert.equal(fakeSeqWa.ok, false)
+  assert.equal(fakeSeqWa.field, 'buyer_whatsapp')
+
+  const badTitle = validateOrderBriefAntiSpam({
+    buyer_name: 'Raka Pratama',
+    buyer_whatsapp: '0881081772005',
+    event_name: 'aaaaaa',
+    deadline_date: '20 Des 2026',
+  })
+  assert.equal(badTitle.ok, false)
+  assert.equal(badTitle.field, 'event_name')
+
+  const badUrl = validateOrderBriefAntiSpam({
+    buyer_name: 'Raka Pratama',
+    buyer_whatsapp: '0881081772005',
+    event_name: 'Seminar Nasional 2026',
+    deadline_date: '20 Des 2026',
+    reference_link: 'javascript:alert(1)',
+  })
+  assert.equal(badUrl.ok, false)
+  assert.equal(badUrl.field, 'reference_link')
+})
+
+// 11. Order Finite State Machine (max 1-step rollback, 409 INVALID_STAGE_TRANSITION)
+test('Order FSM permits forward progress and max 1-step rollback, rejects random resets with 409', () => {
+  assert.equal(validateStageTransition(1, 2).ok, true)
+  assert.equal(validateStageTransition(2, 5).ok, true)
+  assert.equal(validateStageTransition(4, 3).ok, true) // 1-step undo allowed
+
+  const jumpBack = validateStageTransition(5, 2)
+  assert.equal(jumpBack.ok, false)
+  assert.equal(jumpBack.status, 409)
+  assert.equal(jumpBack.code, 'INVALID_STAGE_TRANSITION')
+
+  const outOfRange = validateStageTransition(2, 9)
+  assert.equal(outOfRange.ok, false)
+  assert.equal(outOfRange.status, 400)
+})
+
+// 12. Idempotency-Key Deduplication, Bulkhead Load Shedder, Canary Rollout, Circuit Breaker, & Backoff
+test('SRE primitives: Idempotency, Bulkhead, Canary SHA-256, Circuit Breaker, Backoff, & PII Scrubber', async () => {
+  // Idempotency
+  const key = `test-idem-${Date.now()}`
+  assert.equal(await getIdempotentResponse('order-create', key), null)
+  await saveIdempotentResponse('order-create', key, { ok: true, order: { order_code: 'AKV-TES01-9999' } })
+  const replayed = await getIdempotentResponse('order-create', key)
+  assert.equal(replayed?.order?.order_code, 'AKV-TES01-9999')
+
+  // Bulkhead Load Shedder
+  const shedder = createLoadShedder({ name: 'test-bulkhead', maxInflight: 2 })
+  const s1 = shedder.tryAcquire()
+  const s2 = shedder.tryAcquire()
+  const s3 = shedder.tryAcquire()
+  assert.equal(s1.acquired, true)
+  assert.equal(s2.acquired, true)
+  assert.equal(s3.acquired, false)
+  s1.release()
+  const s4 = shedder.tryAcquire()
+  assert.equal(s4.acquired, true)
+  s2.release()
+  s4.release()
+
+  // Canary Rollout determinism
+  assert.equal(evaluateCanaryFlag({ key: 'demo', enabled: false, rollout_percent: 100 }, 'user-1'), false)
+  assert.equal(evaluateCanaryFlag({ key: 'demo', enabled: true, rollout_percent: 100 }, 'user-1'), true)
+  assert.equal(evaluateCanaryFlag({ key: 'demo', enabled: true, rollout_percent: 0 }, 'user-1'), false)
+  const r1 = evaluateCanaryFlag({ key: 'demo', enabled: true, rollout_percent: 50 }, 'stable-seed-42')
+  const r2 = evaluateCanaryFlag({ key: 'demo', enabled: true, rollout_percent: 50 }, 'stable-seed-42')
+  assert.equal(r1, r2)
+
+  // Circuit Breaker closed -> open
+  const cb = createCircuitBreaker({ name: 'test-cb', failureThreshold: 2, cooldownMs: 60000 })
+  assert.equal(cb.isOpen(), false)
+  cb.recordFailure('err-1')
+  assert.equal(cb.snapshot().state, 'closed')
+  cb.recordFailure('err-2')
+  assert.equal(cb.snapshot().state, 'open')
+  assert.equal(cb.isOpen(), true)
+
+  // Exponential Backoff retry
+  let tries = 0
+  const val = await withExponentialBackoff(
+    async () => {
+      tries += 1
+      if (tries < 2) throw new Error('transient')
+      return 'ok'
+    },
+    { attempts: 3, baseDelayMs: 5, maxDelayMs: 15 }
+  )
+  assert.equal(val, 'ok')
+  assert.equal(tries, 2)
+
+  // PII / Token Scrubber
+  const scrubbed = redactSensitiveFields({
+    password: 'secret',
+    buyer_whatsapp: '081234567890',
+    nested: { authorization: 'Bearer abc', safe: 'ok' },
+  })
+  assert.equal(scrubbed.password, '[REDACTED]')
+  assert.equal(scrubbed.buyer_whatsapp, '[REDACTED]')
+  assert.equal(scrubbed.nested.authorization, '[REDACTED]')
+  assert.equal(scrubbed.nested.safe, 'ok')
+})
+
+// 13. New Blueprint Endpoints Security Guards & Vercel Hobby 12-Function Budget
+test('New API endpoints (/api/auth, /api/turnstile-verify, /api/admin-ops, /api/cron, /api/client-error, /api/health) enforce guards', async () => {
+  // Verify Vercel Hobby serverless function limit (<= 12 api/*.js files)
+  const apiEntries = fs
+    .readdirSync(path.join(ROOT, 'api'), { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.js'))
+  assert.ok(apiEntries.length <= 12, `Vercel Hobby limit exceeded: ${apiEntries.length} api/*.js files`)
+
+  // /api/health returns SLO + poolerMode + X-Request-Id
+  const healthRes = await healthGET(new Request('https://akv.zakariamp.id/api/health'))
+  assert.equal(healthRes.status, 200)
+  assert.ok(healthRes.headers.get('X-Request-Id'))
+  const healthJson = await healthRes.json()
+  assert.equal(healthJson.status, 'healthy')
+  assert.equal(healthJson.poolerMode, 'supavisor-https')
+  assert.ok(healthJson.slo)
+
+  // /api/auth GET unauthenticated -> 200 authenticated:false
+  const authRes = await authGET(new Request('https://akv.zakariamp.id/api/auth'))
+  assert.equal(authRes.status, 200)
+  const authJson = await authRes.json()
+  assert.equal(authJson.authenticated, false)
+
+  // /api/auth POST cross-origin -> 403
+  const authCsrf = await authPOST(
+    new Request('https://akv.zakariamp.id/api/auth?action=login', {
+      method: 'POST',
+      headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'a@b.c', password: 'x' }),
+    })
+  )
+  assert.equal(authCsrf.status, 403)
+
+  // /api/turnstile-verify GET works cleanly
+  const tvGet = await turnstileGET(new Request('https://akv.zakariamp.id/api/turnstile-verify'))
+  assert.equal(tvGet.status, 200)
+
+  // /api/turnstile-verify POST cross-origin -> 403
+  const tvCsrf = await turnstilePOST(
+    new Request('https://akv.zakariamp.id/api/turnstile-verify', {
+      method: 'POST',
+      headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: 'abc' }),
+    })
+  )
+  assert.equal(tvCsrf.status, 403)
+
+  // /api/admin-ops GET & POST unauthenticated -> 401
+  const opsGet = await adminOpsGET(new Request('https://akv.zakariamp.id/api/admin-ops?resource=slo'))
+  assert.equal(opsGet.status, 401)
+
+  const opsPost = await adminOpsPOST(
+    new Request('https://akv.zakariamp.id/api/admin-ops?resource=flags', {
+      method: 'POST',
+      headers: { Origin: 'https://akv.zakariamp.id', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'order_form_open', enabled: false }),
+    })
+  )
+  assert.equal(opsPost.status, 401)
+
+  // /api/cron-retry-sheet-sync without CRON_SECRET -> 401/503
+  const prevCron = process.env.CRON_SECRET
+  process.env.CRON_SECRET = 'akv-cron-test-secret-32-characters-min'
+  try {
+    const cronUnauth = await cronGET(
+      new Request('https://akv.zakariamp.id/api/cron-retry-sheet-sync', {
+        headers: { Authorization: 'Bearer wrong-token' },
+      })
+    )
+    assert.equal(cronUnauth.status, 401)
+  } finally {
+    if (prevCron === undefined) delete process.env.CRON_SECRET
+    else process.env.CRON_SECRET = prevCron
+  }
+
+  // /api/client-error POST cross-origin -> 403; same-origin -> 202
+  const ceCsrf = await clientErrorPOST(
+    new Request('https://akv.zakariamp.id/api/client-error', {
+      method: 'POST',
+      headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'test crash' }),
+    })
+  )
+  assert.equal(ceCsrf.status, 403)
+
+  const ceOk = await clientErrorPOST(
+    new Request('https://akv.zakariamp.id/api/client-error', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://akv.zakariamp.id',
+        'Content-Type': 'application/json',
+        'x-forwarded-for': '203.0.113.77',
+      },
+      body: JSON.stringify({ message: 'Test runtime crash', url: 'https://akv.zakariamp.id/order' }),
+    })
+  )
+  assert.equal(ceOk.status, 202)
 })

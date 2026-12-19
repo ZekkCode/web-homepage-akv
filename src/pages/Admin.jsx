@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { isAuthed, logout } from '../admin/auth.js'
+import { getAdminSession, logout } from '../admin/auth.js'
 import { usePageSeo } from '../utils/seo.js'
 import { uploadImageToR2, uploadVideoToR2, deleteImageFromR2 } from '../utils/r2Upload.js'
 import { formatBytes } from '../utils/imageWebp.js'
@@ -8,6 +8,8 @@ import { getPortfolioSlug, normalizeDeliverables } from '../data/caseStudies.js'
 import LoginForm from '../admin/LoginForm.jsx'
 import Sidebar from '../admin/Sidebar.jsx'
 import ArticlesPanel from '../admin/ArticlesPanel.jsx'
+import AdminToast from '../admin/AdminToast.jsx'
+import SystemOpsPanel from '../admin/SystemOpsPanel.jsx'
 import Icon from '../components/ui/Icon.jsx'
 import PromoPopup from '../components/PromoPopup.jsx'
 import { portfolioFilters, portfolioFolders } from '../data/site.js'
@@ -31,11 +33,15 @@ import {
   PAYMENT_STATUS_META,
   SCREEN_RATIO_OPTIONS,
   VISUAL_STYLE_OPTIONS,
+  adminClaimVoucherAtomic,
   adminCreateManualOrder,
   adminDeleteBumperOrder,
   adminFetchBumperOrders,
+  adminReleaseVoucherAtomic,
+  adminResyncPendingSheets,
   adminTestOrderNotifications,
   adminUpdateBumperOrder,
+  adminVerifyManualTransfer,
   buildAdminWaInvoiceLink,
   buildAdminWaUpdateLink,
   copyTextReliable,
@@ -55,6 +61,7 @@ const ICON_OPTIONS = [
 
 export default function Admin() {
   const [authed, setAuthed] = useState(false)
+  const [mfaState, setMfaState] = useState(null)
   const [checking, setChecking] = useState(true)
 
   usePageSeo({
@@ -63,8 +70,10 @@ export default function Admin() {
   })
 
   useEffect(() => {
-    isAuthed().then((ok) => {
+    getAdminSession().then((session) => {
+      const ok = Boolean(session?.authenticated && !session?.needsMfaStep)
       setAuthed(ok)
+      setMfaState(session?.authenticated && session?.needsMfaStep ? session : null)
       setChecking(false)
       if (ok) {
         hydratePromoPopups(true)
@@ -76,7 +85,7 @@ export default function Admin() {
   if (checking) {
     return (
       <main className="flex min-h-[100svh] items-center justify-center bg-akv-pale">
-        <p className="text-sm font-bold text-akv-navy/50">Memeriksa sesi…</p>
+        <p className="text-sm font-bold text-akv-navy/50">Memeriksa sesi...</p>
       </main>
     )
   }
@@ -84,17 +93,42 @@ export default function Admin() {
   if (!authed) {
     return (
       <main className="flex min-h-[100svh] items-center justify-center bg-gradient-to-b from-white via-akv-pale to-akv-light px-5">
-        <LoginForm onSuccess={() => setAuthed(true)} />
+        <LoginForm
+          initialMfaState={mfaState}
+          onSuccess={() => {
+            setAuthed(true)
+            setMfaState(null)
+            hydratePromoPopups(true)
+            hydrateAdminArticles()
+          }}
+        />
       </main>
     )
   }
-  return <Dashboard onLogout={() => setAuthed(false)} />
+  return <Dashboard onLogout={() => { setAuthed(false); setMfaState(null) }} />
 }
 
 function Dashboard({ onLogout }) {
   const navigate = useNavigate()
   const [tab, setTab] = useState('kontak')
   const [resetTick, setResetTick] = useState(0)
+  const [toastState, setToastState] = useState(null)
+  const toastTimerRef = useRef(null)
+
+  const showToast = (state, message, duration = 2800) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    setToastState({ state, message })
+    if (state !== 'loading' && duration > 0) {
+      toastTimerRef.current = setTimeout(() => setToastState(null), duration)
+    }
+  }
+
+  const toast = {
+    loading: (msg) => showToast('loading', msg, 0),
+    success: (msg) => showToast('success', msg, 2800),
+    error: (msg) => showToast('error', msg, 4500),
+    dismiss: () => setToastState(null),
+  }
 
   const handleLogout = async () => {
     await logout()
@@ -113,7 +147,8 @@ function Dashboard({ onLogout }) {
         {tab === 'paket' && <PricingPanel key={`paket-${resetTick}`} />}
         {tab === 'portofolio' && <PortfolioPanel key={`portofolio-${resetTick}`} />}
         {tab === 'promo' && <PromoPopupPanel key={`promo-${resetTick}`} />}
-        {tab === 'orders' && <BumperOrdersPanel key={`orders-${resetTick}`} />}
+        {tab === 'orders' && <BumperOrdersPanel key={`orders-${resetTick}`} toast={toast} />}
+        {tab === 'sistem' && <SystemOpsPanel key={`sistem-${resetTick}`} toast={toast} />}
         {tab === 'artikel' && <ArticlesPanel key={`artikel-${resetTick}`} />}
         {tab === 'testimoni' && <TestimonialsPanel key={`testimoni-${resetTick}`} />}
         {tab === 'faq' && <FaqPanel key={`faq-${resetTick}`} />}
@@ -124,8 +159,10 @@ function Dashboard({ onLogout }) {
             type="button"
             onClick={async () => {
               if (window.confirm('Kembalikan SEMUA konten ke bawaan? Perubahan tersimpan akan dihapus.')) {
+                toast.loading('Mereset konten ke bawaan...')
                 await resetContent()
                 setResetTick((n) => n + 1)
+                toast.success('Semua konten dikembalikan ke bawaan.')
               }
             }}
             className="text-xs font-bold text-akv-navy/45 underline-offset-2 transition-colors hover:text-akv-navy hover:underline"
@@ -134,6 +171,7 @@ function Dashboard({ onLogout }) {
           </button>
         </div>
       </main>
+      <AdminToast toast={toastState} onDismiss={toast.dismiss} />
     </div>
   )
 }
@@ -1218,7 +1256,7 @@ function PromoPopupPanel() {
 
 /* ---------- panel order bumper & lacak kode ---------- */
 
-function BumperOrdersPanel() {
+function BumperOrdersPanel({ toast }) {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState('')
@@ -1229,6 +1267,8 @@ function BumperOrdersPanel() {
   const [query, setQuery] = useState('')
   const [showManualForm, setShowManualForm] = useState(false)
   const [savingCode, setSavingCode] = useState('')
+  const [verifyingCode, setVerifyingCode] = useState('')
+  const [resyncingSheets, setResyncingSheets] = useState(false)
   const [copiedCode, setCopiedCode] = useState('')
   const [copiedInvoiceCode, setCopiedInvoiceCode] = useState('')
   const [testingNotify, setTestingNotify] = useState(false)
@@ -1260,6 +1300,7 @@ function BumperOrdersPanel() {
   })
   const [savingVoucher, setSavingVoucher] = useState(false)
   const [savedVoucherByOrder, setSavedVoucherByOrder] = useState({})
+  const [savedStageByOrder, setSavedStageByOrder] = useState({})
 
   const [manual, setManual] = useState({
     service_type: 'bumper',
@@ -1302,6 +1343,9 @@ function BumperOrdersPanel() {
     setSavedVoucherByOrder(
       Object.fromEntries(list.map((o) => [o.order_code, String(o.voucher_code || '').trim().toUpperCase()]))
     )
+    setSavedStageByOrder(
+      Object.fromEntries(list.map((o) => [o.order_code, Math.min(6, Math.max(1, Number(o.stage_step) || 1))]))
+    )
     setVouchers(vRes.vouchers || [])
     if (rRes.settings) setRecap(rRes.settings)
     setWarning(res.warning || '')
@@ -1317,12 +1361,55 @@ function BumperOrdersPanel() {
   }
 
   const handleSaveOrder = async (order) => {
+    const prevStage = savedStageByOrder[order.order_code] || Number(order.stage_step) || 1
+    const nextStage = Math.min(6, Math.max(1, Number(order.stage_step) || 1))
+    // Order FSM Guard: cegah reset mundur > 1 tahap secara tidak sengaja
+    if (nextStage < prevStage - 1) {
+      const msg = `Order FSM menolak lompat mundur dari Tahap ${prevStage} ke Tahap ${nextStage} (maksimal mundur 1 tahap).`
+      setWarning(msg)
+      toast?.error(msg)
+      return
+    }
+
     setSavingCode(order.order_code)
     setNotice('')
     setWarning('')
-    const res = await adminUpdateBumperOrder(order)
+    toast?.loading(`Menyimpan progres ${order.order_code}...`)
+
+    const prevVoucher = savedVoucherByOrder[order.order_code] || ''
+    const nextVoucher = String(order.voucher_code || '').trim().toUpperCase()
+    let claimedAtomically = false
+    let orderToSave = order
+
+    // Atomic Voucher CAS (anti race-condition) bila menerapkan voucher baru
+    if (nextVoucher && nextVoucher !== prevVoucher && parseRupiahInput(order.discount_amount) > 0) {
+      const claimRes = await adminClaimVoucherAtomic(
+        nextVoucher,
+        parseRupiahInput(order.quote_amount),
+        order.service_type || 'all'
+      )
+      if (claimRes.conflict) {
+        setWarning(claimRes.error || 'Kuota voucher sudah habis.')
+        toast?.error(claimRes.error || 'Kuota voucher sudah habis.')
+        setSavingCode('')
+        return
+      }
+      if (claimRes.ok && claimRes.result) {
+        claimedAtomically = true
+        if (typeof claimRes.result.discount === 'number') {
+          orderToSave = { ...order, discount_amount: claimRes.result.discount }
+        }
+      }
+    }
+
+    const res = await adminUpdateBumperOrder(orderToSave)
     if (!res.ok) {
+      // Compensating Saga: lepas slot voucher jika simpan order gagal
+      if (claimedAtomically && nextVoucher) {
+        await adminReleaseVoucherAtomic(nextVoucher)
+      }
       setWarning(res.error || 'Gagal menyimpan perubahan order.')
+      toast?.error(res.error || 'Gagal menyimpan perubahan order.')
       setSavingCode('')
       return
     }
@@ -1330,17 +1417,69 @@ function BumperOrdersPanel() {
     if (res.order) {
       patchOrderLocal(order.order_code, res.order)
     }
-    const prevVoucher = savedVoucherByOrder[order.order_code] || ''
-    const nextVoucher = String(order.voucher_code || '').trim().toUpperCase()
-    if (nextVoucher && nextVoucher !== prevVoucher && parseRupiahInput(order.discount_amount) > 0) {
+    if (!claimedAtomically && nextVoucher && nextVoucher !== prevVoucher && parseRupiahInput(order.discount_amount) > 0) {
       await adminIncrementVoucherUsage(nextVoucher)
+    }
+    if (nextVoucher !== prevVoucher) {
       const vRefresh = await adminFetchVouchers()
       setVouchers(vRefresh.vouchers || [])
     }
     setSavedVoucherByOrder((prev) => ({ ...prev, [order.order_code]: nextVoucher }))
+    setSavedStageByOrder((prev) => ({ ...prev, [order.order_code]: nextStage }))
     setNotice(`Progres ${order.order_code} tersimpan.`)
+    toast?.success(`Progres ${order.order_code} tersimpan.`)
     setSavingCode('')
     setTimeout(() => setNotice(''), 2500)
+  }
+
+  const handleVerifyTransfer = async (ord, decision) => {
+    const quoteVal = parseRupiahInput(ord.quote_amount)
+    const discountVal = Math.min(quoteVal, parseRupiahInput(ord.discount_amount))
+    const netVal = Math.max(0, quoteVal - discountVal)
+    const suggestedDp =
+      decision === 'paid'
+        ? netVal
+        : parseRupiahInput(ord.transfer_amount) || Math.round(netVal * 0.5)
+
+    setVerifyingCode(ord.order_code)
+    toast?.loading(`Memverifikasi transfer ${ord.order_code}...`)
+    const res = await adminVerifyManualTransfer({
+      order_code: ord.order_code,
+      decision,
+      dp_amount: suggestedDp,
+      current_stage: ord.stage_step,
+    })
+    setVerifyingCode('')
+    if (!res.ok) {
+      setWarning(res.error || 'Gagal memverifikasi transfer.')
+      toast?.error(res.error || 'Gagal memverifikasi transfer.')
+      return
+    }
+    if (res.order) {
+      patchOrderLocal(ord.order_code, res.order)
+      setSavedStageByOrder((prev) => ({ ...prev, [ord.order_code]: Number(res.order.stage_step || ord.stage_step) }))
+    }
+    const label =
+      decision === 'paid' ? 'Lunas 100%' : decision === 'dp_paid' ? 'DP Diterima' : 'Transfer Ditolak (Menunggu DP)'
+    setNotice(`${ord.order_code}: ${label}.`)
+    toast?.success(`${ord.order_code}: ${label}.`)
+    setTimeout(() => setNotice(''), 2800)
+  }
+
+  const handleResyncPendingSheets = async () => {
+    setResyncingSheets(true)
+    toast?.loading('Menyinkronkan ulang order tertunda ke Google Sheet...')
+    const res = await adminResyncPendingSheets()
+    setResyncingSheets(false)
+    if (!res.ok) {
+      setWarning(res.error || 'Gagal sync ulang Google Sheet.')
+      toast?.error(res.error || 'Gagal sync ulang Google Sheet.')
+      return
+    }
+    const msg = `Sync Sheet selesai: ${res.synced} berhasil, ${res.failed} gagal dari ${res.processed} order tertunda.`
+    setNotice(msg)
+    toast?.success(msg)
+    reload()
   }
 
   const handleSaveRecap = async (e) => {
@@ -1593,6 +1732,17 @@ function BumperOrdersPanel() {
           >
             <Icon name="file" size={14} />
             Rekapan Sheet/Form
+          </button>
+          <button
+            type="button"
+            onClick={handleResyncPendingSheets}
+            disabled={resyncingSheets}
+            className="btn-secondary !py-2.5 !text-xs sm:!text-sm disabled:opacity-60"
+          >
+            <Icon name="check" size={14} />
+            {resyncingSheets
+              ? 'Sync Sheet...'
+              : `Sync Sheet Tertunda (${orders.filter((o) => o.sheet_synced === false).length})`}
           </button>
           <button
             type="button"
@@ -2185,7 +2335,9 @@ function BumperOrdersPanel() {
                 ? 'bg-akv-blue text-white'
                 : payStatus === 'dp_paid'
                   ? 'bg-akv-light text-akv-royal'
-                  : 'bg-akv-pale text-akv-navy border border-akv-navy/15'
+                  : payStatus === 'pending_verification'
+                    ? 'bg-akv-royal text-white'
+                    : 'bg-akv-pale text-akv-navy border border-akv-navy/15'
             return (
               <div
                 key={ord.order_code}
@@ -2204,7 +2356,12 @@ function BumperOrdersPanel() {
                       <span className="rounded-full bg-akv-navy px-2.5 py-0.5 text-[11px] font-bold text-white">
                         {stageObj.step}/6 · {stageObj.labelId}
                       </span>
-                      {(quoteVal > 0 || paidVal > 0) && (
+                      {ord.sheet_synced === false && (
+                        <span className="rounded-full border border-akv-royal/30 bg-akv-pale px-2.5 py-0.5 text-[10px] font-extrabold text-akv-royal">
+                          Sheet Tertunda
+                        </span>
+                      )}
+                      {(quoteVal > 0 || paidVal > 0 || payStatus === 'pending_verification') && (
                         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${payPillCls}`}>
                           {payMeta.labelId} · {formatRupiah(netVal)}
                           {discountVal > 0 ? ` (${ord.voucher_code})` : ''}
@@ -2245,6 +2402,51 @@ function BumperOrdersPanel() {
                     </a>
                   </div>
                 </div>
+
+                {/* Banner Verifikasi Transfer Manual 1-Klik (muncul saat buyer sudah konfirmasi transfer) */}
+                {payStatus === 'pending_verification' && (
+                  <div className="mt-3.5 flex flex-col justify-between gap-3 rounded-xl border-2 border-akv-blue/35 bg-akv-light/70 p-4 sm:flex-row sm:items-center">
+                    <div className="text-xs text-akv-navy">
+                      <p className="font-extrabold text-akv-royal">
+                        Konfirmasi Transfer Manual Masuk (Menunggu Verifikasi 1-Klik)
+                      </p>
+                      <p className="mt-1 font-semibold">
+                        Pengirim: <span className="font-extrabold">{ord.transfer_sender_name || '-'}</span>
+                        {' · '}Nominal: <span className="font-extrabold tabular-nums">{formatRupiah(ord.transfer_amount || 0)}</span>
+                        {ord.transfer_reference ? ` · Ref: ${ord.transfer_reference}` : ''}
+                      </p>
+                      {ord.transfer_note && (
+                        <p className="mt-0.5 text-akv-navy/75">Catatan buyer: {ord.transfer_note}</p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={verifyingCode === ord.order_code}
+                        onClick={() => handleVerifyTransfer(ord, 'dp_paid')}
+                        className="rounded-full bg-akv-blue px-3.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-akv-blue-dark disabled:opacity-60"
+                      >
+                        Verifikasi DP
+                      </button>
+                      <button
+                        type="button"
+                        disabled={verifyingCode === ord.order_code}
+                        onClick={() => handleVerifyTransfer(ord, 'paid')}
+                        className="rounded-full bg-akv-navy px-3.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-akv-royal disabled:opacity-60"
+                      >
+                        Verifikasi Lunas
+                      </button>
+                      <button
+                        type="button"
+                        disabled={verifyingCode === ord.order_code}
+                        onClick={() => handleVerifyTransfer(ord, 'reject')}
+                        className="rounded-full border border-akv-navy/20 bg-white px-3 py-1.5 text-[11px] font-bold text-akv-navy hover:border-akv-royal hover:text-akv-royal disabled:opacity-60"
+                      >
+                        Tolak
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Brief & Links Full View (Admin Only) */}
                 <div className="mt-3.5 grid gap-2.5 rounded-xl bg-akv-pale/60 p-3.5 text-xs sm:grid-cols-2">

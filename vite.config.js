@@ -61,6 +61,11 @@ const LOCAL_API_ROUTES = {
   '/api/public-content': './api/public-content.js',
   '/api/bumper-order': './api/bumper-order.js',
   '/api/health': './api/health.js',
+  '/api/auth': './api/auth.js',
+  '/api/turnstile-verify': './api/turnstile-verify.js',
+  '/api/admin-ops': './api/admin-ops.js',
+  '/api/client-error': './api/client-error.js',
+  '/api/cron-retry-sheet-sync': './api/cron-retry-sheet-sync.js',
 }
 
 function localApiPlugin(env) {

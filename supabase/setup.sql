@@ -154,13 +154,24 @@ create table if not exists public.bumper_orders (
   voucher_code text not null default '',
   discount_amount bigint not null default 0 check (discount_amount >= 0),
   dp_amount bigint not null default 0 check (dp_amount >= 0),
-  payment_status text not null default 'unpaid' check (payment_status in ('unpaid', 'dp_paid', 'paid')),
+  payment_status text not null default 'unpaid' check (payment_status in ('unpaid', 'pending_verification', 'dp_paid', 'paid')),
   invoice_note text not null default '',
   invoice_token text not null default '',
   invoice_public boolean not null default false,
+  sheet_synced boolean not null default false,
+  sheet_sync_error text not null default '',
+  transfer_sender_name text not null default '',
+  transfer_reference text not null default '',
+  transfer_amount bigint not null default 0 check (transfer_amount >= 0),
+  transfer_note text not null default '',
+  transfer_submitted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.bumper_orders drop constraint if exists bumper_orders_payment_status_check;
+alter table public.bumper_orders add constraint bumper_orders_payment_status_check
+  check (payment_status in ('unpaid', 'pending_verification', 'dp_paid', 'paid'));
 
 alter table public.bumper_orders add column if not exists service_type text not null default 'bumper';
 alter table public.bumper_orders add column if not exists quote_amount bigint not null default 0;
@@ -171,6 +182,13 @@ alter table public.bumper_orders add column if not exists payment_status text no
 alter table public.bumper_orders add column if not exists invoice_note text not null default '';
 alter table public.bumper_orders add column if not exists invoice_token text not null default '';
 alter table public.bumper_orders add column if not exists invoice_public boolean not null default false;
+alter table public.bumper_orders add column if not exists sheet_synced boolean not null default false;
+alter table public.bumper_orders add column if not exists sheet_sync_error text not null default '';
+alter table public.bumper_orders add column if not exists transfer_sender_name text not null default '';
+alter table public.bumper_orders add column if not exists transfer_reference text not null default '';
+alter table public.bumper_orders add column if not exists transfer_amount bigint not null default 0;
+alter table public.bumper_orders add column if not exists transfer_note text not null default '';
+alter table public.bumper_orders add column if not exists transfer_submitted_at timestamptz;
 
 create index if not exists bumper_orders_code_idx on public.bumper_orders (upper(order_code));
 create index if not exists bumper_orders_created_idx on public.bumper_orders (created_at desc);
@@ -223,7 +241,7 @@ create table if not exists public.promo_vouchers (
   created_at timestamptz not null default now()
 );
 
--- 12. Tabel admin_settings (Kartu Rekapan Orderan Google Sheet/Form/Apps Script khusus Admin)
+-- 12. Tabel admin_settings (Kartu Rekapan Orderan + Instruksi Pembayaran Manual dinamis tanpa redeploy)
 create table if not exists public.admin_settings (
   id int primary key default 1 check (id = 1),
   google_sheet_url text not null default '',
@@ -231,8 +249,81 @@ create table if not exists public.admin_settings (
   google_form_edit_url text not null default '',
   google_apps_script_url text not null default '',
   show_gform_on_order boolean not null default false,
+  manual_payment_bank_label text not null default '',
+  manual_payment_account_name text not null default 'Zakaria Mujur Prasetyo',
+  manual_payment_instructions text not null default '',
   updated_at timestamptz not null default now()
 );
+
+alter table public.admin_settings add column if not exists manual_payment_bank_label text not null default '';
+alter table public.admin_settings add column if not exists manual_payment_account_name text not null default 'Zakaria Mujur Prasetyo';
+alter table public.admin_settings add column if not exists manual_payment_instructions text not null default '';
+
+-- 13. Tabel admin_roles (Daftar Owner/Admin resmi, terkunci RLS 100%)
+create table if not exists public.admin_roles (
+  email text primary key,
+  role text not null default 'owner' check (role in ('owner')),
+  mfa_required boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- 14. Tabel feature_flags (Saklar operasional, Canary Rollout 0-100%, & Emergency Kill Switch)
+create table if not exists public.feature_flags (
+  key text primary key,
+  enabled boolean not null default true,
+  rollout_percent int not null default 100 check (rollout_percent between 0 and 100),
+  description text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+-- 15. Tabel admin_audit_logs (Jejak audit aksi Owner: login, MFA, verifikasi transfer, flag, CMS)
+create table if not exists public.admin_audit_logs (
+  id bigint primary key generated by default as identity,
+  actor_email text not null default '',
+  action text not null default '',
+  target text not null default '',
+  meta jsonb not null default '{}'::jsonb,
+  ip_hash text not null default '',
+  request_id text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists admin_audit_logs_created_idx on public.admin_audit_logs (created_at desc);
+
+alter table public.admin_roles enable row level security;
+revoke all on public.admin_roles from anon;
+grant all on public.admin_roles to service_role;
+drop policy if exists "Admin read admin_roles" on public.admin_roles;
+drop policy if exists "Admin manage admin_roles" on public.admin_roles;
+create policy "Admin read admin_roles" on public.admin_roles for select to authenticated using (public.is_akv_admin());
+create policy "Admin manage admin_roles" on public.admin_roles for all to authenticated using (public.is_akv_admin()) with check (public.is_akv_admin());
+
+alter table public.feature_flags enable row level security;
+grant all on public.feature_flags to service_role;
+drop policy if exists "Public read feature_flags" on public.feature_flags;
+drop policy if exists "Admin manage feature_flags" on public.feature_flags;
+create policy "Public read feature_flags" on public.feature_flags for select to anon, authenticated using (true);
+create policy "Admin manage feature_flags" on public.feature_flags for all to authenticated using (public.is_akv_admin()) with check (public.is_akv_admin());
+
+alter table public.admin_audit_logs enable row level security;
+revoke all on public.admin_audit_logs from anon;
+grant all on public.admin_audit_logs to service_role;
+drop policy if exists "Admin read admin_audit_logs" on public.admin_audit_logs;
+drop policy if exists "Admin insert admin_audit_logs" on public.admin_audit_logs;
+create policy "Admin read admin_audit_logs" on public.admin_audit_logs for select to authenticated using (public.is_akv_admin());
+create policy "Admin insert admin_audit_logs" on public.admin_audit_logs for insert to authenticated with check (public.is_akv_admin());
+
+insert into public.admin_roles (email, role, mfa_required)
+values ('zakariamujur6@gmail.com', 'owner', true)
+on conflict (email) do nothing;
+
+insert into public.feature_flags (key, enabled, rollout_percent, description) values
+  ('order_form_open', true, 100, 'Kill Switch form order publik (/order & /order-bumper).'),
+  ('turnstile_entry_gate', true, 100, 'Cloudflare Turnstile Entry Gate (cookie HttpOnly 6 jam).'),
+  ('manual_payment_enabled', true, 100, 'Instruksi transfer manual & konfirmasi bukti di /invoice/:code?t=<token>.'),
+  ('google_sheet_sync', true, 100, 'Sinkronisasi otomatis order ke Google Spreadsheet.'),
+  ('promo_popup_enabled', true, 100, 'Poster popup promo di beranda dan portofolio.')
+on conflict (key) do nothing;
 
 -- ====================================================================
 --  ROW LEVEL SECURITY (RLS)
@@ -661,9 +752,177 @@ begin
     'payment_status', coalesce(v_row.payment_status, 'unpaid'),
     'invoice_note', coalesce(v_row.invoice_note, ''),
     'invoice_public', coalesce(v_row.invoice_public, false),
+    'transfer_sender_name', coalesce(v_row.transfer_sender_name, ''),
+    'transfer_reference', coalesce(v_row.transfer_reference, ''),
+    'transfer_amount', coalesce(v_row.transfer_amount, 0),
+    'transfer_note', coalesce(v_row.transfer_note, ''),
+    'transfer_submitted_at', v_row.transfer_submitted_at,
+    'manual_payment', coalesce((
+      select jsonb_build_object(
+        'bank_label', coalesce(s.manual_payment_bank_label, ''),
+        'account_name', coalesce(s.manual_payment_account_name, ''),
+        'instructions', coalesce(s.manual_payment_instructions, '')
+      )
+      from public.admin_settings s
+      where s.id = 1
+      limit 1
+    ), '{}'::jsonb),
     'created_at', v_row.created_at,
     'updated_at', v_row.updated_at
   );
+end;
+$$;
+
+-- RPC Publik 5: Konfirmasi Transfer Manual dari Buyer di /invoice/:code?t=<token>
+create or replace function public.submit_manual_transfer(
+  p_order_code text,
+  p_token text,
+  p_sender_name text,
+  p_reference text default '',
+  p_amount bigint default 0,
+  p_note text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text := upper(regexp_replace(trim(coalesce(p_order_code, '')), '\s+', '', 'g'));
+  v_token text := trim(coalesce(p_token, ''));
+  v_row public.bumper_orders%rowtype;
+begin
+  if v_code !~ '^[A-Z0-9-]{5,24}$' then
+    raise exception 'Format kode order tidak valid.';
+  end if;
+  if length(trim(coalesce(p_sender_name, ''))) < 2 then
+    raise exception 'Nama pengirim transfer wajib diisi minimal 2 karakter.';
+  end if;
+
+  select * into v_row
+  from public.bumper_orders
+  where upper(order_code) = v_code
+  limit 1;
+
+  if not found then
+    raise exception 'Order tidak ditemukan.';
+  end if;
+
+  if coalesce(v_row.quote_amount, 0) <= 0 then
+    raise exception 'Nominal tagihan belum diterbitkan oleh admin.';
+  end if;
+
+  if not public.is_akv_admin()
+     and not coalesce(v_row.invoice_public, false)
+     and (length(coalesce(v_row.invoice_token, '')) = 0 or v_row.invoice_token <> v_token) then
+    raise exception 'Token privat invoice tidak valid.';
+  end if;
+
+  if v_row.payment_status = 'paid' then
+    raise exception 'Tagihan order ini sudah berstatus Lunas.';
+  end if;
+
+  update public.bumper_orders
+  set
+    transfer_sender_name = left(trim(p_sender_name), 120),
+    transfer_reference = left(trim(coalesce(p_reference, '')), 120),
+    transfer_amount = greatest(0, coalesce(p_amount, 0)),
+    transfer_note = left(trim(coalesce(p_note, '')), 400),
+    transfer_submitted_at = now(),
+    payment_status = 'pending_verification',
+    updated_at = now()
+  where id = v_row.id
+  returning * into v_row;
+
+  return jsonb_build_object(
+    'order_code', v_row.order_code,
+    'service_type', coalesce(v_row.service_type, 'bumper'),
+    'buyer_name', v_row.buyer_name,
+    'event_name', v_row.event_name,
+    'deadline_date', v_row.deadline_date,
+    'payment_status', v_row.payment_status,
+    'transfer_sender_name', v_row.transfer_sender_name,
+    'transfer_reference', v_row.transfer_reference,
+    'transfer_amount', v_row.transfer_amount,
+    'transfer_note', v_row.transfer_note,
+    'transfer_submitted_at', v_row.transfer_submitted_at
+  );
+end;
+$$;
+
+-- RPC Admin 6: Atomic Voucher CAS (Anti Race-Condition TOCTOU saat klaim kuota terakhir)
+create or replace function public.claim_promo_voucher(
+  p_code text,
+  p_subtotal bigint default 0,
+  p_service_type text default 'all'
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text := upper(regexp_replace(trim(coalesce(p_code, '')), '[^A-Za-z0-9_-]', '', 'g'));
+  v_today text := to_char((now() at time zone 'Asia/Jakarta')::date, 'YYYY-MM-DD');
+  v_row public.promo_vouchers%rowtype;
+  v_discount bigint := 0;
+begin
+  if not public.is_akv_admin() then
+    raise exception 'Akses ditolak: khusus Owner AKV.';
+  end if;
+
+  update public.promo_vouchers
+  set used_count = used_count + 1
+  where upper(code) = v_code
+    and active = true
+    and (max_uses = 0 or used_count < max_uses)
+    and (min_amount <= 0 or coalesce(p_subtotal, 0) >= min_amount)
+    and (service_scope = 'all' or lower(service_scope) = lower(coalesce(p_service_type, 'all')))
+    and (expires_at = '' or left(expires_at, 10) >= v_today)
+  returning * into v_row;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'Voucher tidak valid, kuota habis, atau syarat belum terpenuhi.');
+  end if;
+
+  if v_row.discount_type = 'percent' then
+    v_discount := round((greatest(0, coalesce(p_subtotal, 0))::numeric * least(100, greatest(0, v_row.discount_value))) / 100.0);
+  else
+    v_discount := least(greatest(0, coalesce(p_subtotal, 0)), greatest(0, v_row.discount_value));
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'code', v_row.code,
+    'discount', v_discount,
+    'net_total', greatest(0, coalesce(p_subtotal, 0) - v_discount),
+    'used_count', v_row.used_count,
+    'max_uses', v_row.max_uses
+  );
+end;
+$$;
+
+-- RPC Admin 7: Compensating Saga Rollback bila update order gagal setelah voucher diklaim
+create or replace function public.release_promo_voucher(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text := upper(regexp_replace(trim(coalesce(p_code, '')), '[^A-Za-z0-9_-]', '', 'g'));
+  v_row public.promo_vouchers%rowtype;
+begin
+  if not public.is_akv_admin() then
+    raise exception 'Akses ditolak: khusus Owner AKV.';
+  end if;
+
+  update public.promo_vouchers
+  set used_count = greatest(0, used_count - 1)
+  where upper(code) = v_code
+  returning * into v_row;
+
+  return jsonb_build_object('ok', found, 'code', v_code, 'used_count', coalesce(v_row.used_count, 0));
 end;
 $$;
 
@@ -689,6 +948,9 @@ grant execute on function public.create_bumper_order(text, text, text, text, tex
 grant execute on function public.track_bumper_order(text) to anon, authenticated;
 grant execute on function public.get_order_invoice(text, text) to anon, authenticated;
 grant execute on function public.get_public_order_config() to anon, authenticated;
+grant execute on function public.submit_manual_transfer(text, text, text, text, bigint, text) to anon, authenticated;
+grant execute on function public.claim_promo_voucher(text, bigint, text) to authenticated;
+grant execute on function public.release_promo_voucher(text) to authenticated;
 
 -- ====================================================================
 --  SEED DATA - isi bawaan dari site.js

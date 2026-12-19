@@ -14,8 +14,25 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    // ponytail: ganti console dengan reporting service (Sentry dll) saat skala naik
     console.error('[ErrorBoundary]', error, info.componentStack)
+    if (typeof window !== 'undefined' && typeof fetch === 'function') {
+      try {
+        fetch('/api/client-error', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            message: String(error?.message || error || 'React render error').slice(0, 400),
+            stack: String(error?.stack || '').slice(0, 1200),
+            componentStack: String(info?.componentStack || '').slice(0, 1000),
+            url: String(window.location?.href || '').slice(0, 300),
+            userAgent: String(navigator?.userAgent || '').slice(0, 240),
+          }),
+        }).catch(() => {})
+      } catch {
+        // Non-blocking error report
+      }
+    }
   }
 
   render() {

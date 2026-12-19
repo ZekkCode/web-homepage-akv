@@ -11,6 +11,10 @@ dist-ssr/
 .env.*
 *.env
 *.env.*
+!.env.example
+
+# Database disaster-recovery snapshots
+private/backups/
 
 # IDE, Editor & AI agent files
 .vscode/

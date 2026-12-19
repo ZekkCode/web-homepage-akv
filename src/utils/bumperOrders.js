@@ -147,6 +147,15 @@ export const PAYMENT_STATUS_META = {
     docTitleId: 'INVOICE TAGIHAN',
     docTitleEn: 'INVOICE',
   },
+  pending_verification: {
+    key: 'pending_verification',
+    labelId: 'Menunggu Verifikasi',
+    labelEn: 'Pending Verification',
+    stampId: 'MENUNGGU VERIFIKASI',
+    stampEn: 'PENDING VERIFICATION',
+    docTitleId: 'INVOICE - MENUNGGU VERIFIKASI TRANSFER',
+    docTitleEn: 'INVOICE - PENDING VERIFICATION',
+  },
   dp_paid: {
     key: 'dp_paid',
     labelId: 'DP Diterima',
@@ -394,6 +403,14 @@ export function toPublicOrderView(row) {
       row.has_invoice !== undefined
         ? Boolean(row.has_invoice)
         : parseRupiahInput(row.quote_amount) > 0,
+    transfer_sender_name: row.transfer_sender_name || '',
+    transfer_reference: row.transfer_reference || '',
+    transfer_amount: parseRupiahInput(row.transfer_amount),
+    transfer_note: row.transfer_note || '',
+    transfer_submitted_at: row.transfer_submitted_at || '',
+    manual_payment: row.manual_payment && typeof row.manual_payment === 'object' ? row.manual_payment : null,
+    sheet_synced: row.sheet_synced !== undefined ? Boolean(row.sheet_synced) : true,
+    sheet_sync_error: row.sheet_sync_error || '',
     created_at: row.created_at || new Date().toISOString(),
     updated_at: row.updated_at || row.created_at || new Date().toISOString(),
   }
@@ -433,22 +450,31 @@ async function callPublicRpc(fnName, body) {
 async function callGatewayCreateOrder(payload, meta = {}) {
   if (typeof window === 'undefined') return { unavailable: true }
   try {
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    }
+    if (meta.idempotencyKey) {
+      headers['Idempotency-Key'] = String(meta.idempotencyKey).slice(0, 128)
+    }
     const res = await fetch('/api/bumper-order', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
+      headers,
       body: JSON.stringify({
         ...payload,
         company_website: String(meta.company_website || ''),
         _started_at: Number(meta._started_at || 0),
+        turnstileToken: String(meta.turnstileToken || ''),
       }),
     })
     if (res.status === 404) return { unavailable: true }
     const data = await res.json().catch(() => null)
     if (res.ok && data?.ok && data?.order?.order_code) {
-      return { ok: true, order: data.order }
+      return {
+        ok: true,
+        order: data.order,
+        replayed: res.headers.get('X-Idempotent-Replayed') === 'true',
+      }
     }
     if (res.status === 429 || data?.rateLimited) {
       return {
@@ -458,12 +484,21 @@ async function callGatewayCreateOrder(payload, meta = {}) {
         error: data?.error || 'Terlalu banyak percobaan pengiriman. Coba lagi sebentar lagi.',
       }
     }
+    if (data?.code === 'ORDER_PAUSED' || data?.code === 'ORDER_BUSY') {
+      return {
+        ok: false,
+        fallback: false,
+        code: data.code,
+        error: data?.error || 'Layanan order sedang padat sementara. Coba lagi beberapa saat lagi.',
+      }
+    }
     if (data?.fallback || res.status === 503) {
       return { ok: false, fallback: true }
     }
     return {
       ok: false,
       fallback: false,
+      field: data?.field || '',
       error: data?.error || `Gagal menyimpan order (HTTP ${res.status}).`,
     }
   } catch {
@@ -471,7 +506,7 @@ async function callGatewayCreateOrder(payload, meta = {}) {
   }
 }
 
-async function callGatewayTrackOrder(code, fresh = false) {
+async function callGatewayTrackOrder(code, fresh = false, turnstileToken = '') {
   if (typeof window === 'undefined') return { unavailable: true }
   try {
     const qs = new URLSearchParams({ code })
@@ -479,8 +514,13 @@ async function callGatewayTrackOrder(code, fresh = false) {
       qs.set('fresh', '1')
       qs.set('_t', String(Date.now()))
     }
+    const headers = { Accept: 'application/json' }
+    if (turnstileToken) {
+      headers['x-akv-verify-turnstile'] = '1'
+      headers['x-turnstile-token'] = String(turnstileToken)
+    }
     const res = await fetch(`/api/bumper-order?${qs.toString()}`, {
-      headers: { Accept: 'application/json' },
+      headers,
       cache: fresh ? 'no-store' : 'default',
     })
     if (res.status === 404) return { unavailable: true }
@@ -492,6 +532,9 @@ async function callGatewayTrackOrder(code, fresh = false) {
         retryAfter: Number(data?.retryAfter || res.headers.get('Retry-After') || 60),
         error: data?.error || 'Terlalu banyak pencarian kode order. Tunggu sebentar lalu coba lagi.',
       }
+    }
+    if (res.status === 403 && data?.error) {
+      return { ok: false, forbidden: true, error: data.error }
     }
     if (res.ok && data?.ok) {
       return { ok: true, found: Boolean(data.found && data.order?.order_code), order: data.order || null }
@@ -550,6 +593,8 @@ export async function createPublicBumperOrder(form) {
   const gw = await callGatewayCreateOrder(payload, {
     company_website: form.company_website,
     _started_at: form._started_at,
+    idempotencyKey: form.idempotency_key,
+    turnstileToken: form.turnstile_token,
   })
   if (gw.ok && gw.order?.order_code) {
     const publicView = toPublicOrderView(gw.order)
@@ -559,10 +604,16 @@ export async function createPublicBumperOrder(form) {
       reference_link: payload.p_reference_link,
       assets_drive_link: payload.p_assets_drive_link,
     })
-    return { ok: true, source: 'supabase', order: publicView }
+    return { ok: true, source: 'supabase', order: publicView, replayed: Boolean(gw.replayed) }
   }
   if (gw.rateLimited || (!gw.unavailable && !gw.fallback && gw.error)) {
-    return { ok: false, rateLimited: Boolean(gw.rateLimited), error: gw.error }
+    return {
+      ok: false,
+      rateLimited: Boolean(gw.rateLimited),
+      code: gw.code || '',
+      field: gw.field || '',
+      error: gw.error,
+    }
   }
 
   // Hanya hubungi Supabase RPC langsung bila endpoint /api/bumper-order tidak tersedia (mis. vite preview)
@@ -631,13 +682,16 @@ export async function createPublicBumperOrder(form) {
  * Lacak order publik berdasarkan kode orderan (mis. AKV-DES01-4829).
  * Melewati gateway /api/bumper-order (rate limit + Edge cache singkat) agar terlindung dari brute-force.
  */
-export async function trackBumperOrderByCode(rawCode, { fresh = false } = {}) {
+export async function trackBumperOrderByCode(rawCode, { fresh = false, turnstileToken = '' } = {}) {
   const code = normalizeOrderCode(rawCode)
   if (!code) return { found: false, order: null }
 
-  const gw = await callGatewayTrackOrder(code, fresh)
+  const gw = await callGatewayTrackOrder(code, fresh, turnstileToken)
   if (gw.rateLimited) {
     return { found: false, rateLimited: true, retryAfter: gw.retryAfter, error: gw.error, order: null }
+  }
+  if (gw.forbidden) {
+    return { found: false, forbidden: true, error: gw.error, order: null }
   }
   if (gw.ok && gw.found && gw.order?.order_code) {
     const view = toPublicOrderView(gw.order)
@@ -947,6 +1001,229 @@ export async function adminUpdateBumperOrder(order) {
     source: 'local',
     order: { ...order, ...fullPatch },
     warning: 'Perubahan tersimpan di lokal browser (jalankan supabase/setup.sql untuk sinkronisasi Supabase).',
+  }
+}
+
+/** Konfirmasi transfer manual dari pembeli di /invoice/:code?t=<token>. */
+export async function submitManualTransfer({
+  order_code,
+  invoice_token,
+  sender_name,
+  reference = '',
+  amount = 0,
+  note = '',
+  turnstileToken = '',
+}) {
+  const code = normalizeOrderCode(order_code)
+  const cleanSender = String(sender_name || '').trim()
+  if (!code || cleanSender.length < 2) {
+    return { ok: false, error: 'Nama pengirim transfer wajib diisi minimal 2 karakter.' }
+  }
+
+  const payload = {
+    order_code: code,
+    invoice_token: String(invoice_token || '').trim(),
+    sender_name: cleanSender,
+    reference: String(reference || '').trim(),
+    amount: parseRupiahInput(amount),
+    note: String(note || '').trim(),
+    turnstileToken: String(turnstileToken || ''),
+  }
+
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await fetch('/api/bumper-order', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-AKV-Action': 'confirm-transfer',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      })
+      if (res.status !== 404) {
+        const data = await res.json().catch(() => null)
+        if (res.ok && data?.ok) {
+          const updated = data.order ? toPublicOrderView(data.order) : null
+          if (updated) upsertLocalReceipt(updated)
+          return { ok: true, source: 'supabase', order: updated }
+        }
+        if (!data?.fallback && res.status !== 503) {
+          return { ok: false, error: data?.error || `Gagal mengirim konfirmasi (HTTP ${res.status}).` }
+        }
+      }
+    } catch {
+      // Lanjut fallback lokal
+    }
+  }
+
+  // Fallback lokal untuk preview / sebelum migrasi SQL dijalankan
+  const nowIso = new Date().toISOString()
+  let updatedLocal = null
+  const next = readLocalOrders().map((it) => {
+    if (normalizeOrderCode(it.order_code) !== code) return it
+    updatedLocal = {
+      ...it,
+      payment_status: 'pending_verification',
+      transfer_sender_name: payload.sender_name,
+      transfer_reference: payload.reference,
+      transfer_amount: payload.amount,
+      transfer_note: payload.note,
+      transfer_submitted_at: nowIso,
+      updated_at: nowIso,
+    }
+    return updatedLocal
+  })
+  if (updatedLocal) {
+    writeLocalOrders(next)
+    return { ok: true, source: 'local', order: toPublicOrderView(updatedLocal) }
+  }
+  return {
+    ok: false,
+    error: 'Konfirmasi transfer belum tersedia untuk order ini. Silakan konfirmasi langsung melalui WhatsApp.',
+  }
+}
+
+async function getAdminAuthHeaders(actionName) {
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    'X-AKV-Action': actionName,
+  }
+  try {
+    const { supabase } = await import('./supabase.js')
+    const { data: sessionData } = await supabase.auth.getSession()
+    const token = sessionData?.session?.access_token
+    if (token) headers.Authorization = `Bearer ${token}`
+  } catch {
+    // Tetap kirim cookie HttpOnly jika ada
+  }
+  return headers
+}
+
+/** Verifikasi transfer manual 1 klik di Dashboard Admin (dp_paid / paid / reject). */
+export async function adminVerifyManualTransfer({ order_code, decision, dp_amount = 0, current_stage = 1 }) {
+  const code = normalizeOrderCode(order_code)
+  try {
+    const headers = await getAdminAuthHeaders('verify-payment')
+    const res = await fetch('/api/bumper-order', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers,
+      body: JSON.stringify({
+        order_code: code,
+        decision,
+        dp_amount: parseRupiahInput(dp_amount),
+        current_stage: Number(current_stage) || 1,
+      }),
+    })
+    const data = await res.json().catch(() => null)
+    if (res.ok && data?.ok) {
+      return { ok: true, source: 'supabase', order: data.order }
+    }
+    if (res.status !== 404) {
+      return { ok: false, error: data?.error || `Gagal memverifikasi pembayaran (HTTP ${res.status}).` }
+    }
+  } catch {
+    // Fallback lokal
+  }
+
+  const nextStatus = decision === 'reject' ? 'unpaid' : decision
+  const updatedAt = new Date().toISOString()
+  let patched = null
+  const next = readLocalOrders().map((it) => {
+    if (normalizeOrderCode(it.order_code) !== code) return it
+    patched = {
+      ...it,
+      payment_status: nextStatus,
+      dp_amount: decision !== 'reject' && parseRupiahInput(dp_amount) > 0 ? parseRupiahInput(dp_amount) : it.dp_amount,
+      stage_step: decision === 'dp_paid' && Number(it.stage_step || 1) < 2 ? 2 : it.stage_step,
+      updated_at: updatedAt,
+    }
+    return patched
+  })
+  writeLocalOrders(next)
+  return { ok: true, source: 'local', order: patched }
+}
+
+/** Update tahap order lewat Order FSM (menolak rollback > 1 tahap dengan 409 INVALID_STAGE_TRANSITION). */
+export async function adminUpdateOrderStageFsm(orderCode, currentStage, nextStage) {
+  const code = normalizeOrderCode(orderCode)
+  const headers = await getAdminAuthHeaders('update-stage')
+  const res = await fetch('/api/bumper-order', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers,
+    body: JSON.stringify({
+      order_code: code,
+      current_stage: Number(currentStage) || 1,
+      next_stage: Number(nextStage) || 1,
+    }),
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok || !data?.ok) {
+    return { ok: false, code: data?.code || '', error: data?.error || `HTTP ${res.status}` }
+  }
+  return { ok: true, order: data.order }
+}
+
+/** Tombol 1-klik Admin: Sync ulang seluruh order yang masih sheet_synced = false ke Google Sheet. */
+export async function adminResyncPendingSheets() {
+  try {
+    const headers = await getAdminAuthHeaders('resync-pending-sheets')
+    const res = await fetch('/api/bumper-order', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers,
+    })
+    const data = await res.json().catch(() => null)
+    if (!res.ok || !data?.ok) {
+      return { ok: false, error: data?.error || `HTTP ${res.status}` }
+    }
+    return {
+      ok: true,
+      processed: Number(data.processed) || 0,
+      synced: Number(data.synced) || 0,
+      failed: Number(data.failed) || 0,
+    }
+  } catch {
+    return { ok: false, error: 'Endpoint /api/bumper-order tidak terjangkau.' }
+  }
+}
+
+/** Klaim kuota voucher secara atomik (CAS anti race-condition) lewat server. */
+export async function adminClaimVoucherAtomic(code, subtotal, serviceType = 'all') {
+  try {
+    const headers = await getAdminAuthHeaders('claim-voucher')
+    const res = await fetch('/api/bumper-order', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers,
+      body: JSON.stringify({ code, subtotal: parseRupiahInput(subtotal), service_type: serviceType }),
+    })
+    const data = await res.json().catch(() => null)
+    if (res.ok && data?.ok) return { ok: true, result: data.result }
+    if (res.status === 409) return { ok: false, conflict: true, error: data?.error || 'Kuota voucher habis.' }
+    return { ok: false, fallback: res.status === 404 || res.status >= 500, error: data?.error || `HTTP ${res.status}` }
+  } catch {
+    return { ok: false, fallback: true }
+  }
+}
+
+/** Kembalikan 1 slot kuota voucher (Compensating Saga) bila penerapan dibatalkan/gagal. */
+export async function adminReleaseVoucherAtomic(code) {
+  try {
+    const headers = await getAdminAuthHeaders('release-voucher')
+    const res = await fetch('/api/bumper-order', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers,
+      body: JSON.stringify({ code }),
+    })
+    const data = await res.json().catch(() => null)
+    return { ok: Boolean(res.ok && data?.ok), result: data?.result || null }
+  } catch {
+    return { ok: false }
   }
 }
 

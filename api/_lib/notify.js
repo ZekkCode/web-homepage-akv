@@ -1,4 +1,4 @@
-import { fetchWithTimeout } from './shield.js'
+import { fetchWithTimeout, logStructured } from './shield.js'
 
 function escapeHtml(str = '') {
   return String(str || '')
@@ -177,24 +177,107 @@ async function sendEmailAlert(order, { adminUrl, trackUrl, isTest = false }) {
 }
 
 /**
- * Kirim notifikasi dual-channel (Telegram + Email Resend) secara paralel dan non-blocking.
+ * Dual Alerting Webhook (Discord / Slack) terpisah untuk ORDER_ALERT_WEBHOOK_URL.
  */
-export async function sendOrderNotifications(order, { isTest = false } = {}) {
+async function sendOrderWebhookAlert(order, { adminUrl, trackUrl, isTest = false, kind = 'order' }) {
+  const webhookUrl = String(process.env.ORDER_ALERT_WEBHOOK_URL || '').trim()
+  if (!webhookUrl) return { configured: false, ok: false, sent: false, skipped: true }
+
+  const serviceLabel = getServiceLabel(order.service_type)
+  const title = isTest
+    ? `[TES] Koneksi Webhook Order AKV (${order.order_code})`
+    : kind === 'transfer'
+      ? `[KONFIRMASI TRANSFER] ${order.order_code} - ${order.buyer_name}`
+      : `[ORDER BARU · ${serviceLabel}] ${order.order_code} - ${order.event_name}`
+
+  const content = [
+    `**${title}**`,
+    `Layanan: ${serviceLabel}`,
+    `Pemesan: ${order.buyer_name} (${order.buyer_whatsapp || order.masked_whatsapp || '-'})`,
+    order.transfer_sender_name
+      ? `Pengirim Transfer: ${order.transfer_sender_name} · Ref: ${order.transfer_reference || '-'}`
+      : null,
+    `Deadline: ${order.deadline_date || '-'}`,
+    `Lacak: ${trackUrl}`,
+    `Admin: ${adminUrl}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+
+  try {
+    const res = await fetchWithTimeout(
+      webhookUrl,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content, text: content }),
+      },
+      4500
+    )
+    if (!res.ok) return { configured: true, ok: false, sent: false, error: `Webhook HTTP ${res.status}` }
+    return { configured: true, ok: true, sent: true }
+  } catch (err) {
+    return { configured: true, ok: false, sent: false, error: err?.message || 'Webhook request failed' }
+  }
+}
+
+/**
+ * Dual Alerting khusus error 500 & crash client ke ALERT_WEBHOOK_URL (terpisah dari alert order).
+ */
+export async function sendSystemErrorAlert({ title, message, requestId = '', path = '', details = {} }) {
+  const webhookUrl = String(process.env.ALERT_WEBHOOK_URL || '').trim()
+  logStructured('error', 'system_alert', { title, message, requestId, path, details })
+  if (!webhookUrl) return { configured: false, ok: false, skipped: true }
+
+  const text = [
+    `**[AKV SYSTEM ALERT] ${String(title || 'Runtime Error').slice(0, 120)}**`,
+    `Path: ${path || '-'} | ReqID: ${requestId || '-'}`,
+    `Detail: ${String(message || '-').slice(0, 400)}`,
+  ].join('\n')
+
+  try {
+    const res = await fetchWithTimeout(
+      webhookUrl,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: text, text }),
+      },
+      4000
+    )
+    return { configured: true, ok: res.ok }
+  } catch {
+    return { configured: true, ok: false }
+  }
+}
+
+/**
+ * Kirim notifikasi multi-channel (Telegram + Email Resend + Order Webhook) secara paralel dan non-blocking.
+ */
+export async function sendOrderNotifications(order, { isTest = false, kind = 'order' } = {}) {
   const siteUrl = getSiteUrl()
   const adminUrl = `${siteUrl}${getAdminRoute()}`
   const trackUrl = `${siteUrl}/lacak-order/${encodeURIComponent(order.order_code || '')}`
 
-  const [telegram, email] = await Promise.all([
+  const [telegram, email, webhook] = await Promise.all([
     sendTelegramAlert(order, { siteUrl, adminUrl, trackUrl, isTest }),
     sendEmailAlert(order, { adminUrl, trackUrl, isTest }),
+    sendOrderWebhookAlert(order, { adminUrl, trackUrl, isTest, kind }),
   ])
 
-  if (telegram.configured && !telegram.ok) {
-    console.error(JSON.stringify({ event: 'notify_telegram_failed', error: telegram.error }))
+  const normalizedTelegram = { ...telegram, sent: Boolean(telegram.ok), reason: telegram.error || '' }
+  const normalizedEmail = { ...email, sent: Boolean(email.ok), reason: email.error || '' }
+  const normalizedWebhook = { ...webhook, sent: Boolean(webhook.ok), reason: webhook.error || '' }
+
+  if (normalizedTelegram.configured && !normalizedTelegram.ok) {
+    logStructured('warn', 'notify_telegram_failed', { error: normalizedTelegram.error })
   }
-  if (email.configured && !email.ok) {
-    console.error(JSON.stringify({ event: 'notify_email_failed', error: email.error }))
+  if (normalizedEmail.configured && !normalizedEmail.ok) {
+    logStructured('warn', 'notify_email_failed', { error: normalizedEmail.error })
+  }
+  if (normalizedWebhook.configured && !normalizedWebhook.ok) {
+    logStructured('warn', 'notify_webhook_failed', { error: normalizedWebhook.error })
   }
 
-  return { telegram, email }
+  return { telegram: normalizedTelegram, email: normalizedEmail, webhook: normalizedWebhook }
 }

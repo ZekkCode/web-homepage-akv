@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Icon from '../components/ui/Icon.jsx'
+import TurnstileWidget, { isTurnstileClientEnabled } from '../components/TurnstileWidget.jsx'
 import { useLocale, setLocale } from '../data/i18n.js'
 import { useContent, waLink } from '../data/store.js'
 import {
@@ -19,9 +20,43 @@ import {
   isValidWhatsapp,
 } from '../utils/bumperOrders.js'
 import { fetchPublicOrderConfig } from '../utils/vouchers.js'
+import { validateOrderBriefAntiSpam } from '../utils/orderValidation.js'
 
 const LAST_CREATED_KEY = 'akv-last-order-receipt-v2'
 const DRAFT_KEY = 'akv-order-draft-v2'
+const IDEM_KEY_STORAGE = 'akv-order-idem-key-v1'
+
+function createIdempotencyKey() {
+  try {
+    const bytes = new Uint8Array(12)
+    window.crypto.getRandomValues(bytes)
+    return `akv-${[...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')}`
+  } catch {
+    return `akv-${Date.now().toString(16)}-${Math.floor(Math.random() * 1e6).toString(16)}`
+  }
+}
+
+function getOrCreateDraftIdempotencyKey() {
+  try {
+    const existing = window.sessionStorage.getItem(IDEM_KEY_STORAGE)
+    if (existing && existing.length >= 12) return existing
+    const fresh = createIdempotencyKey()
+    window.sessionStorage.setItem(IDEM_KEY_STORAGE, fresh)
+    return fresh
+  } catch {
+    return createIdempotencyKey()
+  }
+}
+
+function resetDraftIdempotencyKey() {
+  const fresh = createIdempotencyKey()
+  try {
+    window.sessionStorage.setItem(IDEM_KEY_STORAGE, fresh)
+  } catch {
+    // Ignore storage restriction
+  }
+  return fresh
+}
 
 const inputCls =
   'w-full rounded-xl border-2 border-akv-navy/12 bg-white px-4 py-2.5 text-sm font-medium text-akv-navy placeholder:text-akv-navy/40 transition-colors focus:border-akv-blue focus:outline-none'
@@ -137,6 +172,7 @@ function saveSessionReceipt(receipt) {
 }
 
 function getFieldErrorText(code, isEn) {
+  if (!code) return ''
   switch (code) {
     case 'buyer_name':
       return isEn
@@ -155,7 +191,7 @@ function getFieldErrorText(code, isEn) {
         ? 'Target delivery deadline is required so we can check studio availability.'
         : 'Target deadline wajib diisi agar tim AKV bisa mengecek ketersediaan slot.'
     default:
-      return ''
+      return String(code)
   }
 }
 
@@ -256,11 +292,21 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
   const [receipt, setReceipt] = useState(loadSessionReceipt)
   const [copiedKey, setCopiedKey] = useState('')
   const [googleFormUrl, setGoogleFormUrl] = useState('')
+  const [orderFormOpen, setOrderFormOpen] = useState(true)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const idempotencyKeyRef = useRef('')
+
+  useEffect(() => {
+    idempotencyKeyRef.current = getOrCreateDraftIdempotencyKey()
+  }, [])
 
   useEffect(() => {
     let active = true
     fetchPublicOrderConfig().then((cfg) => {
-      if (active && cfg?.google_form_url) setGoogleFormUrl(cfg.google_form_url)
+      if (!active || !cfg) return
+      if (cfg.google_form_url) setGoogleFormUrl(cfg.google_form_url)
+      if (cfg.order_form_open === false) setOrderFormOpen(false)
     })
     return () => {
       active = false
@@ -368,6 +414,7 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
 
   const handleResetDraft = () => {
     clearDraftForm()
+    idempotencyKeyRef.current = resetDraftIdempotencyKey()
     setForm(initialForm(activeService.key))
     setFieldErrors({})
     setErrorCode('')
@@ -376,16 +423,37 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (!orderFormOpen) {
+      setServerError(
+        isEn
+          ? 'Online order intake is temporarily paused due to high queue volume. Please reach us directly on WhatsApp.'
+          : 'Antrean form order sedang penuh sementara. Silakan hubungi admin AKV langsung lewat WhatsApp.'
+      )
+      return
+    }
     const errs = {}
     if (form.buyer_name.trim().length < 2) errs.buyer_name = 'buyer_name'
     if (!isValidWhatsapp(form.buyer_whatsapp)) errs.buyer_whatsapp = 'buyer_whatsapp'
     if (form.event_name.trim().length < 2) errs.event_name = 'event_name'
     if (!form.deadline_date.trim()) errs.deadline_date = 'deadline_date'
 
+    // Validasi anti-asal (nama, nomor WA palsu, judul acak, deadline, URL tidak valid)
+    const antiSpam = validateOrderBriefAntiSpam({
+      buyer_name: form.buyer_name,
+      buyer_whatsapp: form.buyer_whatsapp,
+      event_name: form.event_name,
+      deadline_date: form.deadline_date,
+      reference_link: form.reference_link,
+      assets_drive_link: form.assets_drive_link,
+    })
+    if (!antiSpam.ok && antiSpam.field && !errs[antiSpam.field]) {
+      errs[antiSpam.field] = antiSpam.error
+    }
+
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs)
       setErrorCode('validation')
-      setServerError('')
+      setServerError(!antiSpam.ok && !errs.buyer_name && !errs.buyer_whatsapp && !errs.event_name && !errs.deadline_date ? antiSpam.error : '')
       const firstRef = errs.buyer_name
         ? buyerNameRef
         : errs.buyer_whatsapp
@@ -395,6 +463,15 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
             : deadlineRef
       firstRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       firstRef.current?.focus()
+      return
+    }
+
+    if (isTurnstileClientEnabled() && !turnstileToken) {
+      setServerError(
+        isEn
+          ? 'Please complete the Cloudflare security verification before submitting.'
+          : 'Selesaikan verifikasi keamanan Cloudflare terlebih dahulu sebelum mengirim.'
+      )
       return
     }
 
@@ -417,9 +494,15 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
         screen_ratio: mergedRatio,
         duration: mergedDuration,
         _started_at: formStartedAtRef.current,
+        idempotency_key: idempotencyKeyRef.current || getOrCreateDraftIdempotencyKey(),
+        turnstile_token: turnstileToken,
       }
       const res = await createPublicBumperOrder(briefSnapshot)
       if (!res.ok || !res.order) {
+        if (res.field) {
+          setFieldErrors((prev) => ({ ...prev, [res.field]: res.error || res.field }))
+        }
+        setTurnstileResetKey((k) => k + 1)
         throw new Error(
           res.error || (isEn ? 'Unable to submit brief right now.' : 'Gagal menyimpan formulir brief.')
         )
@@ -432,6 +515,7 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
       setReceipt(nextReceipt)
       saveSessionReceipt(nextReceipt)
       clearDraftForm()
+      idempotencyKeyRef.current = resetDraftIdempotencyKey()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       setServerError(
@@ -467,8 +551,11 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
     setReceipt(null)
     saveSessionReceipt(null)
     clearDraftForm()
+    idempotencyKeyRef.current = resetDraftIdempotencyKey()
     setForm(initialForm(activeService.key))
     formStartedAtRef.current = Date.now()
+    setTurnstileToken('')
+    setTurnstileResetKey((k) => k + 1)
     setFieldErrors({})
     setErrorCode('')
     setServerError('')
@@ -805,6 +892,37 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                   </dd>
                 </div>
               </dl>
+
+              {!orderFormOpen && (
+                <div
+                  role="alert"
+                  className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border-2 border-akv-blue/30 bg-akv-light/80 p-5 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <p className="text-sm font-extrabold text-akv-navy">
+                      {isEn ? 'Order Form Queue Temporarily Paused' : 'Antrean Form Order Sedang Penuh Sementara'}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-akv-navy/80">
+                      {isEn
+                        ? 'Our studio is handling peak capacity right now. Message us directly on WhatsApp to check the next available slot.'
+                        : 'Antrean produksi studio sedang padat sementara. Chat admin AKV langsung lewat WhatsApp untuk cek jadwal slot terdekat.'}
+                    </p>
+                  </div>
+                  <a
+                    href={waLink(
+                      isEn
+                        ? 'Hi AKV! I want to check the next available production slot.'
+                        : 'Halo AKV! Saya mau cek slot antrean produksi terdekat ya kak.'
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary shrink-0 justify-center !py-2.5 !text-xs"
+                  >
+                    <Icon name="whatsapp" size={15} />
+                    {isEn ? 'Chat on WhatsApp' : 'Tanya Slot via WA'}
+                  </a>
+                </div>
+              )}
 
               {refInspiration && (
                 <div className="mt-4 rounded-2xl bg-akv-light px-4 py-3 text-sm text-akv-navy">
@@ -1245,6 +1363,19 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                 </div>
               )}
 
+              {isTurnstileClientEnabled() && (
+                <div className="rounded-2xl bg-white p-5">
+                  <p className="mb-2 text-xs font-extrabold text-akv-navy/75">
+                    {isEn ? 'Security Verification' : 'Verifikasi Keamanan'}
+                  </p>
+                  <TurnstileWidget
+                    resetKey={turnstileResetKey}
+                    onToken={setTurnstileToken}
+                    onExpire={() => setTurnstileToken('')}
+                  />
+                </div>
+              )}
+
               <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-white p-6 sm:flex-row sm:items-center">
                 <div className="text-center sm:text-left">
                   <p className="text-sm font-extrabold text-akv-navy">
@@ -1259,7 +1390,7 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                 <button
                   type="submit"
                   data-testid="submit-order-btn"
-                  disabled={submitting}
+                  disabled={submitting || !orderFormOpen}
                   className="btn-primary w-full shrink-0 justify-center !px-7 !py-3.5 !text-sm disabled:opacity-60 sm:w-auto"
                 >
                   <Icon name={activeService.icon} size={17} />
