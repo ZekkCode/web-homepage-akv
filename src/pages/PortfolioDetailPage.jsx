@@ -33,7 +33,7 @@ export default function PortfolioDetailPage() {
     setEmbedActive(false)
   }, [cleanSlug])
 
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
   const proof = item ? parseProofMedia(item.proofUrl) : null
   const badge = item ? getMediaBadge(locale, item.mediaType) : null
   const qSuffix = isEn ? '?locale=en' : ''

@@ -172,7 +172,7 @@ export default function PortfolioPage() {
   const [openFolder, setOpenFolder] = useState(null)
   const [selectedItem, setSelectedItem] = useState(null)
 
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
   usePageSeo({
     title: t(locale, 'portfolioPage.seoTitle'),

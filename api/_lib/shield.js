@@ -310,7 +310,7 @@ export function getRequestHost(request) {
       .split(':')[0]
       .toLowerCase()
   } catch {
-    return 'akv.zakariamp.id'
+    return 'karyavisual.arahin.biz.id'
   }
 }
 
@@ -329,6 +329,7 @@ export function checkSameOrigin(request) {
 
     const allowedHosts = new Set([
       reqHost,
+      'karyavisual.arahin.biz.id',
       'akv.zakariamp.id',
       'localhost',
       '127.0.0.1',
@@ -683,6 +684,7 @@ export async function verifyTurnstileToken(request, token) {
 
     const expectedHosts = new Set([
       reqHost,
+      'karyavisual.arahin.biz.id',
       'akv.zakariamp.id',
       String(process.env.VERCEL_PROJECT_PRODUCTION_URL || '').replace(/^https?:\/\//i, '').split(':')[0].toLowerCase(),
       String(process.env.VERCEL_URL || '').replace(/^https?:\/\//i, '').split(':')[0].toLowerCase(),

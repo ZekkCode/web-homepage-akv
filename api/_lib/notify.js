@@ -9,7 +9,7 @@ function escapeHtml(str = '') {
 }
 
 function getSiteUrl() {
-  return String(process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://akv.zakariamp.id')
+  return String(process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://karyavisual.arahin.biz.id')
     .trim()
     .replace(/\/$/, '')
 }

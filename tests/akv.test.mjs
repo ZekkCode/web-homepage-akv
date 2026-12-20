@@ -598,3 +598,31 @@ test('New API endpoints (/api/auth, /api/turnstile-verify, /api/admin-ops, /api/
   )
   assert.equal(ceOk.status, 202)
 })
+
+// 14. Sitemap, robots.txt, llms.txt & Canonical SEO Domain Consistency (karyavisual.arahin.biz.id)
+test('Sitemaps, robots.txt, llms.txt, and index.html consistently target https://karyavisual.arahin.biz.id', () => {
+  const expectedBase = 'https://karyavisual.arahin.biz.id'
+  const legacyPattern = /https?:\/\/akv\.zakariamp\.id/i
+
+  const seoFiles = [
+    'public/sitemap.xml',
+    'public/sitemap-main.xml',
+    'public/sitemap-images.xml',
+    'public/robots.txt',
+    'public/llms.txt',
+    'index.html',
+  ]
+
+  for (const rel of seoFiles) {
+    const content = fs.readFileSync(path.join(ROOT, rel), 'utf8')
+    assert.equal(legacyPattern.test(content), false, `Found legacy domain URL in ${rel}`)
+    assert.ok(content.includes(expectedBase), `Expected ${expectedBase} in ${rel}`)
+  }
+
+  const indexXml = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8')
+  assert.match(indexXml, /<loc>https:\/\/karyavisual\.arahin\.biz\.id\/sitemap-main\.xml<\/loc>/)
+  assert.match(indexXml, /<loc>https:\/\/karyavisual\.arahin\.biz\.id\/sitemap-images\.xml<\/loc>/)
+
+  const robotsTxt = fs.readFileSync(path.join(ROOT, 'public/robots.txt'), 'utf8')
+  assert.match(robotsTxt, /^Sitemap:\s*https:\/\/karyavisual\.arahin\.biz\.id\/sitemap\.xml\s*$/m)
+})

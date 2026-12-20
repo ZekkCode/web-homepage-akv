@@ -26,12 +26,11 @@ function xmlEscape(str = '') {
  * Sitemap Index (sitemap.xml):
  * memisahkan peta halaman utama (hreflang resiprokal) dan peta gambar (Google Image Indexing).
  */
-export function generateSitemapIndex(baseUrl = 'https://akv.zakariamp.id') {
-  const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
+export function generateSitemapIndex(baseUrl = 'https://karyavisual.arahin.biz.id') {
+  const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
   const lastmod = getLastModISO()
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>${xmlEscape(`${cleanBase}/sitemap-main.xml`)}</loc>
@@ -48,8 +47,8 @@ export function generateSitemapIndex(baseUrl = 'https://akv.zakariamp.id') {
  * Sitemap halaman kanonik (tanpa #fragment) dengan hreflang resiprokal id-ID / en-US / x-default
  * di seluruh halaman publik termasuk 6 halaman layanan komersial (/layanan/:slug).
  */
-export function generateMainSitemap(baseUrl = 'https://akv.zakariamp.id') {
-  const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
+export function generateMainSitemap(baseUrl = 'https://karyavisual.arahin.biz.id') {
+  const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
   const lastmod = getLastModISO()
 
   const pages = [
@@ -113,7 +112,6 @@ ${alts}
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entries}
@@ -138,8 +136,8 @@ function renderImagesXml(images) {
  * - `/portofolio` memuat seluruh 33 karya portofolio AKV
  * - `/layanan/:slug` memuat gambar karya spesifik masing-masing layanan
  */
-export function generateImagesSitemap(baseUrl = 'https://akv.zakariamp.id') {
-  const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
+export function generateImagesSitemap(baseUrl = 'https://karyavisual.arahin.biz.id') {
+  const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
   const lastmod = getLastModISO()
 
   const validPortfolio = portfolioItems
@@ -210,7 +208,6 @@ ${renderImagesXml(imgs)}
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
@@ -237,8 +234,8 @@ export const generateSitemap = generateSitemapIndex
 /**
  * Generator robots.txt sesuai standar Google Search (tanpa direktif non-standar Host:).
  */
-export function generateRobotsTxt(baseUrl = 'https://akv.zakariamp.id', adminRoute = '/admin-akv') {
-  const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
+export function generateRobotsTxt(baseUrl = 'https://karyavisual.arahin.biz.id', adminRoute = '/admin-akv') {
+  const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
   const cleanAdmin = (adminRoute || '/admin-akv').replace(/\/$/, '')
 
   return `User-agent: *
@@ -259,8 +256,8 @@ Sitemap: ${cleanBase}/sitemap.xml
 /**
  * Generator llms.txt untuk optimasi AI Search (GEO/AEO: ChatGPT Search, Perplexity, Gemini, Claude).
  */
-export function generateLlmsTxt(baseUrl = 'https://akv.zakariamp.id') {
-  const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
+export function generateLlmsTxt(baseUrl = 'https://karyavisual.arahin.biz.id') {
+  const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
   const serviceLines = SERVICE_PAGES.map(
     (s) => `- [${s.id.h1}](${cleanBase}/layanan/${s.slug}): ${s.id.lead} (${s.priceId}, ${s.durationId})`
   ).join('\n')
@@ -314,12 +311,12 @@ ${pkgLines}
 `
 }
 
-export function writeStaticSitemaps(targetDir, baseUrl = 'https://akv.zakariamp.id', adminRoute = '/admin-akv') {
+export function writeStaticSitemaps(targetDir, baseUrl = 'https://karyavisual.arahin.biz.id', adminRoute = '/admin-akv') {
   if (!fs.existsSync(targetDir)) {
     fs.mkdirSync(targetDir, { recursive: true })
   }
 
-  const effectiveUrl = baseUrl && baseUrl !== 'http://localhost:5173' ? baseUrl : 'https://akv.zakariamp.id'
+  const effectiveUrl = baseUrl && baseUrl !== 'http://localhost:5173' ? baseUrl : 'https://karyavisual.arahin.biz.id'
   fs.writeFileSync(path.join(targetDir, 'sitemap.xml'), generateSitemapIndex(effectiveUrl), 'utf8')
   fs.writeFileSync(path.join(targetDir, 'sitemap-main.xml'), generateMainSitemap(effectiveUrl), 'utf8')
   fs.writeFileSync(path.join(targetDir, 'sitemap-images.xml'), generateImagesSitemap(effectiveUrl), 'utf8')

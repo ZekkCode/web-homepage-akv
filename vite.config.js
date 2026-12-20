@@ -10,7 +10,7 @@ import {
 } from './scripts/sitemapGenerator.js'
 import { writePrerenderedRoutes } from './scripts/prerenderRoutes.js'
 
-function sitemapPlugin() {
+function sitemapPlugin(prodUrl, adminRoute) {
   return {
     name: 'vite-plugin-sitemap',
     configureServer(server) {
@@ -24,7 +24,6 @@ function sitemapPlugin() {
         const protocol = req.headers['x-forwarded-proto'] || 'http'
         const host = req.headers.host || 'localhost:5173'
         const baseUrl = `${protocol}://${host}`
-        const adminRoute = process.env.VITE_ADMIN_ROUTE || '/admin-akv'
 
         if (url === '/robots.txt') {
           res.setHeader('Content-Type', 'text/plain; charset=utf-8')
@@ -42,13 +41,9 @@ function sitemapPlugin() {
       })
     },
     buildStart() {
-      const prodUrl = process.env.VITE_SITE_URL || 'https://akv.zakariamp.id'
-      const adminRoute = process.env.VITE_ADMIN_ROUTE || '/admin-akv'
       writeStaticSitemaps('./public', prodUrl, adminRoute)
     },
     closeBundle() {
-      const prodUrl = process.env.VITE_SITE_URL || 'https://akv.zakariamp.id'
-      const adminRoute = process.env.VITE_ADMIN_ROUTE || '/admin-akv'
       writeStaticSitemaps('./dist', prodUrl, adminRoute)
       writePrerenderedRoutes('./dist', prodUrl)
     },
@@ -121,8 +116,21 @@ function localApiPlugin(env) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const DEFAULT_SITE_URL = 'https://karyavisual.arahin.biz.id'
+  const rawSiteUrl = String(process.env.VITE_SITE_URL || env.VITE_SITE_URL || '')
+    .trim()
+    .replace(/\/$/, '')
+  const prodUrl =
+    !rawSiteUrl || /^https?:\/\/akv\.zakariamp\.id$/i.test(rawSiteUrl)
+      ? DEFAULT_SITE_URL
+      : rawSiteUrl
+  const adminRoute = String(process.env.VITE_ADMIN_ROUTE || env.VITE_ADMIN_ROUTE || '/admin-akv').trim()
+
   return {
-    plugins: [react(), sitemapPlugin(), localApiPlugin(env)],
+    define: {
+      'import.meta.env.VITE_SITE_URL': JSON.stringify(prodUrl),
+    },
+    plugins: [react(), sitemapPlugin(prodUrl, adminRoute), localApiPlugin(env)],
     server: {
       port: 5173,
     },

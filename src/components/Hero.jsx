@@ -325,7 +325,7 @@ function BrowserPanel() {
         <span className="h-2.5 w-2.5 rounded-full bg-akv-blue/50" />
         <span className="h-2.5 w-2.5 rounded-full bg-akv-royal/40" />
         <div className="ml-3 flex h-6 flex-1 items-center rounded-full bg-white px-3 text-[10px] font-semibold tracking-wide text-akv-navy/55">
-          akv.zakariamp.id
+          karyavisual.arahin.biz.id
         </div>
       </div>
       <div className="relative grid grid-cols-[44px_1fr] gap-0">

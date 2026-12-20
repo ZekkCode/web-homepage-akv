@@ -19,7 +19,7 @@ export default function ServiceLandingPage() {
   const [selectedItem, setSelectedItem] = useState(null)
   const [openFaq, setOpenFaq] = useState(0)
 
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
   const copy = service ? (isEn ? service.en : service.id) : null
   const pagePath = service ? `/layanan/${service.slug}` : ''
 

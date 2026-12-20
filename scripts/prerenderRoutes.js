@@ -346,8 +346,8 @@ function buildPrivacyShell() {
  * gelombang pertama & pratinjau media sosial menerima metadata, canonical,
  * hreflang, JSON-LD, dan konten semantik unik per halaman (termasuk 6 /layanan/:slug).
  */
-export function writePrerenderedRoutes(distDir, baseUrl = 'https://akv.zakariamp.id') {
-  const cleanBase = (baseUrl || 'https://akv.zakariamp.id').replace(/\/$/, '')
+export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.arahin.biz.id') {
+  const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
   const indexPath = path.join(distDir, 'index.html')
   if (!fs.existsSync(indexPath)) return
 

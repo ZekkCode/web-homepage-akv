@@ -128,7 +128,7 @@ export default function InvoicePage() {
 
   const waDisplay = formatWaDisplay(contact?.whatsapp || '0881081772005')
   const studioEmail = contact?.email || 'zakariamujur6@gmail.com'
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
   const handleCopyInvoiceLink = async () => {
     const ok = await copyTextReliable(window.location.href)
@@ -429,7 +429,7 @@ export default function InvoicePage() {
                       Studio Desain Grafis, Bumper Acara, Video &amp; Web · Mojokerto, Jawa Timur
                     </p>
                     <p className="mt-1 text-xs font-semibold text-akv-navy/75">
-                      WA: {waDisplay} · {studioEmail} · akv.zakariamp.id
+                      WA: {waDisplay} · {studioEmail} · karyavisual.arahin.biz.id
                     </p>
                   </div>
 

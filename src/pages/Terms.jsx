@@ -131,7 +131,7 @@ const CONTENT = {
 export default function Terms() {
   const locale = useLocale()
   const copy = CONTENT[locale] || CONTENT.id
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
   usePageSeo({
     title: copy.seoTitle,

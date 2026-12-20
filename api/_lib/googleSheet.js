@@ -58,7 +58,7 @@ export async function syncOrderToGoogleSheet(order, { isTest = false } = {}) {
     }
   }
 
-  const siteUrl = String(process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://akv.zakariamp.id')
+  const siteUrl = String(process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://karyavisual.arahin.biz.id')
     .trim()
     .replace(/\/$/, '')
   const code = String(order?.order_code || '').trim()

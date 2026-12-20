@@ -228,7 +228,7 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
     ? resolveOrderServiceKey(queryServiceParam)
     : resolveOrderServiceKey(defaultService)
   const refInspiration = (searchParams.get('ref') || '').trim().slice(0, 140)
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
   const isBumperSeo = seoMode === 'bumper'
   const canonicalPath = isBumperSeo ? '/order-bumper' : '/order'

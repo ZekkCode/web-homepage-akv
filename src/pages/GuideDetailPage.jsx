@@ -29,7 +29,7 @@ export default function GuideDetailPage() {
   const locale = useLocale()
   const isEn = locale === 'en'
   const qSuffix = isEn ? '?locale=en' : ''
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
   const [waitingHydrate, setWaitingHydrate] = useState(true)
   const [openFaq, setOpenFaq] = useState(0)

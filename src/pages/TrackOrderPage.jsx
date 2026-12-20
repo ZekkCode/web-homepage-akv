@@ -87,7 +87,7 @@ export default function TrackOrderPage() {
   const navigate = useNavigate()
   const locale = useLocale()
   const isEn = locale === 'en'
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
   usePageSeo({
     title: isEn

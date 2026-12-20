@@ -459,7 +459,7 @@ export async function POST(request) {
         })
       }
 
-      const siteUrl = String(process.env.VITE_SITE_URL || 'https://akv.zakariamp.id').trim().replace(/\/$/, '')
+      const siteUrl = String(process.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').trim().replace(/\/$/, '')
       const trackingUrl = `${siteUrl}/lacak-order/${encodeURIComponent(row.order_code)}`
       const bgPromise = Promise.allSettled([
         markOrderSheetSynced(supabase, row.order_code, true),

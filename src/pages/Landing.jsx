@@ -13,7 +13,7 @@ const PromoPopup = lazy(() => import('../components/PromoPopup.jsx'))
 export default function Landing() {
   const locale = useLocale()
   const { promoPopups } = useContent()
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
   usePageSeo({
     title: t(locale, 'seo.title'),

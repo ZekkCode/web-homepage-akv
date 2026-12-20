@@ -44,7 +44,7 @@ const CONTENT = {
       {
         heading: 'Penyimpanan Lokal Browser',
         paragraphs: [
-          'Situs akv.zakariamp.id menggunakan penyimpanan lokal browser (localStorage untuk cache konten agar halaman cepat dibuka dan sessionStorage agar animasi pembuka hanya diputar sekali per sesi). Kami tidak memasang pelacak iklan pihak ketiga yang mengganggu.',
+          'Situs karyavisual.arahin.biz.id menggunakan penyimpanan lokal browser (localStorage untuk cache konten agar halaman cepat dibuka dan sessionStorage agar animasi pembuka hanya diputar sekali per sesi). Kami tidak memasang pelacak iklan pihak ketiga yang mengganggu.',
         ],
       },
       {
@@ -95,7 +95,7 @@ const CONTENT = {
       {
         heading: 'Browser Local Storage',
         paragraphs: [
-          'akv.zakariamp.id uses lightweight browser storage (localStorage for content caching and sessionStorage so the hero intro plays once per session).',
+          'karyavisual.arahin.biz.id uses lightweight browser storage (localStorage for content caching and sessionStorage so the hero intro plays once per session).',
         ],
       },
       {
@@ -111,7 +111,7 @@ const CONTENT = {
 export default function Privacy() {
   const locale = useLocale()
   const copy = CONTENT[locale] || CONTENT.id
-  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://akv.zakariamp.id').replace(/\/$/, '')
+  const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
   usePageSeo({
     title: copy.seoTitle,

@@ -9,4 +9,4 @@ Disallow: /api/
 Disallow: /invoice/
 Disallow: /private/
 
-Sitemap: https://akv.zakariamp.id/sitemap.xml
+Sitemap: https://karyavisual.arahin.biz.id/sitemap.xml
