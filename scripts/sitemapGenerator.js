@@ -24,7 +24,7 @@ function xmlEscape(str = '') {
 
 /**
  * Sitemap Index (sitemap.xml):
- * memisahkan peta halaman utama (hreflang resiprokal) dan peta gambar (Google Image Indexing).
+ * memisahkan peta halaman utama dan peta gambar (Google Image Indexing).
  */
 export function generateSitemapIndex(baseUrl = 'https://karyavisual.arahin.biz.id') {
   const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
@@ -44,76 +44,57 @@ export function generateSitemapIndex(baseUrl = 'https://karyavisual.arahin.biz.i
 }
 
 /**
- * Sitemap halaman kanonik (tanpa #fragment) dengan hreflang resiprokal id-ID / en-US / x-default
- * di seluruh halaman publik termasuk 6 halaman layanan komersial (/layanan/:slug).
+ * Sitemap halaman kanonik berbahasa Indonesia (tanpa #fragment). Versi ?locale=en tidak didaftarkan
+ * karena HTML awalnya sama persis dengan versi Indonesia. Mencakup seluruh halaman publik termasuk 6 halaman layanan komersial (/layanan/:slug).
  */
 export function generateMainSitemap(baseUrl = 'https://karyavisual.arahin.biz.id') {
   const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
   const lastmod = getLastModISO()
 
   const pages = [
-    { path: '/', priorityId: '1.0', priorityEn: '0.9', changefreq: 'weekly' },
-    { path: '/portofolio', priorityId: '0.9', priorityEn: '0.8', changefreq: 'weekly' },
+    { path: '/', priority: '1.0', changefreq: 'weekly' },
+    { path: '/portofolio', priority: '0.9', changefreq: 'weekly' },
     ...portfolioItems
       .filter((it) => Boolean(FLAGSHIP_CASE_STUDIES[it.id]))
       .map((it) => ({
         path: `/portofolio/${getPortfolioSlug(it)}`,
-        priorityId: '0.8',
-        priorityEn: '0.7',
+        priority: '0.8',
         changefreq: 'monthly',
       })),
     ...SERVICE_PAGES.map((svc) => ({
       path: `/layanan/${svc.slug}`,
-      priorityId: '0.9',
-      priorityEn: '0.8',
+      priority: '0.9',
       changefreq: 'weekly',
     })),
-    { path: '/panduan', priorityId: '0.8', priorityEn: '0.7', changefreq: 'weekly' },
+    { path: '/panduan', priority: '0.8', changefreq: 'weekly' },
     ...defaultArticles
       .filter((a) => a.published !== false)
       .map((art) => ({
         path: `/panduan/${art.slug}`,
-        priorityId: '0.8',
-        priorityEn: '0.7',
+        priority: '0.8',
         changefreq: 'monthly',
       })),
-    { path: '/order', priorityId: '0.9', priorityEn: '0.8', changefreq: 'monthly' },
-    { path: '/order-bumper', priorityId: '0.8', priorityEn: '0.7', changefreq: 'monthly' },
-    { path: '/lacak-order', priorityId: '0.7', priorityEn: '0.6', changefreq: 'monthly' },
-    { path: '/syarat-ketentuan', priorityId: '0.5', priorityEn: '0.4', changefreq: 'monthly' },
-    { path: '/privasi', priorityId: '0.5', priorityEn: '0.4', changefreq: 'monthly' },
+    { path: '/order', priority: '0.9', changefreq: 'monthly' },
+    { path: '/order-bumper', priority: '0.8', changefreq: 'monthly' },
+    { path: '/lacak-order', priority: '0.7', changefreq: 'monthly' },
+    { path: '/syarat-ketentuan', priority: '0.5', changefreq: 'monthly' },
+    { path: '/privasi', priority: '0.5', changefreq: 'monthly' },
   ]
 
   const entries = pages
-    .flatMap((page) => {
-      const idUrl = page.path === '/' ? `${cleanBase}/` : `${cleanBase}${page.path}`
-      const enUrl = page.path === '/' ? `${cleanBase}/?locale=en` : `${cleanBase}${page.path}?locale=en`
-      const alts = `    <xhtml:link rel="alternate" hreflang="id-ID" href="${xmlEscape(idUrl)}"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="${xmlEscape(enUrl)}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(idUrl)}"/>`
-
-      return [
-        `  <url>
-    <loc>${xmlEscape(idUrl)}</loc>
+    .map((page) => {
+      const loc = page.path === '/' ? `${cleanBase}/` : `${cleanBase}${page.path}`
+      return `  <url>
+    <loc>${xmlEscape(loc)}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priorityId}</priority>
-${alts}
-  </url>`,
-        `  <url>
-    <loc>${xmlEscape(enUrl)}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priorityEn}</priority>
-${alts}
-  </url>`,
-      ]
+    <priority>${page.priority}</priority>
+  </url>`
     })
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries}
 </urlset>`
 }
@@ -285,7 +266,7 @@ export function generateLlmsTxt(baseUrl = 'https://karyavisual.arahin.biz.id') {
 - [Katalog ${portfolioItems.length}+ Portofolio AKV (2024-2026)](${cleanBase}/portofolio): Arsip lengkap karya desain, bumper acara, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, buku riset, dan CV ATS.
 - [Pusat Panduan & Artikel AKV](${cleanBase}/panduan): Kumpulan checklist teknis dan panduan produksi bumper acara, CV ATS, file cetak CMYK, Reels 9:16, logo vektor, dan persiapan website.
 - [Form Order Semua Layanan AKV](${cleanBase}/order): Formulir brief terpadu untuk 6 layanan AKV (Bumper Acara, Video Reels, Desain Grafis, Logo Branding, CV ATS & Dokumen, Website & UI/UX) dengan kode lacak otomatis.
-- [Form Order Desain Bumper Acara](${cleanBase}/order-bumper): Formulir brief khusus bumper LED 16:9 & Reels 9:16 mulai Rp 30rb dengan kode lacak otomatis.
+- [Form Order Desain Bumper Acara](${cleanBase}/order-bumper): Formulir brief khusus bumper LED 16:9 & Reels 9:16, paket Basic, Medium, dan Premium mulai Rp 50rb, dengan kode lacak otomatis.
 - [Lacak Status Order Bumper](${cleanBase}/lacak-order): Pantau progres 6 tahap produksi bumper memakai kode order AKV.
 - [Syarat & Ketentuan Order](${cleanBase}/syarat-ketentuan) · [Kebijakan Privasi](${cleanBase}/privasi)
 

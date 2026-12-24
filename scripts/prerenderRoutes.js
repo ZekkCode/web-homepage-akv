@@ -10,6 +10,7 @@ import {
 import { SERVICE_PAGES } from '../src/data/servicePages.js'
 import { defaultArticles } from '../src/data/articles.js'
 import { FLAGSHIP_CASE_STUDIES, getPortfolioSlug } from '../src/data/caseStudies.js'
+import { BUMPER_ADDONS, BUMPER_PACKAGES, BUMPER_TERMS_ID, formatPackagePrice } from '../src/data/bumperPackages.js'
 import { ORDER_SERVICES } from '../src/data/orderServices.js'
 
 function escHtml(str = '') {
@@ -20,7 +21,7 @@ function escHtml(str = '') {
     .replace(/"/g, '&quot;')
 }
 
-function replaceMetaBlock(html, { title, description, canonical, alternates, robots, ogImage, ogImageAlt, jsonLd }) {
+function replaceMetaBlock(html, { title, description, canonical, robots, ogImage, ogImageAlt, jsonLd }) {
   let out = html
 
   if (title) {
@@ -49,20 +50,6 @@ function replaceMetaBlock(html, { title, description, canonical, alternates, rob
       out = out.replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${escHtml(canonical)}$2`)
       out = out.replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/i, `$1${escHtml(canonical)}$2`)
       out = out.replace(/(<meta\s+name="twitter:url"\s+content=")[^"]*(")/i, `$1${escHtml(canonical)}$2`)
-    }
-    if (alternates?.id && alternates?.en) {
-      out = out.replace(
-        /(<link\s+rel="alternate"\s+hreflang="id-ID"\s+href=")[^"]*(")/i,
-        `$1${escHtml(alternates.id)}$2`
-      )
-      out = out.replace(
-        /(<link\s+rel="alternate"\s+hreflang="en-US"\s+href=")[^"]*(")/i,
-        `$1${escHtml(alternates.en)}$2`
-      )
-      out = out.replace(
-        /(<link\s+rel="alternate"\s+hreflang="x-default"\s+href=")[^"]*(")/i,
-        `$1${escHtml(alternates.id)}$2`
-      )
     }
   }
 
@@ -154,7 +141,7 @@ function buildHomeShell() {
 </main>
 <footer style="max-width:1160px;margin:0 auto;padding:24px 20px;font-size:13px;color:#12275E">
   <p>AKV - Arah Karya Visual (Mojokerto, Jawa Timur) oleh Zakaria Mujur Prasetyo &amp; Lia Nur Khasanah.</p>
-  <nav><a href="/portofolio">Portofolio</a> · <a href="/panduan">Panduan &amp; Artikel</a> · <a href="/order-bumper">Order Bumper</a> · <a href="/lacak-order">Lacak Order</a> · <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a> · <a href="/privasi">Kebijakan Privasi</a></nav>
+  <nav><a href="/portofolio">Portofolio</a> · <a href="/panduan">Panduan &amp; Artikel</a> · <a href="/order-bumper">Order Bumper</a> · <a href="/lacak-order">Lacak Order</a> · <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a> · <a href="/privasi">Kebijakan Privasi</a> · <a href="https://karier.arahin.biz.id">Arahin Karier</a></nav>
 </footer>`
 }
 
@@ -236,6 +223,7 @@ function buildServiceShell(svc) {
   <ul>${delivHtml}</ul>
   <h2>Cocok Untuk Kebutuhan Ini</h2>
   <ul>${useHtml}</ul>
+  ${svc.partner ? `<p>${escHtml(svc.partner.textId)} <a href="${escHtml(svc.partner.url)}">${escHtml(svc.partner.name)}</a>.</p>` : ''}
   <h2>Contoh Hasil ${escHtml(c.navLabel)} AKV</h2>
   <ul>${samplesHtml}</ul>
   <h2>Pertanyaan Umum ${escHtml(c.navLabel)}</h2>
@@ -245,10 +233,26 @@ function buildServiceShell(svc) {
 }
 
 function buildOrderBumperShell() {
+  const packagesHtml = BUMPER_PACKAGES.map(
+    (p) =>
+      `<li><h3>${escHtml(p.name)}: ${escHtml(formatPackagePrice(p))}</h3><p>${escHtml(p.pointsId.join('. '))}. Cocok untuk: ${escHtml(p.fitId)}.</p></li>`
+  ).join('')
+  const addonsHtml = BUMPER_ADDONS.map(
+    (a) => `<li>${escHtml(a.labelId)}: +Rp${a.price.toLocaleString('id-ID')}</li>`
+  ).join('')
+  const termsHtml = BUMPER_TERMS_ID.map(
+    ([title, desc]) => `<li><strong>${escHtml(title)}.</strong> ${escHtml(desc)}</li>`
+  ).join('')
   return `<main style="max-width:900px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1B3D">
   <nav><a href="/">Beranda AKV</a> / <span>Form Order Bumper</span></nav>
   <h1>Formulir Brief Order Desain Bumper Acara</h1>
-  <p>Pesan jasa desain bumper acara mulai Rp 30rb untuk panggung LED 16:9, seminar kampus, gathering korporat, atau konten Reels 9:16. Kirim brief, alur adegan, link referensi, folder aset Google Drive, dan pertanyaanmu, lalu dapatkan Kode Orderan otomatis untuk melacak 6 tahap pengerjaan.</p>
+  <p>Pesan jasa desain bumper acara mulai Rp 50rb untuk panggung LED 16:9, seminar kampus, gathering korporat, atau konten Reels 9:16. Kirim brief, alur adegan, link referensi, folder aset Google Drive, dan pertanyaanmu, lalu dapatkan Kode Orderan otomatis untuk melacak 6 tahap pengerjaan.</p>
+  <h2>Paket Bumper</h2>
+  <ul>${packagesHtml}</ul>
+  <h2>Tambahan</h2>
+  <ul>${addonsHtml}</ul>
+  <h2>Ketentuan Pemesanan</h2>
+  <ul>${termsHtml}</ul>
   <h2>Pilihan Spesifikasi Bumper</h2>
   <ul>
     <li>Opening Bumper Acara / Event (16:9 Full HD / 4K LED Panggung)</li>
@@ -281,7 +285,7 @@ function buildTermsShell() {
   return `<main style="max-width:900px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1B3D">
   <nav><a href="/">Beranda AKV</a> / <span>Syarat &amp; Ketentuan Order</span></nav>
   <h1>Syarat &amp; Ketentuan Order AKV (Arah Karya Visual)</h1>
-  <p>Aturan kerja sama antara klien dan tim AKV mengenai kesepakatan brief, pembayaran DP 50% dan pelunasan, kuota revisi (2x minor hingga bertahap per milestone), estimasi waktu 1-10 hari kerja, file final, dan hak penggunaan.</p>
+  <p>Aturan kerja sama antara klien dan tim AKV mengenai kesepakatan brief, pembayaran DP 50% dan pelunasan, kuota revisi sesuai paket, estimasi waktu 1-10 hari kerja, file final, dan hak penggunaan.</p>
   <p><a href="/privasi">Baca Kebijakan Privasi</a> · <a href="/">Kembali ke Beranda AKV</a></p>
 </main>`
 }
@@ -344,7 +348,7 @@ function buildPrivacyShell() {
 /**
  * Menghasilkan file HTML pra-render per rute publik di `dist/` agar crawler
  * gelombang pertama & pratinjau media sosial menerima metadata, canonical,
- * hreflang, JSON-LD, dan konten semantik unik per halaman (termasuk 6 /layanan/:slug).
+ * JSON-LD, dan konten semantik unik per halaman (termasuk 6 /layanan/:slug).
  */
 export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.arahin.biz.id') {
   const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
@@ -408,9 +412,9 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
         '@type': 'WebPage',
         '@id': `${cleanBase}/order-bumper#webpage`,
         url: `${cleanBase}/order-bumper`,
-        name: 'Form Order Jasa Desain Bumper Acara Mulai 30K | AKV',
+        name: 'Form Order Jasa Desain Bumper Acara Mulai 50K | AKV',
         description:
-          'Pesan jasa desain bumper acara LED 16:9, seminar kampus, korporat, atau Reels 9:16 mulai Rp 30rb. Isi brief dan dapatkan kode lacak progres otomatis.',
+          'Pesan jasa desain bumper acara LED 16:9, seminar kampus, korporat, atau Reels 9:16 mulai Rp 50rb. Isi brief dan dapatkan kode lacak progres otomatis.',
         inLanguage: 'id-ID',
         isPartOf: { '@id': `${cleanBase}/#website` },
         breadcrumb: { '@id': `${cleanBase}/order-bumper#breadcrumb` },
@@ -473,7 +477,6 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
       title: svc.id.seoTitle,
       description: svc.id.seoDesc,
       canonical: fullUrl,
-      alternates: { id: fullUrl, en: `${fullUrl}?locale=en` },
       ogImage: `${cleanBase}${svc.ogImage || '/assets/og-akv.webp'}`,
       ogImageAlt: `${svc.id.h1} - AKV Arah Karya Visual`,
       jsonLd: {
@@ -576,7 +579,6 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
         title: art.seo_title_id || `${art.title_id} | Panduan AKV`,
         description: art.seo_desc_id || art.excerpt_id,
         canonical: fullUrl,
-        alternates: { id: fullUrl, en: `${fullUrl}?locale=en` },
         ogImage: imgUrl,
         ogImageAlt: `${art.title_id} - AKV Arah Karya Visual`,
         jsonLd: { '@context': 'https://schema.org', '@graph': graph },
@@ -638,7 +640,6 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
         title: `${item.title} - Studi Kasus Portofolio | AKV`,
         description: item.description || `${item.title} oleh studio kreatif AKV (Arah Karya Visual).`,
         canonical: fullUrl,
-        alternates: { id: fullUrl, en: `${fullUrl}?locale=en` },
         ogImage: imgUrl,
         ogImageAlt: `${item.title} - Studi Kasus AKV Arah Karya Visual`,
         jsonLd: {
@@ -684,7 +685,6 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
       description:
         'Jelajahi 33+ karya AKV (2024-2026) dalam View Folder & View List: bumper acara 16:9, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, dan CV ATS.',
       canonical: `${cleanBase}/portofolio`,
-      alternates: { id: `${cleanBase}/portofolio`, en: `${cleanBase}/portofolio?locale=en` },
       jsonLd: portfolioJsonLd,
       body: buildPortfolioShell(),
     },
@@ -703,7 +703,6 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
       description:
         'Baca panduan praktis dari studio kreatif AKV: ukuran LED bumper acara 16:9, cara buat CV ATS lolos HRD, checklist file cetak CMYK, struktur Reels, hingga persiapan website.',
       canonical: `${cleanBase}/panduan`,
-      alternates: { id: `${cleanBase}/panduan`, en: `${cleanBase}/panduan?locale=en` },
       jsonLd: guidesIndexJsonLd,
       body: buildGuidesIndexShell(),
     },
@@ -721,7 +720,6 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
       description:
         'Pesan jasa desain grafis, bumper acara, editing video Reels, logo branding, CV ATS, dokumen, atau website AKV lewat 1 formulir brief online dengan kode lacak otomatis.',
       canonical: `${cleanBase}/order`,
-      alternates: { id: `${cleanBase}/order`, en: `${cleanBase}/order?locale=en` },
       jsonLd: makeSimpleWebPageLd(
         '/order',
         'Form Order Semua Layanan Kreatif AKV',
@@ -732,13 +730,12 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
     },
     {
       file: 'order-bumper.html',
-      title: 'Form Order Jasa Desain Bumper Acara Mulai 30K | AKV',
+      title: 'Form Order Jasa Desain Bumper Acara Mulai 50K | AKV',
       description:
-        'Pesan jasa desain bumper acara LED 16:9, seminar kampus, korporat, atau Reels 9:16 mulai Rp 30rb. Isi brief dan dapatkan kode lacak progres otomatis.',
+        'Pesan jasa desain bumper acara LED 16:9, seminar kampus, korporat, atau Reels 9:16 mulai Rp 50rb. Isi brief dan dapatkan kode lacak progres otomatis.',
       canonical: `${cleanBase}/order-bumper`,
-      alternates: { id: `${cleanBase}/order-bumper`, en: `${cleanBase}/order-bumper?locale=en` },
-      ogImage: `${cleanBase}/assets/promo-bumper.webp`,
-      ogImageAlt: 'Promo Jasa Desain Bumper Acara Mulai 30K - AKV Arah Karya Visual',
+      ogImage: `${cleanBase}/assets/og-akv.webp`,
+      ogImageAlt: 'AKV - Arah Karya Visual, studio desain grafis dan bumper acara',
       jsonLd: orderBumperJsonLd,
       body: buildOrderBumperShell(),
     },
@@ -748,7 +745,6 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
       description:
         'Masukkan kode orderan AKV untuk memantau 6 tahap pengerjaan desain bumper acara, estimasi selesai, ringkasan brief, dan catatan tim.',
       canonical: `${cleanBase}/lacak-order`,
-      alternates: { id: `${cleanBase}/lacak-order`, en: `${cleanBase}/lacak-order?locale=en` },
       jsonLd: makeSimpleWebPageLd(
         '/lacak-order',
         'Lacak Status & Alur Order Bumper | AKV Visual',
@@ -763,7 +759,6 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
       description:
         'Syarat dan ketentuan pemesanan layanan desain grafis, bumper acara, branding, CV ATS, portofolio, website, dan video di AKV (Arah Karya Visual).',
       canonical: `${cleanBase}/syarat-ketentuan`,
-      alternates: { id: `${cleanBase}/syarat-ketentuan`, en: `${cleanBase}/syarat-ketentuan?locale=en` },
       jsonLd: makeSimpleWebPageLd(
         '/syarat-ketentuan',
         'Syarat & Ketentuan Order | AKV - Arah Karya Visual',
@@ -778,7 +773,6 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
       description:
         'Kebijakan privasi AKV (Arah Karya Visual) mengenai perlindungan data klien, brief proyek, masa simpan file 30 hari, dan privasi pelacakan order.',
       canonical: `${cleanBase}/privasi`,
-      alternates: { id: `${cleanBase}/privasi`, en: `${cleanBase}/privasi?locale=en` },
       jsonLd: makeSimpleWebPageLd(
         '/privasi',
         'Kebijakan Privasi | AKV - Arah Karya Visual',

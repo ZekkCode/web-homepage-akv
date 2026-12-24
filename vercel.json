@@ -104,6 +104,30 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "arahkaryavisual.zakariamp.id" }],
+      "destination": "https://karyavisual.arahin.biz.id/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!api/).+)",
+      "has": [{ "type": "host", "value": "arahkaryavisual.zakariamp.id" }],
+      "destination": "https://karyavisual.arahin.biz.id/:path",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "akv.zakariamp.id" }],
+      "destination": "https://karyavisual.arahin.biz.id/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!api/).+)",
+      "has": [{ "type": "host", "value": "akv.zakariamp.id" }],
+      "destination": "https://karyavisual.arahin.biz.id/:path",
+      "permanent": true
+    },
+    {
       "source": "/favicon.ico",
       "destination": "/favicon.webp",
       "permanent": true

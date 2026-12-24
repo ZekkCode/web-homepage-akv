@@ -18,6 +18,7 @@
  */
 
 import { getOrderService, resolveOrderServiceKey } from '../data/orderServices.js'
+import { orderAdmin } from '../data/site.js'
 
 const LOCAL_ORDERS_KEY = 'akv-bumper-orders'
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '')
@@ -1400,7 +1401,7 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
 
   if (isEn) {
     return [
-      `Hi AKV! I just submitted a ${svc.labelEn} order brief.`,
+      `Hi ${svc.key === 'bumper' ? orderAdmin.name : 'AKV'}! I just submitted a ${svc.labelEn} order brief.`,
       ``,
       `Order Code: ${order.order_code}`,
       `Service: ${svc.labelEn}`,
@@ -1410,6 +1411,7 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
       order.event_date ? `Event Date: ${order.event_date}` : null,
       `Target Deadline: ${order.deadline_date || '-'}`,
       `Package / Type: ${order.bumper_type}`,
+      rawBrief?.price_estimate ? `Estimate: ${rawBrief.price_estimate}` : null,
       `Format / Output: ${order.screen_ratio}`,
       `Duration / Scope: ${order.duration}`,
       `Visual Style: ${order.visual_style}`,
@@ -1428,7 +1430,7 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
   }
 
   return [
-    `Halo AKV! Saya baru saja mengisi Form Order ${svc.labelId}.`,
+    `Halo ${svc.key === 'bumper' ? `Kak ${orderAdmin.name}` : 'AKV'}! Saya baru saja mengisi Form Order ${svc.labelId}.`,
     ``,
     `Kode Order: ${order.order_code}`,
     `Layanan: ${svc.labelId}`,
@@ -1438,6 +1440,7 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
     order.event_date ? `Tanggal Acara: ${order.event_date}` : null,
     `Deadline: ${order.deadline_date || '-'}`,
     `Jenis / Paket: ${order.bumper_type}`,
+    rawBrief?.price_estimate ? `Estimasi: ${rawBrief.price_estimate}` : null,
     `Format / Output: ${order.screen_ratio}`,
     `Durasi / Lingkup: ${order.duration}`,
     `Gaya Visual: ${order.visual_style}`,
@@ -1449,7 +1452,9 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
     order.buyer_questions ? `Pertanyaan: ${order.buyer_questions}` : null,
     ``,
     `Link Lacak Order: ${trackingUrl}`,
-    `Mohon info estimasi harga & konfirmasi DP ya kak.`,
+    rawBrief?.price_estimate
+      ? `Saya sudah setuju ketentuan pemesanan. Mohon konfirmasi harga final & cara pembayarannya ya kak.`
+      : `Mohon info estimasi harga & konfirmasi DP ya kak.`,
   ]
     .filter((l) => l !== null)
     .join('\n')

@@ -56,6 +56,17 @@ export default function Footer() {
             <p className="mt-4 text-[13px] leading-relaxed text-akv-navy/65 sm:text-sm">
               {t(locale, 'footer.brandDesc')}
             </p>
+            <p className="mt-3 text-[13px] leading-relaxed text-akv-navy/65 sm:text-sm">
+              {locale === 'en' ? 'Need a CV or LinkedIn help? ' : 'Butuh CV atau LinkedIn? '}
+              <a
+                href="https://karier.arahin.biz.id"
+                target="_blank"
+                rel="noopener"
+                className="font-bold text-akv-blue hover:underline"
+              >
+                Arahin Karier
+              </a>
+            </p>
           </motion.div>
 
           {/* Kolom link */}

@@ -290,6 +290,21 @@ export default function ServiceLandingPage() {
           </div>
         </section>
 
+        {service.partner && (
+          <p className="mt-6 rounded-2xl bg-akv-light px-5 py-4 text-sm leading-relaxed text-akv-navy">
+            {isEn ? service.partner.textEn : service.partner.textId}{' '}
+            <a
+              href={service.partner.url}
+              target="_blank"
+              rel="noopener"
+              className="font-extrabold text-akv-royal underline underline-offset-2 hover:text-akv-blue"
+            >
+              {service.partner.name}
+            </a>
+            .
+          </p>
+        )}
+
         {/* Filtered Real AKV Portfolio Samples */}
         {relatedPortfolio.length > 0 && (
           <section className="mt-10" aria-labelledby="service-portfolio-heading">
