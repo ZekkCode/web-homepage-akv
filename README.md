@@ -4,13 +4,26 @@ Website resmi **AKV (Arah Karya Visual)** di **[karyavisual.arahin.biz.id](https
 
 **Tagline:** Arahkan Konten, Urus Visual. · EST 2023
 
+[Buka website](https://karyavisual.arahin.biz.id) · [Pesan bumper acara](https://karyavisual.arahin.biz.id/order-bumper) · [Lihat portofolio](https://karyavisual.arahin.biz.id/portofolio)
+
+| Layanan | Harga mulai |
+|---|---|
+| [Desain bumper acara](https://karyavisual.arahin.biz.id/layanan/jasa-desain-bumper-acara) | Rp50.000 |
+| [Editing video dan Reels](https://karyavisual.arahin.biz.id/layanan/jasa-editing-video-reels) | Rp30.000 |
+| [Desain grafis dan poster](https://karyavisual.arahin.biz.id/layanan/jasa-desain-grafis-poster) | Rp35.000 |
+| [Logo dan branding](https://karyavisual.arahin.biz.id/layanan/jasa-logo-branding) | Rp150.000 |
+| [Website dan UI/UX](https://karyavisual.arahin.biz.id/layanan/jasa-website-ui-ux) | Rp350.000 |
+| [Dokumen, laporan, dan PPT](https://karyavisual.arahin.biz.id/layanan/jasa-cv-ats-dokumen-ppt) | Rp50.000 |
+
+Butuh CV ATS atau surat lamaran? Pakai [Arahin Karier](https://karier.arahin.biz.id).
+
 ## English Summary
 
-Arah Karya Visual is a registered creative studio, and this repository contains its official website, live at [karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id). The platform presents the studio's portfolio, services, and pricing to prospective clients, with a Supabase-powered admin CMS for managing content. It is built with React, Supabase, and Tailwind CSS.
+Arah Karya Visual (AKV) is an Indonesian creative studio founded in 2023 by [Zakaria Mujur Prasetyo](https://www.zakariamp.my.id) and Lia Nur Khasanah. This repository contains its official website, live at [karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id). The platform presents the studio's portfolio, services, and pricing to prospective clients, with a Supabase-powered admin CMS for managing content. It is built with React, Supabase, and Tailwind CSS.
 
 ## Fitur Utama
 
-- **Landing Page Siap Jualan:** Hero interaktif (intro cepat ~1.5s, sekali per sesi), sekuens brand scroll-scrub (desktop) & showcase kompak (mobile), 8 Layanan dengan estimasi harga & tombol order WA langsung, 3 Paket Harga Utama, Portofolio dengan filter kategori & Modal Detail, Proses Kerja, Testimoni, FAQ Accordion, serta Floating WhatsApp CTA.
+- **Landing Page Siap Jualan:** Hero interaktif (intro cepat ~1.5s, sekali per sesi), sekuens brand scroll-scrub (desktop) & showcase kompak (mobile), 8 Layanan dengan estimasi harga & tombol order WA langsung, 3 Paket Harga Utama, Portofolio dengan filter kategori & Modal Detail, Proses Kerja, FAQ Accordion, form order bumper dengan estimasi harga, serta Floating WhatsApp CTA.
 - **Halaman Legal Bilingual (ID/EN):** `/syarat-ketentuan` dan `/privasi`, terintegrasi dengan `?locale=en`.
 - **Dashboard Admin (`/admin-akv`):** Login via **Supabase Auth** (dilindungi RLS whitelist email admin). CRUD penuh untuk Kontak, Layanan, Paket Harga, Portofolio, Testimoni, FAQ, dan Tim.
 - **Upload Portofolio ke Cloudflare R2 + Kompres WebP Otomatis:** Gambar PNG/JPG/WebP otomatis di-resize (maks 1400px), dikompres target <= 250 KB, dan dikonversi ke WebP di browser sebelum diunggah ke Cloudflare R2 melalui Vercel Function `/api/upload-r2`.
@@ -46,7 +59,7 @@ VITE_SUPABASE_URL=https://<project>.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 
 # Server-side only (JANGAN pakai prefix VITE_)
-ADMIN_EMAILS=zakariamujur6@gmail.com
+ADMIN_EMAILS=<email-admin>
 R2_ACCOUNT_ID=<cloudflare-account-id>
 R2_ACCESS_KEY_ID=<r2-api-access-key>
 R2_SECRET_ACCESS_KEY=<r2-api-secret-key>
