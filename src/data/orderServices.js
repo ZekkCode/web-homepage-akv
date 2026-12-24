@@ -1,6 +1,6 @@
 /**
  * Katalog 6 Layanan Order Universal AKV (/order & /order-bumper).
- * Tanpa kalkulator harga otomatis: estimasi final & DP 50% tetap dikonfirmasi
+ * Tanpa kalkulator harga otomatis (kecuali kisaran paket bumper di bumperPackages.js): estimasi final & DP 50% tetap dikonfirmasi
  * transparan melalui WhatsApp setelah tim memeriksa brief.
  */
 
@@ -13,12 +13,12 @@ export const ORDER_SERVICES = [
     labelEn: 'Event Bumper & Motion',
     shortId: 'Bumper Acara',
     shortEn: 'Event Bumper',
-    priceId: 'Promo mulai Rp 30rb',
-    priceEn: 'Promo from IDR 30k',
+    priceId: 'Mulai Rp 50rb',
+    priceEn: 'From IDR 50k',
     turnaroundId: '1-3 hari kerja',
     turnaroundEn: '1-3 business days',
-    outputId: '2-3x revisi · MP4 1080p/4K',
-    outputEn: '2-3x revisions · MP4 1080p/4K',
+    outputId: '1x revisi · MP4 1080p/4K',
+    outputEn: '1x revision · MP4 1080p/4K',
     projectTitleLabelId: 'Nama Acara / Judul Bumper',
     projectTitleLabelEn: 'Event or Bumper Title',
     projectTitlePlaceholderId: 'Contoh: Seminar Nasional BIOSYNC 2026 / Gathering Tahunan',

@@ -1,7 +1,7 @@
 # Manifest AKV — Panduan wajib untuk AI / LLM yang mengerjakan project ini
 
 Project: landing page + dashboard admin **AKV (Arah Karya Visual)**, jasa kreatif Indonesia.
-Domain: **`https://akv.zakariamp.id`** · Slogan: **"Arahkan Konten, Urus Visual."** · EST 2023 · Maskot: **Pegi** (pena digital berkacamata).
+Domain: **`https://karyavisual.arahin.biz.id`** · Slogan: **"Arahkan Konten, Urus Visual."** · EST 2023 · Maskot: **Pegi** (pena digital berkacamata).
 Owner: **Zakaria Mujur Prasetyo** (`https://zakariamp.id`) · Co-Founder: **Lia Nur Khasanah** (`https://lianurkhasanah.my.id`).
 
 Baca file ini SEBELUM mengubah apa pun. Semua keputusan di bawah sudah final dari pemilik brand.

@@ -17,6 +17,7 @@ import {
   faqs as defaultFaqs,
   teamMembers as defaultTeam,
   promoPopups as defaultPromoPopups,
+  orderAdmin,
 } from './site.js'
 import { defaultArticles, slugifyArticle } from './articles.js'
 import { getCaseStudyDefaults, getPortfolioSlug, normalizeDeliverables } from './caseStudies.js'
@@ -768,6 +769,10 @@ function normalizeWaNumber(raw = '') {
   if (digits.startsWith('8') && digits.length >= 9 && digits.length <= 13) return `62${digits}`
   return digits
 }
+
+/** Link WhatsApp admin penerima order bumper (Lia). */
+export const orderWaLink = (text = '') =>
+  `https://wa.me/${normalizeWaNumber(orderAdmin.whatsapp || cache.contact.whatsapp)}?text=${encodeURIComponent(text)}`
 
 /** Link WhatsApp berdasarkan kontak terkini. */
 export const waLink = (text = 'Halo AKV! Saya ingin mulai project.') =>

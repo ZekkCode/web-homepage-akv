@@ -8,22 +8,22 @@ export const SERVICE_PAGES = [
   {
     slug: 'jasa-desain-bumper-acara',
     icon: 'film',
-    priceId: 'Mulai Rp 30rb',
-    priceEn: 'From IDR 30k',
-    priceNumeric: '30000',
+    priceId: 'Mulai Rp 50rb',
+    priceEn: 'From IDR 50k',
+    priceNumeric: '50000',
     durationId: '1-3 hari kerja',
     durationEn: '1-3 business days',
-    ogImage: '/assets/promo-bumper.webp',
+    ogImage: '/assets/og-akv.webp',
     primaryRoute: '/order-bumper',
     primaryCtaId: 'Isi Form Order Bumper',
     primaryCtaEn: 'Open Bumper Order Form',
     portfolioFolders: ['Video & Bumper'],
     id: {
       navLabel: 'Desain Bumper Acara',
-      seoTitle: 'Jasa Desain Bumper Acara LED 16:9 & Seminar Mulai 30K | AKV',
+      seoTitle: 'Jasa Desain Bumper Acara LED 16:9 & Seminar Mulai 50K | AKV',
       seoDesc:
-        'Jasa pembuatan bumper acara LED panggung 16:9, holding screen loop, dan intro seminar mulai Rp 30rb. Isi brief online & pantau progres lewat kode order AKV.',
-      eyebrow: 'Layanan Motion & Acara · Mulai Rp 30rb',
+        'Jasa pembuatan bumper acara LED panggung 16:9, holding screen loop, dan intro seminar mulai Rp 50rb. Isi brief online & pantau progres lewat kode order AKV.',
+      eyebrow: 'Layanan Motion & Acara · Mulai Rp 50rb',
       h1: 'Jasa Desain Bumper Acara & Holding Screen Panggung',
       lead:
         'Bumper pembuka, countdown, dan layar tunggu (holding screen) beresolusi Full HD 16:9 atau 4K yang siap putar di layar LED panggung, seminar kampus, wisuda, hingga gathering perusahaan.',
@@ -42,7 +42,7 @@ export const SERVICE_PAGES = [
       faqs: [
         {
           q: 'Berapa harga jasa pembuatan bumper acara di AKV?',
-          a: 'Promo bumper acara mulai Rp 30rb untuk animasi teks dan logo ringan. Untuk opening bumper penuh 15-30 detik dengan motion grafis dan audio khusus, estimasi disesuaikan dari durasi dan jumlah adegan di brief.',
+          a: 'Ada tiga paket: Basic Rp 50rb-100rb, Medium Rp 100rb-200rb, dan Premium Rp 200rb-350rb ke atas. Tambahan express kurang dari 24 jam Rp 50rb dan voice over Rp 50rb. Harga final menyesuaikan konsep, durasi, dan tingkat kesulitan.',
         },
         {
           q: 'Apakah bisa pesan bumper dengan deadline mepet H-2 acara?',
@@ -56,10 +56,10 @@ export const SERVICE_PAGES = [
     },
     en: {
       navLabel: 'Event Bumper Design',
-      seoTitle: 'Event Bumper & Stage LED Motion Design From IDR 30k | AKV',
+      seoTitle: 'Event Bumper & Stage LED Motion Design From IDR 50k | AKV',
       seoDesc:
-        'Custom 16:9 stage LED event bumpers, looping holding screens, and seminar intros starting from IDR 30k. Submit your brief online and track progress live.',
-      eyebrow: 'Event Motion Service · From IDR 30k',
+        'Custom 16:9 stage LED event bumpers, looping holding screens, and seminar intros starting from IDR 50k. Submit your brief online and track progress live.',
+      eyebrow: 'Event Motion Service · From IDR 50k',
       h1: 'Event Bumper & Stage LED Holding Screen Design',
       lead:
         'Opening bumpers, countdowns, and seamless looping holding screens in Full HD 16:9 or 4K tailored for university seminars, corporate gatherings, and stage LED displays.',
@@ -78,7 +78,7 @@ export const SERVICE_PAGES = [
       faqs: [
         {
           q: 'How much does an event bumper cost at AKV?',
-          a: 'Promo event bumpers start at IDR 30k for clean title/logo reveals. Full 15-30 second custom motion sequences are quoted transparently after reviewing your brief.',
+          a: 'Three packages: Basic IDR 50k-100k, Medium IDR 100k-200k, and Premium IDR 200k-350k and up. Express delivery under 24 hours and voice over add IDR 50k each. The final price depends on concept, duration, and difficulty.',
         },
         {
           q: 'Can AKV handle tight event deadlines?',
@@ -447,6 +447,12 @@ export const SERVICE_PAGES = [
     primaryRoute: '/order?service=dokumen',
     primaryCtaId: 'Isi Form Order CV / Dokumen',
     primaryCtaEn: 'Open CV / Docs Order Form',
+    partner: {
+      name: 'Arahin Karier',
+      url: 'https://karier.arahin.biz.id',
+      textId: 'Mau susun CV ATS sendiri, atau butuh surat lamaran dan rapikan LinkedIn? Pakai layanan khusus karier kami di',
+      textEn: 'Want to build your own ATS CV, or need a cover letter and LinkedIn cleanup? Use our dedicated career service at',
+    },
     portfolioFolders: ['CV ATS & Kreatif', 'Dokumen, Buku & Riset'],
     id: {
       navLabel: 'CV ATS, Dokumen & PPT',

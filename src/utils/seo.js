@@ -56,13 +56,11 @@ export function usePageSeo({
   description,
   robots = DEFAULT_ROBOTS,
   canonical,
-  alternates,
   locale = 'id',
   jsonLd = null,
 }) {
-  const altId = alternates?.id || ''
-  const altEn = alternates?.en || ''
-  const altDefault = alternates?.xDefault || altId
+  // Versi Inggris (?locale=en) memakai HTML awal yang sama, jadi canonical selalu ke URL Indonesia.
+  const canonicalUrl = String(canonical || '').replace(/[?&]locale=en\b/, '')
   const jsonLdStr = jsonLd ? JSON.stringify(jsonLd) : ''
 
   useEffect(() => {
@@ -87,17 +85,11 @@ export function usePageSeo({
 
     if (isNoIndex) {
       removeLinks('link[rel="canonical"]')
-      removeLinks('link[rel="alternate"][hreflang]')
     } else {
-      if (canonical) {
-        upsertLink('canonical', canonical)
-        upsertMeta('property', 'og:url', canonical)
-        upsertMeta('name', 'twitter:url', canonical)
-      }
-      if (altId && altEn) {
-        upsertLink('alternate', altId, { hreflang: 'id-ID' })
-        upsertLink('alternate', altEn, { hreflang: 'en-US' })
-        upsertLink('alternate', altDefault || altId, { hreflang: 'x-default' })
+      if (canonicalUrl) {
+        upsertLink('canonical', canonicalUrl)
+        upsertMeta('property', 'og:url', canonicalUrl)
+        upsertMeta('name', 'twitter:url', canonicalUrl)
       }
     }
 
@@ -106,5 +98,5 @@ export function usePageSeo({
     upsertMeta('property', 'og:locale:alternate', locale === 'en' ? 'id_ID' : 'en_US')
 
     upsertJsonLd('route-structured-data', jsonLdStr ? JSON.parse(jsonLdStr) : null)
-  }, [title, description, robots, canonical, altId, altEn, altDefault, locale, jsonLdStr])
+  }, [title, description, robots, canonicalUrl, locale, jsonLdStr])
 }

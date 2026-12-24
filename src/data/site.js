@@ -14,6 +14,15 @@ export const contact = {
   email: 'zakariamujur6@gmail.com',
 }
 
+/**
+ * Admin penerima order bumper lewat WhatsApp (Lia). Lia yang meneruskan ke editor bila perlu.
+ * Kosongkan `whatsapp` untuk kembali memakai nomor kontak utama AKV.
+ */
+export const orderAdmin = {
+  name: 'Lia',
+  whatsapp: '083154965387',
+}
+
 export const navLinks = [
   { label: 'Beranda', href: '#beranda' },
   { label: 'Layanan', href: '#layanan' },
@@ -723,7 +732,7 @@ export const faqs = [
   {
     question: 'Berapa kali revisi yang didapat di setiap proyek?',
     answer:
-      'Paket Starter mendapat 2x revisi minor, paket UMKM dan Kreator mendapat 3x revisi terarah, dan paket Brand serta Website menggunakan revisi bertahap per milestone. Revisi meliputi penyesuaian teks, warna, atau tata letak sesuai brief awal.',
+      'Paket Starter mendapat 2x revisi minor, paket UMKM dan Kreator mendapat 3x revisi terarah, dan paket Brand serta Website menggunakan revisi bertahap per milestone. Khusus paket bumper (Basic, Medium, Premium), termasuk 1x revisi dan revisi berikutnya Rp 30rb per revisi. Revisi meliputi penyesuaian teks, warna, atau tata letak sesuai brief awal.',
   },
   {
     question: 'Berapa lama estimasi waktu pengerjaan?',

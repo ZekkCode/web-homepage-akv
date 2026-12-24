@@ -1,12 +1,12 @@
 # AKV - Arah Karya Visual · Landing & Admin Platform
 
-Website resmi **AKV (Arah Karya Visual)** di **[akv.zakariamp.id](https://akv.zakariamp.id)** — studio jasa kreatif Indonesia oleh **Zakaria Mujur Prasetyo** (Owner · Visual Designer) dan **Lia Nur Khasanah** (Co-Founder · Creative Director).
+Website resmi **AKV (Arah Karya Visual)** di **[karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id)** — studio jasa kreatif Indonesia oleh **Zakaria Mujur Prasetyo** (Owner · Visual Designer) dan **Lia Nur Khasanah** (Co-Founder · Creative Director).
 
 **Tagline:** Arahkan Konten, Urus Visual. · EST 2023
 
 ## English Summary
 
-Arah Karya Visual is a registered creative studio, and this repository contains its official website, live at [akv.zakariamp.id](https://akv.zakariamp.id). The platform presents the studio's portfolio, services, and pricing to prospective clients, with a Supabase-powered admin CMS for managing content. It is built with React, Supabase, and Tailwind CSS.
+Arah Karya Visual is a registered creative studio, and this repository contains its official website, live at [karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id). The platform presents the studio's portfolio, services, and pricing to prospective clients, with a Supabase-powered admin CMS for managing content. It is built with React, Supabase, and Tailwind CSS.
 
 ## Fitur Utama
 
@@ -40,7 +40,7 @@ Salin konfigurasi ke `.env` lokal dan **Vercel Dashboard → Project Settings �
 
 ```env
 # Public (aman di client)
-VITE_SITE_URL=https://akv.zakariamp.id
+VITE_SITE_URL=https://karyavisual.arahin.biz.id
 VITE_ADMIN_ROUTE=/admin-akv
 VITE_SUPABASE_URL=https://<project>.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=<publishable-key>

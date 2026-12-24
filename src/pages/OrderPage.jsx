@@ -3,7 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Icon from '../components/ui/Icon.jsx'
 import TurnstileWidget, { isTurnstileClientEnabled } from '../components/TurnstileWidget.jsx'
 import { useLocale, setLocale } from '../data/i18n.js'
-import { useContent, waLink } from '../data/store.js'
+import { useContent, orderWaLink, waLink } from '../data/store.js'
+import { orderAdmin } from '../data/site.js'
+import { describeBumperOrder, estimateBumperPrice, getBumperPackage } from '../data/bumperPackages.js'
+import { BumperPackagePicker, BumperTerms } from '../components/BumperPackagePicker.jsx'
 import {
   ORDER_SERVICES,
   getOrderService,
@@ -79,6 +82,10 @@ function initialForm(serviceKey = 'bumper') {
     custom_screen_ratio: '',
     duration: svc.scopesId[1] || svc.scopesId[0],
     custom_duration: '',
+    bumper_package: '',
+    addon_express: false,
+    addon_voice_over: false,
+    agree_terms: false,
     visual_style: VISUAL_STYLE_OPTIONS[0],
     color_palette: '',
     must_include_text: '',
@@ -244,7 +251,7 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
     description: isBumperSeo
       ? isEn
         ? 'Submit your event bumper design brief, reference links, storyboard flow, and questions to receive a trackable AKV order code.'
-        : 'Isi formulir brief khusus jasa desain bumper acara mulai Rp 30rb, kirim link referensi dan aset Google Drive, serta dapatkan kode lacak order.'
+        : 'Isi formulir brief khusus jasa desain bumper acara paket Basic, Medium, dan Premium mulai Rp 50rb, kirim link referensi dan aset Google Drive, serta dapatkan kode lacak order.'
       : isEn
         ? 'Submit one structured brief for AKV event bumpers, video reels, graphic design, logos, ATS CVs, documents, or websites and receive an instant tracking code.'
         : 'Isi 1 formulir brief online untuk pesan bumper acara, editing video, desain grafis, logo, CV ATS, dokumen, atau website AKV dan langsung dapat kode lacak order.',
@@ -313,6 +320,8 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
     }
   }, [])
 
+  const packageRef = useRef(null)
+  const termsRef = useRef(null)
   const buyerNameRef = useRef(null)
   const buyerWaRef = useRef(null)
   const eventNameRef = useRef(null)
@@ -320,6 +329,15 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
   const formStartedAtRef = useRef(Date.now())
 
   const activeService = getOrderService(form.service_type)
+  const isBumper = activeService.key === 'bumper'
+  const priceEstimate = isBumper ? estimateBumperPrice(form, isEn) : ''
+
+  // Link siap kirim per paket: /order-bumper?paket=medium
+  const packageParam = (searchParams.get('paket') || '').trim().toLowerCase()
+  useEffect(() => {
+    if (!getBumperPackage(packageParam)) return
+    setForm((prev) => ({ ...prev, bumper_package: packageParam }))
+  }, [packageParam])
 
   // Sinkronkan ?service=... bila buyer navigasi antar layanan
   useEffect(() => {
@@ -432,6 +450,8 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
       return
     }
     const errs = {}
+    if (isBumper && !getBumperPackage(form.bumper_package)) errs.bumper_package = 'bumper_package'
+    if (isBumper && !form.agree_terms) errs.agree_terms = 'agree_terms'
     if (form.buyer_name.trim().length < 2) errs.buyer_name = 'buyer_name'
     if (!isValidWhatsapp(form.buyer_whatsapp)) errs.buyer_whatsapp = 'buyer_whatsapp'
     if (form.event_name.trim().length < 2) errs.event_name = 'event_name'
@@ -454,13 +474,17 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
       setFieldErrors(errs)
       setErrorCode('validation')
       setServerError(!antiSpam.ok && !errs.buyer_name && !errs.buyer_whatsapp && !errs.event_name && !errs.deadline_date ? antiSpam.error : '')
-      const firstRef = errs.buyer_name
+      const firstRef = errs.bumper_package
+        ? packageRef
+        : errs.buyer_name
         ? buyerNameRef
         : errs.buyer_whatsapp
           ? buyerWaRef
           : errs.event_name
             ? eventNameRef
-            : deadlineRef
+            : errs.agree_terms && !errs.deadline_date
+              ? termsRef
+              : deadlineRef
       firstRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       firstRef.current?.focus()
       return
@@ -491,6 +515,8 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
       const briefSnapshot = {
         ...form,
         service_type: activeService.key,
+        bumper_type: isBumper ? describeBumperOrder(form) : form.bumper_type,
+        price_estimate: priceEstimate,
         screen_ratio: mergedRatio,
         duration: mergedDuration,
         _started_at: formStartedAtRef.current,
@@ -742,18 +768,34 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                     {createdOrder.deadline_date || '-'} · {isEn ? 'Stage 1/6' : 'Tahap 1/6'}
                   </p>
                 </div>
+                {submittedBrief?.price_estimate && (
+                  <div className="sm:col-span-2">
+                    <p className="text-xs font-bold text-akv-navy/60">
+                      {isEn ? 'Estimate (final price confirmed on WhatsApp)' : 'Estimasi (harga final dikonfirmasi di WhatsApp)'}
+                    </p>
+                    <p className="mt-0.5 font-extrabold tabular-nums text-akv-navy">{submittedBrief.price_estimate}</p>
+                  </div>
+                )}
               </div>
 
               {/* Next Actions */}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <a
-                  href={waLink(buildBuyerWaOrderMessage(createdOrder, trackingAbsoluteUrl, submittedBrief, isEn))}
+                  href={(createdService.key === 'bumper' ? orderWaLink : waLink)(
+                    buildBuyerWaOrderMessage(createdOrder, trackingAbsoluteUrl, submittedBrief, isEn)
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary flex-1 justify-center text-center !py-3 !text-sm"
                 >
                   <Icon name="whatsapp" size={17} />
-                  {isEn ? 'Send Brief & Confirm on WA' : 'Kirim Brief & Konfirmasi via WA'}
+                  {createdService.key === 'bumper'
+                    ? isEn
+                      ? `Send Order to ${orderAdmin.name} on WA`
+                      : `Kirim Order ke WA ${orderAdmin.name}`
+                    : isEn
+                      ? 'Send Brief & Confirm on WA'
+                      : 'Kirim Brief & Konfirmasi via WA'}
                 </a>
                 <Link
                   to={trackingPath}
@@ -800,11 +842,16 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
               </h1>
               <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-akv-navy/80">
                 {isEn
-                  ? 'Pick your service below and fill in 4 required fields (*) to get an instant AKV order code. Final quote and 50% DP are confirmed transparently on WhatsApp.'
-                  : 'Pilih kategori layanan di bawah dan lengkapi 4 kolom wajib (*) untuk langsung mendapat Kode Orderan AKV. Estimasi final dan DP 50% dikonfirmasi transparan lewat WhatsApp.'}
+                  ? isBumperSeo && isBumper
+                    ? `Choose a package, fill in the brief, then send it to ${orderAdmin.name} on WhatsApp. The final price and payment are confirmed there.`
+                    : 'Pick your service below and fill in 4 required fields (*) to get an instant AKV order code. Final quote and 50% DP are confirmed transparently on WhatsApp.'
+                  : isBumperSeo && isBumper
+                    ? `Pilih paket, isi brief, lalu kirim ke WhatsApp ${orderAdmin.name}. Harga final dan pembayaran dikonfirmasi di sana.`
+                    : 'Pilih kategori layanan di bawah dan lengkapi 4 kolom wajib (*) untuk langsung mendapat Kode Orderan AKV. Estimasi final dan DP 50% dikonfirmasi transparan lewat WhatsApp.'}
               </p>
 
-              {/* 6-Service Interactive Selector */}
+              {/* 6-Service Interactive Selector (disembunyikan di halaman khusus bumper) */}
+              {!(isBumperSeo && isBumper) && (
               <div className="mt-6">
                 <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-akv-navy/60">
                   {isEn ? '1. Choose Service Category' : '1. Pilih Kategori Layanan'}
@@ -853,6 +900,7 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                   })}
                 </div>
               </div>
+              )}
 
               {/* Transparent Buying Info Strip (NO Price Calculator) */}
               <dl
@@ -984,6 +1032,16 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                   onChange={(e) => patch('company_website', e.target.value)}
                 />
               </div>
+
+              {isBumper && (
+                <BumperPackagePicker
+                  form={form}
+                  onChange={patch}
+                  isEn={isEn}
+                  error={Boolean(fieldErrors.bumper_package)}
+                  firstInputRef={packageRef}
+                />
+              )}
 
               {/* BLOK 1: IDENTITAS BUYER & INFO PROYEK */}
               <section className="rounded-2xl bg-white p-6 sm:p-8">
@@ -1354,6 +1412,16 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                 </div>
               </section>
 
+              {isBumper && (
+                <BumperTerms
+                  checked={form.agree_terms}
+                  onChange={(value) => patch('agree_terms', value)}
+                  isEn={isEn}
+                  error={Boolean(fieldErrors.agree_terms)}
+                  inputRef={termsRef}
+                />
+              )}
+
               {alertMessage && (
                 <div
                   role="alert"
@@ -1379,8 +1447,19 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
               <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-white p-6 sm:flex-row sm:items-center">
                 <div className="text-center sm:text-left">
                   <p className="text-sm font-extrabold text-akv-navy">
-                    {isEn ? 'Instant Order Code & Live Tracking' : 'Otomatis Dapat Kode Orderan & Link Lacak'}
+                    {priceEstimate
+                      ? isEn
+                        ? 'Estimated total'
+                        : 'Estimasi total'
+                      : isEn
+                        ? 'Instant Order Code & Live Tracking'
+                        : 'Otomatis Dapat Kode Orderan & Link Lacak'}
                   </p>
+                  {priceEstimate && (
+                    <p data-testid="bumper-estimate" aria-live="polite" className="text-xl font-extrabold tabular-nums text-akv-blue">
+                      {priceEstimate}
+                    </p>
+                  )}
                   <p className="mt-0.5 text-xs text-akv-navy/65">
                     {isEn
                       ? 'No payment is charged here. Final quote & DP confirmation happen via WhatsApp.'

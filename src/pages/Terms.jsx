@@ -33,6 +33,7 @@ const CONTENT = {
         heading: 'Ketentuan Revisi',
         bullets: [
           'Jatah revisi mengikuti paket yang dipilih: 2x revisi minor (Starter), 3x revisi terarah (UMKM & Kreator), atau revisi bertahap per milestone (Brand & Website).',
+          'Khusus paket bumper Basic, Medium, dan Premium: termasuk 1x revisi setelah video jadi dikirim, revisi berikutnya Rp 30rb per revisi.',
           'Revisi mencakup penyesuaian teks, warna, proporsi, atau tata letak yang masih sesuai dengan konsep brief awal.',
           'Perubahan total konsep di luar brief yang sudah disepakati atau penambahan revisi di luar kuota dapat dikenakan penyesuaian biaya dan waktu.',
         ],
