@@ -4,7 +4,8 @@
  * Sumber data utama: Supabase REST (fetch ringan, TANPA membundel @supabase/supabase-js
  * ke landing page publik!). Fallback: static data dari site.js + cache localStorage.
  *
- * SDK @supabase/supabase-js hanya di-lazy-import saat saveContent() dipanggil dari
+ * SDK @supabase/supabase-js hanya di-lazy-import { refreshLegacyCopy } from './legacyCopy.js'
+import saat saveContent() dipanggil dari
  * Dashboard Admin (/admin-akv).
  */
 import { useSyncExternalStore } from 'react'
@@ -101,6 +102,7 @@ function mergeServiceDefaults(items) {
         : rawPrice
     return {
       ...item,
+      desc: refreshLegacyCopy(item.desc),
       price: normalizedPrice,
       duration: item.duration ?? fallback?.duration ?? '',
     }
@@ -173,6 +175,10 @@ function mergeTestimonialDefaults(items) {
   })
 }
 
+function normalizeFaqs(items) {
+  return items.map(({ question, answer }) => ({ question, answer: refreshLegacyCopy(answer) }))
+}
+
 function normalizePackages(items) {
   return items.map((p) => ({
     name: p.name || '',
@@ -182,11 +188,11 @@ function normalizePackages(items) {
     desc: p.desc || '',
     featured: Boolean(p.featured),
     ctaLabel: p.cta_label ?? p.ctaLabel ?? 'Pilih Paket',
-    features: Array.isArray(p.features)
+    features: (Array.isArray(p.features)
       ? p.features
       : typeof p.features === 'string'
         ? p.features.split('\n').map((s) => s.trim()).filter(Boolean)
-        : [],
+        : []).map(refreshLegacyCopy),
   }))
 }
 
@@ -298,7 +304,7 @@ function loadLocal() {
         Array.isArray(saved.pricingPackages) && saved.pricingPackages.length > 0
           ? normalizePackages(saved.pricingPackages)
           : base.pricingPackages,
-      faqs: Array.isArray(saved.faqs) && saved.faqs.length > 0 ? saved.faqs : base.faqs,
+      faqs: Array.isArray(saved.faqs) && saved.faqs.length > 0 ? normalizeFaqs(saved.faqs) : base.faqs,
       promoPopups: Array.isArray(saved.promoPopups)
         ? normalizePromoPopups(saved.promoPopups)
         : base.promoPopups,
@@ -445,7 +451,7 @@ export async function hydrate() {
     changed = true
   }
   if (faqs) {
-    next.faqs = faqs.map(({ question, answer }) => ({ question, answer }))
+    next.faqs = normalizeFaqs(faqs)
     changed = true
   }
   if (promoPopups) {

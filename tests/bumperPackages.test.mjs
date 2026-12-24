@@ -73,3 +73,13 @@ test('unverified claims stay out of public copy', () => {
     assert.doesNotMatch(read(rel), /1\.000\+/, `Unverified project count in ${rel}`)
   }
 })
+
+test('legacy CMS copy is refreshed, custom admin copy is kept', async () => {
+  const { refreshLegacyCopy } = await import('../src/data/legacyCopy.js')
+  const { faqs } = await import('../src/data/site.js')
+  const old = 'Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, serta CV ATS & kreatif.'
+  assert.doesNotMatch(refreshLegacyCopy(old), /CV/)
+  assert.equal(refreshLegacyCopy('Teks buatan admin'), 'Teks buatan admin')
+  assert.equal(refreshLegacyCopy(undefined), undefined)
+  assert.match(faqs[1].answer, /bumper Basic, pembayaran lunas/)
+})
