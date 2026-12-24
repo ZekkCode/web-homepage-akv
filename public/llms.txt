@@ -1,12 +1,12 @@
 # AKV - Arah Karya Visual
 
-> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan 1.000+ proyek selesai untuk klien korporat, kampus, dan UMKM. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
+> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan 33+ karya di portofolio untuk klien korporat, kampus, dan UMKM. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
 
 ## Halaman Utama
 - [Beranda AKV](https://karyavisual.arahin.biz.id/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
 - [Katalog 33+ Portofolio AKV (2024-2026)](https://karyavisual.arahin.biz.id/portofolio): Arsip lengkap karya desain, bumper acara, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, buku riset, dan CV ATS.
 - [Pusat Panduan & Artikel AKV](https://karyavisual.arahin.biz.id/panduan): Kumpulan checklist teknis dan panduan produksi bumper acara, CV ATS, file cetak CMYK, Reels 9:16, logo vektor, dan persiapan website.
-- [Form Order Semua Layanan AKV](https://karyavisual.arahin.biz.id/order): Formulir brief terpadu untuk 6 layanan AKV (Bumper Acara, Video Reels, Desain Grafis, Logo Branding, CV ATS & Dokumen, Website & UI/UX) dengan kode lacak otomatis.
+- [Form Order Semua Layanan AKV](https://karyavisual.arahin.biz.id/order): Formulir brief terpadu untuk 6 layanan AKV (Bumper Acara, Video Reels, Desain Grafis, Logo Branding, Dokumen & PPT, Website & UI/UX) dengan kode lacak otomatis.
 - [Form Order Desain Bumper Acara](https://karyavisual.arahin.biz.id/order-bumper): Formulir brief khusus bumper LED 16:9 & Reels 9:16, paket Basic, Medium, dan Premium mulai Rp 50rb, dengan kode lacak otomatis.
 - [Lacak Status Order Bumper](https://karyavisual.arahin.biz.id/lacak-order): Pantau progres 6 tahap produksi bumper memakai kode order AKV.
 - [Syarat & Ketentuan Order](https://karyavisual.arahin.biz.id/syarat-ketentuan) · [Kebijakan Privasi](https://karyavisual.arahin.biz.id/privasi)
@@ -17,7 +17,7 @@
 - [Jasa Desain Grafis, Poster, Kemasan & Peta 3D](https://karyavisual.arahin.biz.id/layanan/jasa-desain-grafis-poster): Dari poster lomba kampus, infografis riset A1, spanduk panggung, layout kemasan siap cetak (dieline), hingga peta wisata 3D isometrik yang tajam di layar maupun hasil cetak besar. (Mulai Rp 35rb, 1-2 hari kerja)
 - [Jasa Desain Logo Vektor & Panduan Identitas Brand](https://karyavisual.arahin.biz.id/layanan/jasa-logo-branding): Perancangan logo baru maupun redesain aset logo lama berbasis vektor presisi agar tetap tajam di ukuran foto profil kecil, stempel, kemasan, hingga spanduk panggung besar. (Mulai Rp 150rb, 3-5 hari kerja)
 - [Jasa Pembuatan Website & Desain UI/UX Aplikasi](https://karyavisual.arahin.biz.id/layanan/jasa-website-ui-ux): Landing page jualan UMKM, website portofolio profesional, hingga prototipe UI/UX Figma untuk dashboard pemilik usaha, sistem kasir POS, dan aplikasi belanja mobile. (Mulai Rp 350rb, 3-7 hari kerja)
-- [Jasa Pembuatan CV ATS, Tata Letak Dokumen & Slide PPT](https://karyavisual.arahin.biz.id/layanan/jasa-cv-ats-dokumen-ppt): Penataan CV satu kolom ramah mesin ATS (Indonesia & Inggris), CV kreatif dua kolom, tata letak proposal CSR perusahaan, buku pelatihan multi-bab, diagram riset Fishbone, hingga slide presentasi rapi. (Mulai Rp 50rb, 1-3 hari kerja)
+- [Jasa Tata Letak Dokumen, Laporan & Slide PPT](https://karyavisual.arahin.biz.id/layanan/jasa-cv-ats-dokumen-ppt): Tata letak proposal CSR perusahaan, buku pelatihan multi-bab, diagram riset Fishbone, hingga slide presentasi rapi. (Mulai Rp 50rb, 1-3 hari kerja)
 
 ## Studi Kasus Portofolio Pilihan AKV
 - [Bumper Korporat PT Smelting x PT Kussan](https://karyavisual.arahin.biz.id/portofolio/bumper-korporat-pt-smelting-x-pt-kussan): Paket video bumper dan holding screen langsung lolos uji tayang operator LED 16:9 tanpa perlu penyesuaian ulang rasio serta selesai sebelum gladi bersih acara.
@@ -38,7 +38,7 @@
 - [Panduan Persiapan Materi Sebelum Membuat Website UMKM atau Portofolio](https://karyavisual.arahin.biz.id/panduan/persiapan-buat-website-landing-page-umkm): Ingin proyek website selesai tepat waktu 3-7 hari tanpa bolak-balik revisi? Siapkan 4 materi kunci ini sebelum diskusi brief dengan tim desain dan developer.
 
 ## Paket Harga Transparan
-- Starter (Mulai Rp 50rb / per proyek): Untuk pesanan satuan seperti poster, CV ATS, slide presentasi, atau portofolio ringkas.
+- Starter (Mulai Rp 50rb / per proyek): Untuk pesanan satuan seperti poster, dokumen, slide presentasi, atau portofolio ringkas.
 - UMKM & Kreator (Mulai Rp 250rb / per paket): Untuk bisnis, panitia acara kampus, dan konten rutin yang butuh tampilan seragam.
 - Brand & Website (Mulai Rp 500rb / per proyek): Paket identitas brand lengkap beserta landing page atau website portofolio siap online.
 

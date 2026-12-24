@@ -64,7 +64,7 @@ const strings = {
   id: {
     // SEO
     'seo.title': 'Jasa Desain Grafis, Bumper Video & Website | AKV Visual',
-    'seo.description': 'Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, CV ATS, dan website mulai Rp 30rb. Cek 33+ portofolio.',
+    'seo.description': 'Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, dokumen, dan website mulai Rp 30rb. Cek 33+ portofolio.',
 
     // Navbar
     'nav.startProject': 'Mulai Proyek',
@@ -86,7 +86,7 @@ const strings = {
     'hero.eyebrow': 'Studio Kreatif · Est 2023',
     'hero.headline1': 'Arahkan Konten,',
     'hero.headline2': 'Urus Visual.',
-    'hero.desc': 'AKV mengerjakan desain grafis, bumper acara, editing video, CV, dokumen, dan website dari brief awal sampai file siap pakai.',
+    'hero.desc': 'AKV mengerjakan desain grafis, bumper acara, editing video, dokumen, dan website dari brief awal sampai file siap pakai.',
     'hero.cta1': 'Mulai Proyek',
     'hero.cta2': 'Lihat Paket Harga',
     'hero.trust': ['Diskusi brief gratis', 'Revisi jelas', 'Harga di awal'],
@@ -95,7 +95,7 @@ const strings = {
     'hero.card2.title': 'Bumper, Video & AI',
     'hero.card2.desc': 'Bumper acara, reels & animasi',
     'hero.card3.title': 'Dokumen, Web & UI',
-    'hero.card3.desc': 'Laporan CSR, riset, CV & website',
+    'hero.card3.desc': 'Laporan CSR, riset & website',
     'hero.serviceCount': '8+ layanan kreatif siap dipesan',
     'hero.viewPortfolio': 'Lihat Portofolio',
     'hero.paletteLabel': 'Palet warna',
@@ -124,7 +124,7 @@ const strings = {
     'services.items': [
       { icon: 'palette', title: 'Desain Grafis & Peta 3D', desc: 'Poster edukasi, infografis, kemasan dieline, banner event, hingga peta ilustrasi 3D.', price: 'Mulai Rp 35rb', duration: '1-2 hari' },
       { icon: 'video', title: 'Bumper & Editing Video', desc: 'Bumper acara korporat, seminar kampus, reels produk 9:16, dan video profil siap tayang.', price: 'Mulai Rp 75rb', duration: '1-3 hari' },
-      { icon: 'file', title: 'Dokumen, Laporan & PPT', desc: 'Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, serta CV ATS & kreatif.', price: 'Mulai Rp 50rb', duration: '1-3 hari' },
+      { icon: 'file', title: 'Dokumen, Laporan & PPT', desc: 'Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, dan buku siap cetak.', price: 'Mulai Rp 50rb', duration: '1-3 hari' },
       { icon: 'globe', title: 'Website & UI/UX Sistem', desc: 'Landing page bisnis, website portofolio, hingga desain UI dashboard & sistem kasir.', price: 'Mulai Rp 350rb', duration: '3-7 hari' },
       { icon: 'badge', title: 'Branding dan Logo', desc: 'Logo utama, palet warna, dan panduan pemakaian agar brand konsisten di cetak maupun digital.', price: 'Mulai Rp 150rb', duration: '3-5 hari' },
       { icon: 'film', title: 'Animasi AI & Motion', desc: 'Animasi cerita edukasi 3D dan motion graphic untuk pembuka acara atau intro brand.', price: 'Mulai Rp 120rb', duration: '2-4 hari' },
@@ -335,7 +335,7 @@ const strings = {
   en: {
     // SEO
     'seo.title': 'Graphic Design, Event Bumper Video & Web Studio | AKV',
-    'seo.description': 'AKV (Arah Karya Visual) creative studio: graphic design, event bumpers, video editing, ATS CVs, and websites from IDR 30k. Browse 33+ deliverables.',
+    'seo.description': 'AKV (Arah Karya Visual) creative studio: graphic design, event bumpers, video editing, documents, and websites from IDR 30k. Browse 33+ deliverables.',
 
     // Navbar
     'nav.startProject': 'Start Project',
@@ -357,7 +357,7 @@ const strings = {
     'hero.eyebrow': 'Creative Studio · Est 2023',
     'hero.headline1': 'Direct Your Content,',
     'hero.headline2': 'We Handle the Visuals.',
-    'hero.desc': 'AKV handles graphic design, event bumpers, video editing, CVs, documents, and websites from initial brief to ready-to-use files.',
+    'hero.desc': 'AKV handles graphic design, event bumpers, video editing, documents, and websites from initial brief to ready-to-use files.',
     'hero.cta1': 'Start Project',
     'hero.cta2': 'See Pricing',
     'hero.trust': ['Free brief chat', 'Clear revisions', 'Upfront pricing'],
@@ -366,7 +366,7 @@ const strings = {
     'hero.card2.title': 'Bumpers, Video & AI',
     'hero.card2.desc': 'Event bumpers, reels & animation',
     'hero.card3.title': 'Docs, Web & UI',
-    'hero.card3.desc': 'CSR decks, papers, CVs & sites',
+    'hero.card3.desc': 'CSR decks, papers & sites',
     'hero.serviceCount': '8+ creative services ready to book',
     'hero.viewPortfolio': 'View Portfolio',
     'hero.paletteLabel': 'Color palette',
@@ -395,7 +395,7 @@ const strings = {
     'services.items': [
       { icon: 'palette', title: 'Graphic Design & 3D Maps', desc: 'Educational posters, infographics, packaging dielines, event banners, and 3D isometric maps.', price: 'From IDR 35k', duration: '1-2 days' },
       { icon: 'video', title: 'Event Bumper & Video Editing', desc: 'Corporate stage bumpers, campus seminars, 9:16 product reels, and broadcast-ready edits.', price: 'From IDR 30k', duration: '1-3 days' },
-      { icon: 'file', title: 'Documents, Reports & Decks', desc: 'CSR proposal layouts, IMRAD research papers, presentation decks, and ATS/creative CVs.', price: 'From IDR 50k', duration: '1-3 days' },
+      { icon: 'file', title: 'Documents, Reports & Decks', desc: 'CSR proposal layouts, IMRAD research papers, presentation decks, and print-ready books.', price: 'From IDR 50k', duration: '1-3 days' },
       { icon: 'globe', title: 'Websites & UI/UX Systems', desc: 'Business landing pages, portfolio sites, and POS or multi-role dashboard interfaces.', price: 'From IDR 350k', duration: '3-7 days' },
       { icon: 'badge', title: 'Branding & Logo', desc: 'Primary logo, color palette, and practical usage guide for print and digital channels.', price: 'From IDR 150k', duration: '3-5 days' },
       { icon: 'film', title: 'AI Animation & Motion', desc: '3D educational story animations and motion graphics for stage openers or brand intros.', price: 'From IDR 120k', duration: '2-4 days' },
@@ -417,11 +417,11 @@ const strings = {
         badge: 'Students & Personal',
         price: 'From IDR 50k',
         unit: 'per project',
-        desc: 'For single deliverables like a poster, ATS CV, slide deck, or compact portfolio.',
+        desc: 'For single deliverables like a poster, document, slide deck, or compact portfolio.',
         featured: false,
         ctaLabel: 'Order Starter',
         features: [
-          'Pick one: Poster/Graphic, ATS CV, Document/Deck, or compact portfolio',
+          'Pick one: Poster/Graphic, Document/Deck, or compact portfolio',
           'Turnaround 1-3 business days',
           '2x free minor revisions',
           'High-resolution files ready to use (PNG, PDF, WebP, or MP4)',
@@ -631,7 +631,7 @@ const strings = {
       },
       {
         question: 'How long does delivery usually take?',
-        answer: 'Single graphics, CVs, and short video edits usually take 1-3 business days. Branding and content bundles take 3-5 business days, while websites take 3-10 business days depending on scope.',
+        answer: 'Single graphics, documents, and short video edits usually take 1-3 business days. Branding and content bundles take 3-5 business days, while websites take 3-10 business days depending on scope.',
       },
       {
         question: 'What file formats will I receive?',

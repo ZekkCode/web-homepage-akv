@@ -540,7 +540,7 @@ function buildPosterHtml({
         </span>
         <span>@akuvisual.id</span>
       </div>
-      <div class="footer-url">akv.zakariamp.id</div>
+      <div class="footer-url">karyavisual.arahin.biz.id</div>
     </div>
   </div>
 </body>
@@ -551,21 +551,21 @@ const POSTERS = [
   {
     outFile: 'promo-bumper.webp',
     html: buildPosterHtml({
-      line1Prefix: 'YUK! Amanin',
-      line1Accent: 'PROMONYA',
+      line1Prefix: 'YUK! Pesan',
+      line1Accent: 'SEKARANG',
       line2: 'BUMPER ACARA!!',
       pegiUri: pegiMegaphoneUri,
       pegiClass: 'pegi-bumper',
       previewUri: sampleBumperUri,
       previewLabel: 'Sampel Bumper 16:9 LED',
       previewOrientation: 'landscape',
-      badges: ['16:9 STAGE LED', 'REVISI RAPI', '1-2 HARI'],
+      badges: ['16:9 STAGE LED', '1X REVISI', '1-3 HARI'],
       pricePrefix: 'Mulai dari',
-      priceValue: '30K!',
-      priceNote: '*S&K Berlaku · Fast Response',
+      priceValue: '50K!',
+      priceNote: 'Basic · Medium · Premium',
       copyText:
         'Bumper panggung, seminar kampus, dan acara korporat siap putar di layar LED Full HD.',
-      ctaHint: 'Klaim Promo via WA',
+      ctaHint: 'Pilih Paket di Form Order',
       bgVariant: 'bumper',
     }),
   },

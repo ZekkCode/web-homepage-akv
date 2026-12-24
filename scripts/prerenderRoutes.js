@@ -120,7 +120,7 @@ function buildHomeShell() {
   <section style="max-width:1160px;margin:0 auto;padding:56px 20px 48px;display:grid;gap:24px;align-items:center">
     <p style="display:inline-block;width:fit-content;padding:4px 14px;border-radius:999px;background:#DCEBFF;color:#0B5CFF;font-size:12px;font-weight:700">Studio Kreatif · Est 2023</p>
     <h1 style="font-size:40px;line-height:1.08;font-weight:800;margin:0">Arahkan Konten, <span style="color:#0B5CFF">Urus Visual.</span></h1>
-    <p style="max-width:520px;font-size:16px;line-height:1.6;color:#12275E;margin:0">AKV mengerjakan desain grafis, bumper acara, editing video, CV, dokumen, dan website dari brief awal sampai file siap pakai.</p>
+    <p style="max-width:520px;font-size:16px;line-height:1.6;color:#12275E;margin:0">AKV mengerjakan desain grafis, bumper acara, editing video, dokumen, dan website dari brief awal sampai file siap pakai.</p>
     <img src="/assets/pegi-present-sm.webp" srcset="/assets/pegi-present-sm.webp 480w, /assets/pegi-present.webp 900w" sizes="(max-width: 640px) 225px, 235px" alt="Pegi, maskot AKV, mempresentasikan layanan AKV" width="480" height="901" fetchpriority="high" style="width:225px;height:auto" />
     <div style="display:flex;flex-wrap:wrap;gap:12px">
       <a href="/order-bumper" style="background:#0B5CFF;color:#fff;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">Form Order Bumper</a>
@@ -171,7 +171,7 @@ function buildUniversalOrderShell() {
   ).join('')
   return `<main style="max-width:780px;margin:0 auto;padding:40px 20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0D1B3D">
   <h1>Form Order Semua Layanan Kreatif AKV</h1>
-  <p>Pilih 1 dari 6 layanan AKV (Bumper Acara, Editing Video &amp; Reels, Desain Grafis, Logo &amp; Branding, CV ATS &amp; Dokumen, atau Website &amp; UI/UX), isi brief singkat, dan langsung dapatkan Kode Orderan AKV untuk lacak progres serta Invoice PDF A4.</p>
+  <p>Pilih 1 dari 6 layanan AKV (Bumper Acara, Editing Video &amp; Reels, Desain Grafis, Logo &amp; Branding, Dokumen &amp; PPT, atau Website &amp; UI/UX), isi brief singkat, dan langsung dapatkan Kode Orderan AKV untuk lacak progres serta Invoice PDF A4.</p>
   <ul>${list}</ul>
   <p><a href="/lacak-order">Lacak Status Order</a> · <a href="/portofolio">Lihat Portofolio AKV</a> · <a href="/">Kembali ke Beranda</a></p>
 </main>`
@@ -718,7 +718,7 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
       file: 'order.html',
       title: 'Form Order Semua Layanan Kreatif AKV (6 Layanan) | AKV',
       description:
-        'Pesan jasa desain grafis, bumper acara, editing video Reels, logo branding, CV ATS, dokumen, atau website AKV lewat 1 formulir brief online dengan kode lacak otomatis.',
+        'Pesan jasa desain grafis, bumper acara, editing video Reels, logo branding, dokumen, atau website AKV lewat 1 formulir brief online dengan kode lacak otomatis.',
       canonical: `${cleanBase}/order`,
       jsonLd: makeSimpleWebPageLd(
         '/order',
@@ -757,7 +757,7 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
       file: 'syarat-ketentuan.html',
       title: 'Syarat & Ketentuan Order | AKV - Arah Karya Visual',
       description:
-        'Syarat dan ketentuan pemesanan layanan desain grafis, bumper acara, branding, CV ATS, portofolio, website, dan video di AKV (Arah Karya Visual).',
+        'Syarat dan ketentuan pemesanan layanan desain grafis, bumper acara, branding, dokumen, portofolio, website, dan video di AKV (Arah Karya Visual).',
       canonical: `${cleanBase}/syarat-ketentuan`,
       jsonLd: makeSimpleWebPageLd(
         '/syarat-ketentuan',

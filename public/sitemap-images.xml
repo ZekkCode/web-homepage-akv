@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://karyavisual.arahin.biz.id/</loc>
-    <lastmod>2026-12-24T12:46:26.500Z</lastmod>
+    <lastmod>2026-12-24T13:32:45.542Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -34,7 +34,7 @@
     <image:image>
       <image:loc>https://karyavisual.arahin.biz.id/assets/pegi-megaphone.webp</image:loc>
       <image:title>Pegi Megafon - Mulai Proyek Kreatif Bersama AKV</image:title>
-      <image:caption>Pegi mengajak kolaborasi proyek desain, bumper video, CV, portofolio, dan website di AKV</image:caption>
+      <image:caption>Pegi mengajak kolaborasi proyek desain, bumper video, dokumen, dan website di AKV</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://karyavisual.arahin.biz.id/assets/promo-bumper.webp</image:loc>
@@ -109,7 +109,7 @@
   </url>
   <url>
     <loc>https://karyavisual.arahin.biz.id/portofolio</loc>
-    <lastmod>2026-12-24T12:46:26.500Z</lastmod>
+    <lastmod>2026-12-24T13:32:45.542Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -280,7 +280,7 @@
   </url>
   <url>
     <loc>https://karyavisual.arahin.biz.id/layanan/jasa-desain-bumper-acara</loc>
-    <lastmod>2026-12-24T12:46:26.500Z</lastmod>
+    <lastmod>2026-12-24T13:32:45.542Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -316,7 +316,7 @@
   </url>
   <url>
     <loc>https://karyavisual.arahin.biz.id/layanan/jasa-editing-video-reels</loc>
-    <lastmod>2026-12-24T12:46:26.500Z</lastmod>
+    <lastmod>2026-12-24T13:32:45.542Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -352,7 +352,7 @@
   </url>
   <url>
     <loc>https://karyavisual.arahin.biz.id/layanan/jasa-desain-grafis-poster</loc>
-    <lastmod>2026-12-24T12:46:26.500Z</lastmod>
+    <lastmod>2026-12-24T13:32:45.542Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -388,7 +388,7 @@
   </url>
   <url>
     <loc>https://karyavisual.arahin.biz.id/layanan/jasa-logo-branding</loc>
-    <lastmod>2026-12-24T12:46:26.500Z</lastmod>
+    <lastmod>2026-12-24T13:32:45.542Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -409,7 +409,7 @@
   </url>
   <url>
     <loc>https://karyavisual.arahin.biz.id/layanan/jasa-website-ui-ux</loc>
-    <lastmod>2026-12-24T12:46:26.500Z</lastmod>
+    <lastmod>2026-12-24T13:32:45.542Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -435,7 +435,7 @@
   </url>
   <url>
     <loc>https://karyavisual.arahin.biz.id/layanan/jasa-cv-ats-dokumen-ppt</loc>
-    <lastmod>2026-12-24T12:46:26.500Z</lastmod>
+    <lastmod>2026-12-24T13:32:45.542Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -454,11 +454,6 @@
       <image:caption>Dek presentasi 16:9 bertema sosiologi kelembagaan dan kebudayaan dengan hierarki judul kontras, poin terstruktur, dan komposisi slide ringkas. (Arah Karya Visual)</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://karyavisual.arahin.biz.id/assets/portfolio/cv-ats-profesional.webp</image:loc>
-      <image:title>Portofolio CV Standar ATS Rapi Profesional - AKV</image:title>
-      <image:caption>Penyusunan CV satu kolom ramah mesin seleksi ATS dengan penataan riwayat pengalaman kerja, keahlian teknis, dan poin capaian yang terukur. (Arah Karya Visual)</image:caption>
-    </image:image>
-    <image:image>
       <image:loc>https://karyavisual.arahin.biz.id/assets/portfolio/dokumen-buku-lkmm.webp</image:loc>
       <image:title>Portofolio Rancangan Buku Referensi 10 Bab LKMM FK UWKS - AKV</image:title>
       <image:caption>Penyusunan naskah dan tata letak buku referensi pelatihan kepemimpinan mahasiswa kedokteran terdiri dari 10 bab terstruktur lengkap dengan peta subbab. (Arah Karya Visual)</image:caption>
@@ -467,6 +462,11 @@
       <image:loc>https://karyavisual.arahin.biz.id/assets/portfolio/dokumen-fishbone-metpen.webp</image:loc>
       <image:title>Portofolio Diagram Peta Jalan Fishbone Analisis Sentimen - AKV</image:title>
       <image:caption>Peta diagram tulang ikan (Ishikawa) yang memetakan enam klaster studi terdahulu untuk penelitian klasifikasi ulasan berbasis Naive Bayes dan TF-IDF. (Arah Karya Visual)</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://karyavisual.arahin.biz.id/assets/portfolio/dokumen-fishbone-sentimen.webp</image:loc>
+      <image:title>Portofolio Roadmap Diagram Fishbone &amp; Klaster Riset - AKV</image:title>
+      <image:caption>Visualisasi diagram Fishbone sistematis untuk memetakan gap penelitian, representasi fitur, dan daftar perbandingan evaluasi model riset. (Arah Karya Visual)</image:caption>
     </image:image>
   </url>
 </urlset>

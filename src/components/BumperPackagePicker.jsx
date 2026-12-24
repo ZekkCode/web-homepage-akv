@@ -4,6 +4,7 @@ import {
   BUMPER_PACKAGES,
   BUMPER_TERMS_EN,
   BUMPER_TERMS_ID,
+  bumperPaymentText,
   formatPackagePrice,
 } from '../data/bumperPackages.js'
 
@@ -50,6 +51,7 @@ export function BumperPackagePicker({ form, onChange, isEn, error, firstInputRef
                 <span className="mt-1 text-sm font-extrabold tabular-nums text-akv-blue">
                   {formatPackagePrice(pkg, isEn)}
                 </span>
+                <span className="mt-0.5 text-xs font-bold text-akv-navy/70">{bumperPaymentText(pkg.key, isEn)}</span>
                 <ul className="mt-3 flex-1 space-y-1.5">
                   {(isEn ? pkg.pointsEn : pkg.pointsId).map((point) => (
                     <li key={point} className="flex items-start gap-1.5 text-xs leading-relaxed text-akv-navy/80">

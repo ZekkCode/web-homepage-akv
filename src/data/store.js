@@ -190,8 +190,18 @@ function normalizePackages(items) {
   }))
 }
 
+/** Popup bumper 30K bawaan yang masih tersimpan di CMS diganti ke versi 50K. Teks buatan admin tidak disentuh. */
+function isLegacyBumperPromo(p) {
+  return String(p?.title_id ?? p?.titleId ?? '').trim() === 'Promo Jasa Desain Bumper Acara Mulai 30K'
+}
+
 function normalizePromoPopups(items) {
   return items
+    .map((p) =>
+      isLegacyBumperPromo(p)
+        ? { ...defaultPromoPopups[0], id: p.id, sort_order: p.sort_order, interval_minutes: p.interval_minutes, published: p.published }
+        : p
+    )
     .map((p, idx) => {
       const fallback = defaultPromoPopups[idx] || defaultPromoPopups[0]
       const intervalNum = Number(p.interval_minutes ?? p.intervalMinutes ?? fallback?.interval_minutes ?? 5)
@@ -770,9 +780,11 @@ function normalizeWaNumber(raw = '') {
   return digits
 }
 
-/** Link WhatsApp admin penerima order bumper (Lia). */
-export const orderWaLink = (text = '') =>
-  `https://wa.me/${normalizeWaNumber(orderAdmin.whatsapp || cache.contact.whatsapp)}?text=${encodeURIComponent(text)}`
+/** Link WhatsApp per layanan: order bumper ke `orderAdmin` bila diisi, selain itu ke kontak utama. */
+export const orderWaLink = (text = '', serviceKey = 'bumper') =>
+  `https://wa.me/${normalizeWaNumber(
+    (serviceKey === 'bumper' && orderAdmin.whatsapp) || cache.contact.whatsapp
+  )}?text=${encodeURIComponent(text)}`
 
 /** Link WhatsApp berdasarkan kontak terkini. */
 export const waLink = (text = 'Halo AKV! Saya ingin mulai project.') =>

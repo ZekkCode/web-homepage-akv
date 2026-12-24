@@ -4,9 +4,11 @@ import fs from 'node:fs'
 
 import {
   BUMPER_PACKAGES,
+  bumperPaymentText,
   describeBumperOrder,
   estimateBumperPrice,
   getBumperPackage,
+  isBasicBumperOrder,
 } from '../src/data/bumperPackages.js'
 
 test('bumper packages: price ranges match the published price list', () => {
@@ -51,5 +53,23 @@ test('bumper order description keeps type, package, and add-ons within the API l
       addon_voice_over: true,
     })
     assert.ok(text.endsWith('+ Express + Voice Over'), `Add-ons cut off for ${quoted}`)
+  }
+})
+
+test('bumper payment rule: Basic is paid in full, Medium and Premium use a 50% deposit', () => {
+  assert.equal(bumperPaymentText('basic'), 'Lunas di awal')
+  assert.equal(bumperPaymentText('medium'), 'DP 50% di awal')
+  assert.equal(bumperPaymentText('premium'), 'DP 50% di awal')
+  const describe = (bumper_package) =>
+    describeBumperOrder({ bumper_type: 'Opening Bumper Acara', bumper_package, addon_express: true })
+  assert.equal(isBasicBumperOrder({ bumper_type: describe('basic') }), true)
+  assert.equal(isBasicBumperOrder({ bumper_type: describe('medium') }), false)
+  assert.equal(isBasicBumperOrder(null), false)
+})
+
+test('unverified claims stay out of public copy', () => {
+  const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8')
+  for (const rel of ['src/components/About.jsx', 'src/pages/PortfolioPage.jsx', 'scripts/sitemapGenerator.js']) {
+    assert.doesNotMatch(read(rel), /1\.000\+/, `Unverified project count in ${rel}`)
   }
 })

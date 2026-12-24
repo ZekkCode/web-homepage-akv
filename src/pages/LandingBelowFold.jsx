@@ -11,6 +11,7 @@ import WhyAkv from '../components/WhyAkv.jsx'
 import Testimonials from '../components/Testimonials.jsx'
 import Faq from '../components/Faq.jsx'
 import CtaSection from '../components/CtaSection.jsx'
+import { showTestimonials } from '../data/site.js'
 
 export default function LandingBelowFold({ onModalChange }) {
   // Lenis smooth scroll + GSAP ScrollTrigger sync (desktop only)
@@ -38,7 +39,7 @@ export default function LandingBelowFold({ onModalChange }) {
       <Portfolio onModalChange={onModalChange} />
       <Process />
       <WhyAkv />
-      <Testimonials />
+      {showTestimonials && <Testimonials />}
       <Faq />
       <CtaSection />
     </>

@@ -5,7 +5,7 @@ import TurnstileWidget, { isTurnstileClientEnabled } from '../components/Turnsti
 import { useLocale, setLocale } from '../data/i18n.js'
 import { useContent, orderWaLink, waLink } from '../data/store.js'
 import { orderAdmin } from '../data/site.js'
-import { describeBumperOrder, estimateBumperPrice, getBumperPackage } from '../data/bumperPackages.js'
+import { bumperPaymentText, describeBumperOrder, estimateBumperPrice, getBumperPackage } from '../data/bumperPackages.js'
 import { BumperPackagePicker, BumperTerms } from '../components/BumperPackagePicker.jsx'
 import {
   ORDER_SERVICES,
@@ -253,8 +253,8 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
         ? 'Submit your event bumper design brief, reference links, storyboard flow, and questions to receive a trackable AKV order code.'
         : 'Isi formulir brief khusus jasa desain bumper acara paket Basic, Medium, dan Premium mulai Rp 50rb, kirim link referensi dan aset Google Drive, serta dapatkan kode lacak order.'
       : isEn
-        ? 'Submit one structured brief for AKV event bumpers, video reels, graphic design, logos, ATS CVs, documents, or websites and receive an instant tracking code.'
-        : 'Isi 1 formulir brief online untuk pesan bumper acara, editing video, desain grafis, logo, CV ATS, dokumen, atau website AKV dan langsung dapat kode lacak order.',
+        ? 'Submit one structured brief for AKV event bumpers, video reels, graphic design, logos, documents, or websites and receive an instant tracking code.'
+        : 'Isi 1 formulir brief online untuk pesan bumper acara, editing video, desain grafis, logo, dokumen, atau website AKV dan langsung dapat kode lacak order.',
     canonical: isEn ? `${siteUrl}${canonicalPath}?locale=en` : `${siteUrl}${canonicalPath}`,
     alternates: { id: `${siteUrl}${canonicalPath}`, en: `${siteUrl}${canonicalPath}?locale=en` },
     locale,
@@ -517,6 +517,7 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
         service_type: activeService.key,
         bumper_type: isBumper ? describeBumperOrder(form) : form.bumper_type,
         price_estimate: priceEstimate,
+        payment_text: isBumper ? bumperPaymentText(form.bumper_package, isEn) : '',
         screen_ratio: mergedRatio,
         duration: mergedDuration,
         _started_at: formStartedAtRef.current,
@@ -742,8 +743,8 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                     ? 'Tap the WhatsApp button below so your complete brief, references, and Drive asset link go straight to the AKV team.'
                     : 'Klik tombol WhatsApp di bawah ini agar seluruh detail brief, link referensi, dan folder Drive aset langsung masuk ke chat admin AKV.'
                   : isEn
-                    ? 'Send the prefilled confirmation message on WhatsApp below so our team can confirm your final quote, slot availability, and 50% DP details.'
-                    : 'Klik tombol WhatsApp di bawah untuk mengirim kode order ke admin AKV agar kami langsung kirim estimasi final, kepastian slot, dan info DP 50%.'}
+                    ? 'Send the prefilled confirmation message on WhatsApp below so our team can confirm your final quote, slot availability, and payment details.'
+                    : 'Klik tombol WhatsApp di bawah untuk mengirim kode order ke admin AKV agar kami langsung kirim estimasi final, kepastian slot, dan info pembayaran.'}
               </div>
 
               {/* Compact Brief Summary */}
@@ -791,8 +792,8 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                   <Icon name="whatsapp" size={17} />
                   {createdService.key === 'bumper'
                     ? isEn
-                      ? `Send Order to ${orderAdmin.name} on WA`
-                      : `Kirim Order ke WA ${orderAdmin.name}`
+                      ? `Send Order to ${orderAdmin.name || 'AKV'} on WA`
+                      : `Kirim Order ke WA ${orderAdmin.name || 'AKV'}`
                     : isEn
                       ? 'Send Brief & Confirm on WA'
                       : 'Kirim Brief & Konfirmasi via WA'}
@@ -843,10 +844,10 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
               <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-akv-navy/80">
                 {isEn
                   ? isBumperSeo && isBumper
-                    ? `Choose a package, fill in the brief, then send it to ${orderAdmin.name} on WhatsApp. The final price and payment are confirmed there.`
+                    ? `Choose a package, fill in the brief, then send it to ${orderAdmin.name || 'AKV'} on WhatsApp. The final price and payment are confirmed there.`
                     : 'Pick your service below and fill in 4 required fields (*) to get an instant AKV order code. Final quote and 50% DP are confirmed transparently on WhatsApp.'
                   : isBumperSeo && isBumper
-                    ? `Pilih paket, isi brief, lalu kirim ke WhatsApp ${orderAdmin.name}. Harga final dan pembayaran dikonfirmasi di sana.`
+                    ? `Pilih paket, isi brief, lalu kirim ke WhatsApp ${orderAdmin.name || 'AKV'}. Harga final dan pembayaran dikonfirmasi di sana.`
                     : 'Pilih kategori layanan di bawah dan lengkapi 4 kolom wajib (*) untuk langsung mendapat Kode Orderan AKV. Estimasi final dan DP 50% dikonfirmasi transparan lewat WhatsApp.'}
               </p>
 
@@ -920,7 +921,11 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                     {isEn ? 'Payment Flow' : 'Pembayaran'}
                   </dt>
                   <dd className="mt-1 text-sm font-extrabold text-akv-navy">
-                    {isEn ? 'Quoted via WA (50% DP)' : 'Konfirmasi WA (DP 50%)'}
+                    {isBumper
+                      ? bumperPaymentText(form.bumper_package, isEn)
+                      : isEn
+                        ? 'Quoted via WA (50% DP)'
+                        : 'Konfirmasi WA (DP 50%)'}
                   </dd>
                 </div>
                 <div>
@@ -1032,6 +1037,23 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                   onChange={(e) => patch('company_website', e.target.value)}
                 />
               </div>
+
+              {activeService.key === 'dokumen' && (
+                <p className="rounded-2xl bg-akv-light px-5 py-4 text-sm leading-relaxed text-akv-navy">
+                  {isEn
+                    ? 'Need a CV, cover letter, or LinkedIn profile? Order it at '
+                    : 'Butuh CV, surat lamaran, atau profil LinkedIn? Pesan di '}
+                  <a
+                    href="https://karier.arahin.biz.id"
+                    target="_blank"
+                    rel="noopener"
+                    className="font-extrabold text-akv-royal underline underline-offset-2 hover:text-akv-blue"
+                  >
+                    Arahin Karier
+                  </a>
+                  .
+                </p>
+              )}
 
               {isBumper && (
                 <BumperPackagePicker
@@ -1462,8 +1484,8 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                   )}
                   <p className="mt-0.5 text-xs text-akv-navy/65">
                     {isEn
-                      ? 'No payment is charged here. Final quote & DP confirmation happen via WhatsApp.'
-                      : 'Belum ada pembayaran di form ini. Estimasi final & konfirmasi DP dilanjutkan via WhatsApp.'}
+                      ? 'No payment is charged here. Final quote and payment are confirmed on WhatsApp.'
+                      : 'Belum ada pembayaran di form ini. Harga final dan pembayaran dikonfirmasi di WhatsApp.'}
                   </p>
                 </div>
                 <button
