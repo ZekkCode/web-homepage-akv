@@ -5,14 +5,6 @@ import { SERVICE_PAGES } from '../src/data/servicePages.js'
 import { defaultArticles } from '../src/data/articles.js'
 import { FLAGSHIP_CASE_STUDIES, getPortfolioSlug } from '../src/data/caseStudies.js'
 
-export function getLastModISO() {
-  return new Date().toISOString()
-}
-
-export function getTodayDate() {
-  return new Date().toISOString().split('T')[0]
-}
-
 function xmlEscape(str = '') {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -28,28 +20,25 @@ function xmlEscape(str = '') {
  */
 export function generateSitemapIndex(baseUrl = 'https://karyavisual.arahin.biz.id') {
   const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
-  const lastmod = getLastModISO()
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>${xmlEscape(`${cleanBase}/sitemap-main.xml`)}</loc>
-    <lastmod>${lastmod}</lastmod>
   </sitemap>
   <sitemap>
     <loc>${xmlEscape(`${cleanBase}/sitemap-images.xml`)}</loc>
-    <lastmod>${lastmod}</lastmod>
   </sitemap>
 </sitemapindex>`
 }
 
 /**
+ * Tanggal lastmod hanya ditulis untuk artikel, karena hanya artikel yang punya tanggal perubahan asli.
  * Sitemap halaman kanonik berbahasa Indonesia (tanpa #fragment). Versi ?locale=en tidak didaftarkan
  * karena HTML awalnya sama persis dengan versi Indonesia. Mencakup seluruh halaman publik termasuk 6 halaman layanan komersial (/layanan/:slug).
  */
 export function generateMainSitemap(baseUrl = 'https://karyavisual.arahin.biz.id') {
   const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
-  const lastmod = getLastModISO()
 
   const pages = [
     { path: '/', priority: '1.0', changefreq: 'weekly' },
@@ -71,6 +60,7 @@ export function generateMainSitemap(baseUrl = 'https://karyavisual.arahin.biz.id
       .filter((a) => a.published !== false)
       .map((art) => ({
         path: `/panduan/${art.slug}`,
+        lastmod: art.updated_at || art.published_at,
         priority: '0.8',
         changefreq: 'monthly',
       })),
@@ -86,8 +76,7 @@ export function generateMainSitemap(baseUrl = 'https://karyavisual.arahin.biz.id
       const loc = page.path === '/' ? `${cleanBase}/` : `${cleanBase}${page.path}`
       return `  <url>
     <loc>${xmlEscape(loc)}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
+${page.lastmod ? `    <lastmod>${page.lastmod}</lastmod>\n` : ''}    <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
   </url>`
     })
@@ -119,7 +108,6 @@ function renderImagesXml(images) {
  */
 export function generateImagesSitemap(baseUrl = 'https://karyavisual.arahin.biz.id') {
   const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
-  const lastmod = getLastModISO()
 
   const validPortfolio = portfolioItems
     .filter((item) => item.image && item.image.startsWith('/assets/portfolio/'))
@@ -179,7 +167,6 @@ export function generateImagesSitemap(baseUrl = 'https://karyavisual.arahin.biz.
     if (imgs.length === 0) return ''
     return `  <url>
     <loc>${xmlEscape(`${cleanBase}/layanan/${svc.slug}`)}</loc>
-    <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
 ${renderImagesXml(imgs)}
@@ -193,14 +180,12 @@ ${renderImagesXml(imgs)}
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>${xmlEscape(`${cleanBase}/`)}</loc>
-    <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
 ${renderImagesXml(homeImages)}
   </url>
   <url>
     <loc>${xmlEscape(`${cleanBase}/portofolio`)}</loc>
-    <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
 ${renderImagesXml(validPortfolio)}
