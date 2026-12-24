@@ -6,7 +6,7 @@ const CONTENT = {
   id: {
     seoTitle: 'Syarat & Ketentuan Order | AKV - Arah Karya Visual',
     seoDesc:
-      'Syarat dan ketentuan pemesanan layanan desain grafis, branding, CV, portofolio, website, video, dan animasi AI di AKV (Arah Karya Visual).',
+      'Syarat dan ketentuan pemesanan layanan desain grafis, branding, dokumen, website, video, dan animasi AI di AKV (Arah Karya Visual).',
     eyebrow: 'Legal & Transparansi',
     title: 'Syarat & Ketentuan Order',
     subtitle:
@@ -25,6 +25,7 @@ const CONTENT = {
         bullets: [
           'Harga yang tertera pada halaman Layanan dan Paket bersifat estimasi awal ("Mulai dari") dan dapat menyesuaikan kompleksitas brief.',
           'Untuk proyek paket maupun custom, berlaku DP 50% di awal pengerjaan dan pelunasan 50% setelah pratinjau hasil final disetujui.',
+          'Paket bumper: Basic dibayar lunas di awal, sedangkan Medium dan Premium memakai DP 50%.',
           'Untuk pesanan satuan skala kecil, metode pembayaran dapat dilakukan lunas di awal atau sesuai kesepakatan tertulis saat konfirmasi brief.',
           'File master resolusi tinggi atau akses publikasi website diserahkan setelah pelunasan terkonfirmasi.',
         ],
@@ -64,6 +65,7 @@ const CONTENT = {
         paragraphs: [
           'Jika pembatalan dilakukan sebelum proses riset atau desain dimulai, pembayaran dapat didiskusikan untuk pengembalian atau dialihkan ke layanan lain.',
           'Jika pembatalan dilakukan setelah tahap konsep atau eksekusi visual berjalan, DP tidak dapat dikembalikan sebagai kompensasi waktu dan tenaga tim yang telah dialokasikan.',
+          'Khusus paket bumper Basic: uang kembali penuh bila dibatalkan sebelum pengerjaan dimulai, dan kembali 50% bila dibatalkan setelah dimulai.',
         ],
       },
     ],
@@ -71,7 +73,7 @@ const CONTENT = {
   en: {
     seoTitle: 'Terms of Order | AKV - Arah Karya Visual',
     seoDesc:
-      'Terms and conditions for ordering graphic design, branding, CV, portfolio, website, video editing, and AI animation services at AKV (Arah Karya Visual).',
+      'Terms and conditions for ordering graphic design, branding, documents, website, video editing, and AI animation services at AKV (Arah Karya Visual).',
     eyebrow: 'Legal & Transparency',
     title: 'Terms of Order',
     subtitle:
@@ -123,6 +125,7 @@ const CONTENT = {
         heading: 'Cancellation',
         paragraphs: [
           'Deposits are non-refundable once research, concepting, or visual execution has begun, as they cover allocated studio time and effort.',
+          'Basic bumper package: full refund if cancelled before work starts, 50% refund if cancelled after it starts.',
         ],
       },
     ],

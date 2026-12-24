@@ -3,7 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Icon from '../components/ui/Icon.jsx'
 import TurnstileWidget, { isTurnstileClientEnabled } from '../components/TurnstileWidget.jsx'
 import { useLocale, setLocale } from '../data/i18n.js'
-import { useContent, waLink } from '../data/store.js'
+import { orderWaLink, useContent } from '../data/store.js'
+import { isBasicBumperOrder } from '../data/bumperPackages.js'
 import { usePageSeo } from '../utils/seo.js'
 import {
   BUMPER_STAGES,
@@ -343,7 +344,7 @@ export default function InvoicePage() {
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               <a
-                href={waLink(waConfirmMessage)}
+                href={orderWaLink(waConfirmMessage, order ? orderService.key : '')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary !py-2.5 !text-sm"
@@ -743,7 +744,11 @@ export default function InvoicePage() {
                       {manualPayment.instructions}
                     </pre>
                     <p className="mt-3 text-xs text-akv-navy/65">
-                      {isEn
+                      {isBasicBumperOrder(order)
+                        ? isEn
+                          ? `Basic package: paid in full. Balance due: ${formatRupiah(balance)}.`
+                          : `Paket Basic: pembayaran lunas di awal. Sisa tagihan: ${formatRupiah(balance)}.`
+                        : isEn
                         ? `Suggested 50% DP: ${formatRupiah(Math.round(netTotal * 0.5))} · Remaining balance: ${formatRupiah(balance)}.`
                         : `Rekomendasi DP 50%: ${formatRupiah(Math.round(netTotal * 0.5))} · Sisa tagihan: ${formatRupiah(balance)}.`}
                     </p>
@@ -905,7 +910,7 @@ export default function InvoicePage() {
                 {isEn ? 'Back to Order Tracker' : 'Kembali ke Lacak Order'}
               </Link>
               <a
-                href={waLink(waConfirmMessage)}
+                href={orderWaLink(waConfirmMessage, order ? orderService.key : '')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary !py-2.5 !text-sm"

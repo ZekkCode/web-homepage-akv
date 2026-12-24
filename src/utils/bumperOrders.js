@@ -662,7 +662,7 @@ export async function createPublicBumperOrder(form) {
     buyer_questions: payload.p_buyer_questions,
     stage_step: 1,
     estimated_finish: '',
-    admin_notes: 'Brief diterima. Silakan lanjut kirim ringkasan brief & konfirmasi DP melalui tombol WhatsApp agar segera masuk antrean produksi.',
+    admin_notes: 'Brief diterima. Silakan lanjut kirim ringkasan brief & konfirmasi pembayaran melalui tombol WhatsApp agar segera masuk antrean produksi.',
     admin_reply: '',
     quote_amount: 0,
     voucher_code: '',
@@ -1401,7 +1401,7 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
 
   if (isEn) {
     return [
-      `Hi ${svc.key === 'bumper' ? orderAdmin.name : 'AKV'}! I just submitted a ${svc.labelEn} order brief.`,
+      `Hi ${(svc.key === 'bumper' && orderAdmin.name) || 'AKV'}! I just submitted a ${svc.labelEn} order brief.`,
       ``,
       `Order Code: ${order.order_code}`,
       `Service: ${svc.labelEn}`,
@@ -1412,6 +1412,7 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
       `Target Deadline: ${order.deadline_date || '-'}`,
       `Package / Type: ${order.bumper_type}`,
       rawBrief?.price_estimate ? `Estimate: ${rawBrief.price_estimate}` : null,
+      rawBrief?.payment_text ? `Payment: ${rawBrief.payment_text}` : null,
       `Format / Output: ${order.screen_ratio}`,
       `Duration / Scope: ${order.duration}`,
       `Visual Style: ${order.visual_style}`,
@@ -1430,7 +1431,7 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
   }
 
   return [
-    `Halo ${svc.key === 'bumper' ? `Kak ${orderAdmin.name}` : 'AKV'}! Saya baru saja mengisi Form Order ${svc.labelId}.`,
+    `Halo ${svc.key === 'bumper' && orderAdmin.name ? `Kak ${orderAdmin.name}` : 'AKV'}! Saya baru saja mengisi Form Order ${svc.labelId}.`,
     ``,
     `Kode Order: ${order.order_code}`,
     `Layanan: ${svc.labelId}`,
@@ -1441,6 +1442,7 @@ export function buildFullBriefPlainText(order, trackingUrl, rawBrief = null, isE
     `Deadline: ${order.deadline_date || '-'}`,
     `Jenis / Paket: ${order.bumper_type}`,
     rawBrief?.price_estimate ? `Estimasi: ${rawBrief.price_estimate}` : null,
+    rawBrief?.payment_text ? `Pembayaran: ${rawBrief.payment_text}` : null,
     `Format / Output: ${order.screen_ratio}`,
     `Durasi / Lingkup: ${order.duration}`,
     `Gaya Visual: ${order.visual_style}`,

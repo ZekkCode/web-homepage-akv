@@ -164,8 +164,10 @@ export default function GuideDetailPage() {
   }
 
   const catLabel = isEn ? ARTICLE_CATEGORY_EN[article.category] || article.category : article.category
+  const isExternalCta = /^https:\/\//.test(article.cta_route || '')
+  const CtaTag = isExternalCta ? 'a' : Link
   const ctaHref = article.cta_route
-    ? `${article.cta_route}${qSuffix}`
+    ? `${article.cta_route}${isExternalCta ? '' : qSuffix}`
     : relatedService
       ? `/layanan/${relatedService.slug}${qSuffix}`
       : `/order-bumper${qSuffix}`
@@ -216,15 +218,17 @@ export default function GuideDetailPage() {
             >
               {isEn ? 'All Guides' : 'Semua Panduan'}
             </Link>
-            <a
-              href={waLink(waMessage)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary hidden !min-h-[40px] !px-4 !py-2 !text-sm sm:inline-flex"
-            >
-              <Icon name="whatsapp" size={16} />
-              {isEn ? 'Consult via WA' : 'Konsultasi WA'}
-            </a>
+            {!isExternalCta && (
+              <a
+                href={waLink(waMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary hidden !min-h-[40px] !px-4 !py-2 !text-sm sm:inline-flex"
+              >
+                <Icon name="whatsapp" size={16} />
+                {isEn ? 'Consult via WA' : 'Konsultasi WA'}
+              </a>
+            )}
           </div>
         </div>
       </header>
@@ -413,22 +417,24 @@ export default function GuideDetailPage() {
               </p>
 
               <div className="mt-5 flex flex-col gap-2.5">
-                <Link
-                  to={ctaHref}
+                <CtaTag
+                  {...(isExternalCta ? { href: ctaHref, target: '_blank', rel: 'noopener' } : { to: ctaHref })}
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-akv-blue px-5 py-2.5 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-akv-navy"
                 >
                   <span>{ctaLabel}</span>
                   <Icon name="arrowRight" size={15} />
-                </Link>
-                <a
-                  href={waLink(waMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-white hover:text-akv-navy"
-                >
-                  <Icon name="whatsapp" size={16} />
-                  {isEn ? 'Discuss on WhatsApp' : 'Diskusi Brief via WA'}
-                </a>
+                </CtaTag>
+                {!isExternalCta && (
+                  <a
+                    href={waLink(waMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-white hover:text-akv-navy"
+                  >
+                    <Icon name="whatsapp" size={16} />
+                    {isEn ? 'Discuss on WhatsApp' : 'Diskusi Brief via WA'}
+                  </a>
+                )}
               </div>
             </div>
           </aside>

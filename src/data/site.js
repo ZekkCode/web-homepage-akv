@@ -15,13 +15,17 @@ export const contact = {
 }
 
 /**
- * Admin penerima order bumper lewat WhatsApp (Lia). Lia yang meneruskan ke editor bila perlu.
- * Kosongkan `whatsapp` untuk kembali memakai nomor kontak utama AKV.
+ * Admin penerima order bumper (form, lacak order, dan invoice).
+ * Sementara kosong: chat masuk ke nomor kontak utama AKV sampai Lia mengonfirmasi.
+ * Setelah Lia setuju, isi name: 'Lia' dan whatsapp: nomor WA kerjanya.
  */
 export const orderAdmin = {
-  name: 'Lia',
-  whatsapp: '083154965387',
+  name: '',
+  whatsapp: '',
 }
+
+/** Bukti sosial: tampilkan testimoni hanya bila ada chat asli dan izin klien. Data CMS tidak dihapus. */
+export const showTestimonials = false
 
 export const navLinks = [
   { label: 'Beranda', href: '#beranda' },
@@ -51,7 +55,7 @@ export const services = [
   {
     icon: 'file',
     title: 'Dokumen, Laporan & PPT',
-    desc: 'Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, serta CV ATS & kreatif.',
+    desc: 'Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, dan buku siap cetak.',
     price: 'Mulai Rp 50rb',
     duration: '1-3 hari',
   },
@@ -98,11 +102,11 @@ export const pricingPackages = [
     badge: 'Pelajar & Mahasiswa',
     price: 'Mulai Rp 50rb',
     unit: 'per proyek',
-    desc: 'Untuk pesanan satuan seperti poster, CV ATS, slide presentasi, atau portofolio ringkas.',
+    desc: 'Untuk pesanan satuan seperti poster, dokumen, slide presentasi, atau portofolio ringkas.',
     featured: false,
     ctaLabel: 'Pesan Paket Starter',
     features: [
-      'Pilih satu: Poster/Grafis, CV ATS, Dokumen/PPT, atau Portofolio ringkas',
+      'Pilih satu: Poster/Grafis, Dokumen/PPT, atau Portofolio ringkas',
       'Estimasi selesai 1-3 hari kerja',
       '2x revisi minor gratis',
       'File resolusi tinggi siap pakai (PNG, PDF, WebP, atau MP4)',
@@ -727,7 +731,7 @@ export const faqs = [
   {
     question: 'Bagaimana sistem pembayarannya, apakah bisa DP dulu?',
     answer:
-      'Bisa. Untuk proyek paket maupun custom, pengerjaan dimulai setelah DP 50% dan pelunasan dilakukan setelah pratinjau hasil final disetujui sebelum pengiriman file master. Untuk pesanan satuan skala kecil, pembayaran dilakukan sesuai kesepakatan di awal.',
+      'Bisa. Untuk proyek paket maupun custom, pengerjaan dimulai setelah DP 50% dan pelunasan dilakukan setelah pratinjau hasil final disetujui sebelum pengiriman file master. Khusus paket bumper Basic, pembayaran lunas di awal. Untuk pesanan satuan skala kecil lain, pembayaran dilakukan sesuai kesepakatan di awal.',
   },
   {
     question: 'Berapa kali revisi yang didapat di setiap proyek?',
@@ -737,7 +741,7 @@ export const faqs = [
   {
     question: 'Berapa lama estimasi waktu pengerjaan?',
     answer:
-      'Desain grafis satuan, CV, dan editing video pendek umumnya selesai dalam 1-3 hari kerja. Branding dan paket konten memerlukan 3-5 hari kerja, sedangkan website portofolio atau landing page UMKM sekitar 3-10 hari kerja tergantung kelengkapan materi.',
+      'Desain grafis satuan, dokumen, dan editing video pendek umumnya selesai dalam 1-3 hari kerja. Branding dan paket konten memerlukan 3-5 hari kerja, sedangkan website portofolio atau landing page UMKM sekitar 3-10 hari kerja tergantung kelengkapan materi.',
   },
   {
     question: 'Format file apa saja yang akan saya terima di akhir?',
@@ -767,15 +771,14 @@ export const teamMembers = [
 export const promoPopups = [
   {
     id: 1,
-    badge_id: 'Promo Desain Bumper',
-    badge_en: 'Event Bumper Promo',
-    title_id: 'Promo Jasa Desain Bumper Acara Mulai 30K',
-    title_en: 'Event Bumper Design Promo Starting From 30K',
-    cta_href:
-      'https://wa.me/62881081772005?text=Halo%20AKV!%20Saya%20mau%20klaim%20promo%20Jasa%20Desain%20Bumper%20Acara%20mulai%2030K.',
-    image_url: '/assets/promo-bumper.webp',
+    badge_id: 'Paket Bumper',
+    badge_en: 'Bumper Packages',
+    title_id: 'Paket Bumper Acara Mulai 50K',
+    title_en: 'Event Bumper Packages From 50K',
+    cta_href: '/order-bumper',
+    image_url: '/assets/promo-bumper.webp?v=50k',
     interval_minutes: 5,
-    open_in_new_tab: true,
+    open_in_new_tab: false,
     sort_order: 1,
     published: true,
   },

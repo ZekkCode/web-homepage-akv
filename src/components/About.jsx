@@ -91,7 +91,7 @@ export default function About() {
               </div>
             </Reveal>
 
-            {/* Credibility Strip (1.000+ Proyek Selesai Sejak 2023) */}
+            {/* Credibility Strip */}
             <Reveal delay={0.32}>
               <dl
                 data-testid="about-credibility-strip"
@@ -99,8 +99,8 @@ export default function About() {
               >
                 {[
                   {
-                    value: '1.000+',
-                    label: locale === 'en' ? 'Projects Delivered' : 'Proyek Selesai',
+                    value: '33+',
+                    label: locale === 'en' ? 'Portfolio Works' : 'Karya di Portofolio',
                   },
                   {
                     value: locale === 'en' ? 'Since 2023' : 'Sejak 2023',

@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import Icon from '../components/ui/Icon.jsx'
 import TurnstileWidget, { isTurnstileClientEnabled } from '../components/TurnstileWidget.jsx'
 import { useLocale, setLocale } from '../data/i18n.js'
-import { useContent, waLink } from '../data/store.js'
+import { orderWaLink, useContent } from '../data/store.js'
+import { isBasicBumperOrder } from '../data/bumperPackages.js'
 import { usePageSeo } from '../utils/seo.js'
 import {
   BUMPER_STAGES,
@@ -30,21 +31,35 @@ function formatDateTime(iso, isEn) {
   }
 }
 
+/** Paket Basic dibayar lunas, jadi kata DP/deposit di label tahap diganti. Label aslinya tetap dipakai ekspor spreadsheet. */
+function paymentWording(order, text) {
+  if (!isBasicBumperOrder(order)) return text
+  return String(text || '')
+    .replace(/Konfirmasi DP/g, 'Konfirmasi Pembayaran')
+    .replace(/konfirmasi DP/g, 'konfirmasi pembayaran')
+    .replace(/DP dikonfirmasi/g, 'pembayaran dikonfirmasi')
+    .replace(/Deposit &/g, 'Payment &')
+    .replace(/deposit confirmed/g, 'payment confirmed')
+}
+
 function getStageActionGuidance(order, currentStage, svc, isEn) {
   const step = Number(currentStage?.step) || 1
   const svcName = isEn ? svc.shortEn : svc.shortId
+  const isBasic = isBasicBumperOrder(order)
+  const payId = isBasic ? 'pembayaran lunas' : 'DP 50%'
+  const payEn = isBasic ? 'full payment' : '50% DP'
   if (step === 1) {
     return {
       title: isEn
-        ? 'Next step: Confirm quote & 50% DP to enter queue'
-        : 'Langkah berikutnya: Konfirmasi estimasi & DP 50% agar masuk antrean',
+        ? `Next step: Confirm quote & ${payEn} to enter queue`
+        : `Langkah berikutnya: Konfirmasi estimasi & ${payId} agar masuk antrean`,
       desc: isEn
         ? 'If you have not sent your order code on WhatsApp yet, tap the button below so our team can confirm the quote, finish date, and payment details.'
-        : 'Jika belum chat admin AKV, kirim kode ordermu lewat WhatsApp agar tim langsung konfirmasi estimasi biaya, jadwal selesai, dan info DP 50%.',
-      ctaLabel: isEn ? 'Confirm Quote & DP via WA' : 'Konfirmasi Estimasi & DP via WA',
+        : 'Jika belum chat admin AKV, kirim kode ordermu lewat WhatsApp agar tim langsung konfirmasi estimasi biaya, jadwal selesai, dan info pembayaran.',
+      ctaLabel: isEn ? 'Confirm Quote & Payment via WA' : 'Konfirmasi Harga & Pembayaran via WA',
       waText: isEn
-        ? `Hi AKV! I want to confirm the quote and 50% deposit for ${svcName} order ${order.order_code} (${order.event_name}).`
-        : `Halo AKV! Saya mau konfirmasi estimasi harga & DP 50% untuk order ${svcName} kode ${order.order_code} (${order.event_name}).`,
+        ? `Hi AKV! I want to confirm the quote and ${payEn} for ${svcName} order ${order.order_code} (${order.event_name}).`
+        : `Halo AKV! Saya mau konfirmasi estimasi harga & ${payId} untuk order ${svcName} kode ${order.order_code} (${order.event_name}).`,
       accent: 'bg-akv-light',
     }
   }
@@ -362,10 +377,11 @@ export default function TrackOrderPage() {
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                 <a
-                  href={waLink(
+                  href={orderWaLink(
                     isEn
-                      ? `Hi AKV! I want to check my bumper order status for code ${searchedCode}.`
-                      : `Halo AKV! Saya mau cek status order bumper dengan kode ${searchedCode}.`
+                      ? `Hi AKV! I want to check my order status for code ${searchedCode}.`
+                      : `Halo AKV! Saya mau cek status order dengan kode ${searchedCode}.`,
+                    ''
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -409,8 +425,8 @@ export default function TrackOrderPage() {
                       )}
                       <span className="rounded-full bg-akv-navy px-3 py-1 text-xs font-extrabold tabular-nums text-white">
                         {isEn
-                          ? `Stage ${currentStage.step}/6 · ${currentStage.labelEn}`
-                          : `Tahap ${currentStage.step}/6 · ${currentStage.labelId}`}
+                          ? `Stage ${currentStage.step}/6 · ${paymentWording(order, currentStage.labelEn)}`
+                          : `Tahap ${currentStage.step}/6 · ${paymentWording(order, currentStage.labelId)}`}
                       </span>
                       {order.has_invoice && payMeta && (
                         <span
@@ -457,10 +473,11 @@ export default function TrackOrderPage() {
                       {copiedLink ? (isEn ? 'Copied' : 'Disalin') : isEn ? 'Copy Link' : 'Salin Link'}
                     </button>
                     <a
-                      href={waLink(
+                      href={orderWaLink(
                         isEn
-                          ? `Hi AKV! I want to ask about bumper order progress for code ${order.order_code} (${order.event_name}).`
-                          : `Halo AKV! Saya mau menanyakan progres order bumper kode ${order.order_code} (${order.event_name}).`
+                          ? `Hi AKV! I want to ask about order progress for code ${order.order_code} (${order.event_name}).`
+                          : `Halo AKV! Saya mau menanyakan progres order kode ${order.order_code} (${order.event_name}).`,
+                          orderService.key
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -488,7 +505,7 @@ export default function TrackOrderPage() {
                     </p>
                     <p className="mt-1 text-sm font-extrabold tabular-nums text-akv-royal">
                       {order.estimated_finish ||
-                        (isEn ? 'Confirmed after DP' : 'Diinfo setelah konfirmasi DP')}
+                        (isEn ? 'Confirmed after payment' : 'Diinfo setelah konfirmasi pembayaran')}
                     </p>
                   </div>
                   <div className="rounded-2xl bg-akv-pale p-4">
@@ -541,7 +558,7 @@ export default function TrackOrderPage() {
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2.5">
                       <a
-                        href={waLink(stageAction.waText)}
+                        href={orderWaLink(stageAction.waText, orderService.key)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-primary !min-h-[42px] !px-5 !py-2 !text-sm"
@@ -570,7 +587,7 @@ export default function TrackOrderPage() {
                           {isEn ? 'Latest Team Note' : 'Catatan Progres Tim AKV'}
                         </p>
                         <p className="mt-1 text-sm leading-relaxed text-akv-navy/85">
-                          {order.admin_notes}
+                          {paymentWording(order, order.admin_notes)}
                         </p>
                       </div>
                     )}
@@ -626,7 +643,7 @@ export default function TrackOrderPage() {
                                 isDone || isCurrent ? 'text-akv-navy' : 'text-akv-navy/50'
                               }`}
                             >
-                              {stage.step}. {isEn ? stage.labelEn : stage.labelId}
+                              {stage.step}. {paymentWording(order, isEn ? stage.labelEn : stage.labelId)}
                             </p>
                             {isCurrent && (
                               <span className="rounded-full bg-akv-blue px-2.5 py-0.5 text-xs font-extrabold text-white">
@@ -644,7 +661,7 @@ export default function TrackOrderPage() {
                               isDone || isCurrent ? 'text-akv-navy/75' : 'text-akv-navy/45'
                             }`}
                           >
-                            {isEn ? stage.descEn : stage.descId}
+                            {paymentWording(order, isEn ? stage.descEn : stage.descId)}
                           </p>
                         </div>
                       </li>
@@ -716,10 +733,11 @@ export default function TrackOrderPage() {
                             {isEn ? 'Not attached yet' : 'Belum dilampirkan'}
                           </span>
                           <a
-                            href={waLink(
+                            href={orderWaLink(
                               isEn
-                                ? `Hi AKV! Here is the reference video link for bumper order ${order.order_code} (${order.event_name}): `
-                                : `Halo AKV! Saya susulkan link referensi video untuk order bumper kode ${order.order_code} (${order.event_name}): `
+                                ? `Hi AKV! Here is the reference link for order ${order.order_code} (${order.event_name}): `
+                                : `Halo AKV! Saya susulkan link referensi untuk order kode ${order.order_code} (${order.event_name}): `,
+                                orderService.key
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -742,10 +760,11 @@ export default function TrackOrderPage() {
                             {isEn ? 'Not attached yet' : 'Belum dilampirkan'}
                           </span>
                           <a
-                            href={waLink(
+                            href={orderWaLink(
                               isEn
-                                ? `Hi AKV! Here is the Google Drive assets link for bumper order ${order.order_code} (${order.event_name}): `
-                                : `Halo AKV! Saya susulkan link folder Google Drive aset untuk order bumper kode ${order.order_code} (${order.event_name}): `
+                                ? `Hi AKV! Here is the Google Drive assets link for order ${order.order_code} (${order.event_name}): `
+                                : `Halo AKV! Saya susulkan link folder Google Drive aset untuk order kode ${order.order_code} (${order.event_name}): `,
+                                orderService.key
                             )}
                             target="_blank"
                             rel="noopener noreferrer"

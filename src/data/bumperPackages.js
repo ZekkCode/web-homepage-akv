@@ -4,6 +4,9 @@
  * Ubah harga atau ketentuan di sini saja.
  */
 
+/** Batas order Express per hari. Slot tetap dikonfirmasi admin lewat WhatsApp. */
+export const EXPRESS_DAILY_LIMIT = 2
+
 export const BUMPER_PACKAGES = [
   {
     key: 'basic',
@@ -75,8 +78,8 @@ export const BUMPER_ADDONS = [
     shortId: 'Express',
     labelId: 'Express kurang dari 24 jam',
     labelEn: 'Express, under 24 hours',
-    descId: 'Pengerjaan prioritas, dihitung sejak brief dan bahan lengkap.',
-    descEn: 'Priority work, counted once your brief and materials are complete.',
+    descId: `Maksimal ${EXPRESS_DAILY_LIMIT} order per hari. Slot dikonfirmasi admin, waktu dihitung sejak brief dan bahan lengkap.`,
+    descEn: `Up to ${EXPRESS_DAILY_LIMIT} orders per day. Admin confirms your slot, and time counts once your brief and materials are complete.`,
   },
   {
     key: 'addon_voice_over',
@@ -89,9 +92,21 @@ export const BUMPER_ADDONS = [
   },
 ]
 
-export const EXTRA_REVISION_PRICE = 30000
+/** Basic lunas di awal, Medium dan Premium DP 50%. */
+export function bumperPaymentText(packageKey, isEn = false) {
+  if (packageKey === 'basic') return isEn ? 'Paid in full upfront' : 'Lunas di awal'
+  if (packageKey) return isEn ? '50% DP upfront' : 'DP 50% di awal'
+  return isEn ? 'Basic in full, others 50% DP' : 'Basic lunas, lainnya DP 50%'
+}
+
+/** Kenali paket Basic dari teks `bumper_type` yang tersimpan di order. */
+export function isBasicBumperOrder(order) {
+  return /Paket Basic\b/.test(String(order?.bumper_type || ''))
+}
 
 export const BUMPER_TERMS_ID = [
+  ['Pembayaran', 'Paket Basic dibayar lunas di awal. Medium dan Premium memakai DP 50%, sisanya setelah pratinjau final disetujui.'],
+  ['Pembatalan paket Basic', 'Batal sebelum pengerjaan dimulai, uang kembali penuh. Batal setelah dimulai, uang kembali 50%.'],
   ['Mulai setelah brief dan bahan lengkap', 'Kirim teks, logo, foto atau video, dan kebutuhan lain sebelum editing dimulai.'],
   ['Pengerjaan normal 1-3 hari', 'Dihitung sejak seluruh bahan dan brief kami terima.'],
   ['Termasuk 1x revisi', 'Revisi dihitung setelah versi video jadi dikirim ke kamu.'],
@@ -102,6 +117,8 @@ export const BUMPER_TERMS_ID = [
 ]
 
 export const BUMPER_TERMS_EN = [
+  ['Payment', 'Basic is paid in full upfront. Medium and Premium need a 50% deposit, with the rest due once you approve the final preview.'],
+  ['Cancelling a Basic package', 'Full refund if you cancel before work starts. 50% refund if you cancel after it starts.'],
   ['Work starts once the brief and materials are complete', 'Send text, logos, photos or videos, and anything else needed before editing begins.'],
   ['Normal turnaround is 1-3 days', 'Counted from when we receive the full brief and all materials.'],
   ['1 revision included', 'Revisions count after the finished video is sent to you.'],

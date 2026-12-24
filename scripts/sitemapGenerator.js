@@ -159,7 +159,7 @@ export function generateImagesSitemap(baseUrl = 'https://karyavisual.arahin.biz.
     {
       loc: `${cleanBase}/assets/pegi-megaphone.webp`,
       title: 'Pegi Megafon - Mulai Proyek Kreatif Bersama AKV',
-      caption: 'Pegi mengajak kolaborasi proyek desain, bumper video, CV, portofolio, dan website di AKV',
+      caption: 'Pegi mengajak kolaborasi proyek desain, bumper video, dokumen, dan website di AKV',
     },
     {
       loc: `${cleanBase}/assets/promo-bumper.webp`,
@@ -259,13 +259,13 @@ export function generateLlmsTxt(baseUrl = 'https://karyavisual.arahin.biz.id') {
 
   return `# AKV - Arah Karya Visual
 
-> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan 1.000+ proyek selesai untuk klien korporat, kampus, dan UMKM. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
+> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan ${portfolioItems.length}+ karya di portofolio untuk klien korporat, kampus, dan UMKM. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
 
 ## Halaman Utama
 - [Beranda AKV](${cleanBase}/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
 - [Katalog ${portfolioItems.length}+ Portofolio AKV (2024-2026)](${cleanBase}/portofolio): Arsip lengkap karya desain, bumper acara, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, buku riset, dan CV ATS.
 - [Pusat Panduan & Artikel AKV](${cleanBase}/panduan): Kumpulan checklist teknis dan panduan produksi bumper acara, CV ATS, file cetak CMYK, Reels 9:16, logo vektor, dan persiapan website.
-- [Form Order Semua Layanan AKV](${cleanBase}/order): Formulir brief terpadu untuk 6 layanan AKV (Bumper Acara, Video Reels, Desain Grafis, Logo Branding, CV ATS & Dokumen, Website & UI/UX) dengan kode lacak otomatis.
+- [Form Order Semua Layanan AKV](${cleanBase}/order): Formulir brief terpadu untuk 6 layanan AKV (Bumper Acara, Video Reels, Desain Grafis, Logo Branding, Dokumen & PPT, Website & UI/UX) dengan kode lacak otomatis.
 - [Form Order Desain Bumper Acara](${cleanBase}/order-bumper): Formulir brief khusus bumper LED 16:9 & Reels 9:16, paket Basic, Medium, dan Premium mulai Rp 50rb, dengan kode lacak otomatis.
 - [Lacak Status Order Bumper](${cleanBase}/lacak-order): Pantau progres 6 tahap produksi bumper memakai kode order AKV.
 - [Syarat & Ketentuan Order](${cleanBase}/syarat-ketentuan) · [Kebijakan Privasi](${cleanBase}/privasi)
