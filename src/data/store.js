@@ -4,8 +4,7 @@
  * Sumber data utama: Supabase REST (fetch ringan, TANPA membundel @supabase/supabase-js
  * ke landing page publik!). Fallback: static data dari site.js + cache localStorage.
  *
- * SDK @supabase/supabase-js hanya di-lazy-import { refreshLegacyCopy } from './legacyCopy.js'
-import saat saveContent() dipanggil dari
+ * SDK @supabase/supabase-js hanya di-lazy-import saat saveContent() dipanggil dari
  * Dashboard Admin (/admin-akv).
  */
 import { useSyncExternalStore } from 'react'
@@ -21,6 +20,7 @@ import {
   orderAdmin,
 } from './site.js'
 import { defaultArticles, slugifyArticle } from './articles.js'
+import { refreshLegacyCopy } from './legacyCopy.js'
 import { getCaseStudyDefaults, getPortfolioSlug, normalizeDeliverables } from './caseStudies.js'
 
 const STORAGE_KEY = 'akv-content'
