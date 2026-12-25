@@ -4,6 +4,10 @@
  */
 const LEGACY_COPY = new Map([
   [
+    'Klik tombol pesan pada layanan atau paket yang kamu butuhkan untuk langsung terhubung ke WhatsApp AKV. Ceritakan kebutuhan singkat, referensi, dan deadline, lalu kami kirimkan estimasi biaya dan jadwal pengerjaan sebelum proyek dimulai.',
+    'Klik tombol pesan pada layanan atau paket yang kamu butuhkan, lalu isi form singkatnya. Kamu langsung mendapat kode order. Setelah itu kami konfirmasi biaya dan jadwal pengerjaan lewat WhatsApp sebelum proyek dimulai. Masih ragu? Tanya dulu lewat WhatsApp juga boleh.',
+  ],
+  [
     'Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, serta CV ATS & kreatif.',
     'Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, dan buku siap cetak.',
   ],

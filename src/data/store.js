@@ -86,24 +86,27 @@ function isLegacyDefaultTestimonials(items) {
   )
 }
 
+/** Kartu gabungan lama di CMS dipecah dua karena bumper dan editing video beda harga awal. */
+function splitLegacyBumperCard(items) {
+  return items.flatMap((item) =>
+    String(item?.title || '').trim() === 'Bumper & Editing Video'
+      ? defaultServices
+          .filter((d) => d.title === 'Bumper Acara' || d.title === 'Editing Video & Reels')
+          .map((d) => ({ ...d }))
+      : [item]
+  )
+}
+
 function mergeServiceDefaults(items) {
   if (isLegacyDefaultServices(items)) return defaultServices.map((s) => ({ ...s }))
-  return items.map((item, idx) => {
+  return splitLegacyBumperCard(items).map((item, idx) => {
     const fallback =
       defaultServices.find((d) => d.title.toLowerCase() === String(item.title || '').toLowerCase()) ||
       defaultServices[idx]
-    const isBumperEntry =
-      item.icon === 'video' || /bumper/i.test(String(item.title || ''))
-    const rawPrice = item.price ?? fallback?.price ?? ''
-    // Samakan harga seed lama bumper (Mulai Rp 75rb) dengan harga promo resmi (Mulai Rp 30rb)
-    const normalizedPrice =
-      isBumperEntry && String(rawPrice).trim().toLowerCase() === 'mulai rp 75rb'
-        ? 'Mulai Rp 30rb'
-        : rawPrice
     return {
       ...item,
       desc: refreshLegacyCopy(item.desc),
-      price: normalizedPrice,
+      price: item.price ?? fallback?.price ?? '',
       duration: item.duration ?? fallback?.duration ?? '',
     }
   })
@@ -201,11 +204,20 @@ function isLegacyBumperPromo(p) {
   return String(p?.title_id ?? p?.titleId ?? '').trim() === 'Promo Jasa Desain Bumper Acara Mulai 30K'
 }
 
+const LEGACY_VIDEO_PROMO_HREF =
+  'https://wa.me/62881081772005?text=Halo%20AKV!%20Saya%20mau%20klaim%20promo%20Jasa%20Editing%20Video%20mulai%2030K.'
+
 function normalizePromoPopups(items) {
   return items
     .map((p) =>
       isLegacyBumperPromo(p)
         ? { ...defaultPromoPopups[0], id: p.id, sort_order: p.sort_order, interval_minutes: p.interval_minutes, published: p.published }
+        : p
+    )
+    .map((p) =>
+      // Popup video bawaan dulu membuka WhatsApp, sekarang langsung ke form layanannya
+      String(p?.cta_href ?? p?.ctaHref ?? '').trim() === LEGACY_VIDEO_PROMO_HREF
+        ? { ...p, cta_href: '/order?service=video', open_in_new_tab: false }
         : p
     )
     .map((p, idx) => {

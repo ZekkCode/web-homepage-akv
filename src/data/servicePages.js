@@ -541,3 +541,21 @@ export function getServicePageSlug(service) {
   if (icon === 'file' || /dokumen|ppt|cv/.test(title)) return 'jasa-cv-ats-dokumen-ppt'
   return 'jasa-desain-grafis-poster'
 }
+
+/** Tambahkan bahasa ke tautan internal tanpa merusak parameter yang sudah ada. */
+export function withLocale(path, locale) {
+  if (locale !== 'en') return path
+  return `${path}${path.includes('?') ? '&' : '?'}locale=en`
+}
+
+/** Form order yang sesuai dengan kartu layanan, misal /order?service=video. */
+export function getServiceOrderPath(service) {
+  return SERVICE_PAGE_BY_SLUG.get(getServicePageSlug(service))?.primaryRoute || '/order'
+}
+
+/** Form order dengan nama paket harga yang ikut terbawa ke brief. */
+export function getPackageOrderPath(pkg) {
+  const name = String(pkg?.name || '').trim()
+  const service = /brand|logo|web/i.test(name) ? 'branding' : 'grafis'
+  return `/order?service=${service}&minat=${encodeURIComponent(name)}`
+}

@@ -96,7 +96,7 @@ const strings = {
     'hero.card2.desc': 'Bumper acara, reels & animasi',
     'hero.card3.title': 'Dokumen, Web & UI',
     'hero.card3.desc': 'Laporan CSR, riset & website',
-    'hero.serviceCount': '8+ layanan kreatif siap dipesan',
+    'hero.serviceCount': '9 layanan kreatif siap dipesan',
     'hero.viewPortfolio': 'Lihat Portofolio',
     'hero.paletteLabel': 'Palet warna',
     'hero.scrollLabel': 'Scroll website-nya, Cuy!',
@@ -123,7 +123,8 @@ const strings = {
     'services.waPrefix': 'Halo AKV! Saya tertarik memesan layanan',
     'services.items': [
       { icon: 'palette', title: 'Desain Grafis & Peta 3D', desc: 'Poster edukasi, infografis, kemasan dieline, banner event, hingga peta ilustrasi 3D.', price: 'Mulai Rp 35rb', duration: '1-2 hari' },
-      { icon: 'video', title: 'Bumper & Editing Video', desc: 'Bumper acara korporat, seminar kampus, reels produk 9:16, dan video profil siap tayang.', price: 'Mulai Rp 75rb', duration: '1-3 hari' },
+      { icon: 'video', title: 'Bumper Acara', desc: 'Video pembuka dan layar panggung untuk seminar kampus, gathering, dan acara korporat.', price: 'Mulai Rp 50rb', duration: '1-3 hari' },
+      { icon: 'film', title: 'Editing Video & Reels', desc: 'Reels produk 9:16, TikTok, dan video profil dengan potongan rapi dan subtitle jelas.', price: 'Mulai Rp 30rb', duration: '1-3 hari' },
       { icon: 'file', title: 'Dokumen, Laporan & PPT', desc: 'Tata letak proposal CSR, jurnal IMRAD, slide presentasi riset, dan buku siap cetak.', price: 'Mulai Rp 50rb', duration: '1-3 hari' },
       { icon: 'globe', title: 'Website & UI/UX Sistem', desc: 'Landing page bisnis, website portofolio, hingga desain UI dashboard & sistem kasir.', price: 'Mulai Rp 350rb', duration: '3-7 hari' },
       { icon: 'badge', title: 'Branding dan Logo', desc: 'Logo utama, palet warna, dan panduan pemakaian agar brand konsisten di cetak maupun digital.', price: 'Mulai Rp 150rb', duration: '3-5 hari' },
@@ -297,7 +298,7 @@ const strings = {
     'cta.title': 'Punya Ide Yang Ingin Divisualkan?',
     'cta.desc': 'Ceritakan kebutuhanmu, mulai project bersama AKV.',
     'cta.btn1': 'Mulai Proyek',
-    'cta.btn2': 'Hubungi AKV',
+    'cta.btn2': 'Tanya di WhatsApp',
     'cta.pegiAlt': 'Pegi memegang megafon, mengajak memulai project bersama AKV',
 
     // Footer
@@ -367,7 +368,7 @@ const strings = {
     'hero.card2.desc': 'Event bumpers, reels & animation',
     'hero.card3.title': 'Docs, Web & UI',
     'hero.card3.desc': 'CSR decks, papers & sites',
-    'hero.serviceCount': '8+ creative services ready to book',
+    'hero.serviceCount': '9 creative services ready to book',
     'hero.viewPortfolio': 'View Portfolio',
     'hero.paletteLabel': 'Color palette',
     'hero.scrollLabel': 'Scroll down!',
@@ -394,7 +395,8 @@ const strings = {
     'services.waPrefix': 'Hi AKV! I would like to order',
     'services.items': [
       { icon: 'palette', title: 'Graphic Design & 3D Maps', desc: 'Educational posters, infographics, packaging dielines, event banners, and 3D isometric maps.', price: 'From IDR 35k', duration: '1-2 days' },
-      { icon: 'video', title: 'Event Bumper & Video Editing', desc: 'Corporate stage bumpers, campus seminars, 9:16 product reels, and broadcast-ready edits.', price: 'From IDR 30k', duration: '1-3 days' },
+      { icon: 'video', title: 'Event Bumpers', desc: 'Opening videos and stage screens for campus seminars, gatherings, and corporate events.', price: 'From IDR 50K', duration: '1-3 days' },
+      { icon: 'film', title: 'Video & Reels Editing', desc: '9:16 product reels, TikTok, and profile videos with clean cuts and clear subtitles.', price: 'From IDR 30K', duration: '1-3 days' },
       { icon: 'file', title: 'Documents, Reports & Decks', desc: 'CSR proposal layouts, IMRAD research papers, presentation decks, and print-ready books.', price: 'From IDR 50k', duration: '1-3 days' },
       { icon: 'globe', title: 'Websites & UI/UX Systems', desc: 'Business landing pages, portfolio sites, and POS or multi-role dashboard interfaces.', price: 'From IDR 350k', duration: '3-7 days' },
       { icon: 'badge', title: 'Branding & Logo', desc: 'Primary logo, color palette, and practical usage guide for print and digital channels.', price: 'From IDR 150k', duration: '3-5 days' },
@@ -619,7 +621,7 @@ const strings = {
     'faq.items': [
       {
         question: 'How do I order a service from AKV?',
-        answer: 'Click the order button on any service or package to chat directly on WhatsApp. Share your brief, references, and target deadline, and we will send a clear quote and timeline before starting.',
+        answer: 'Click the order button on any service or package and fill in the short form. You get an order code right away, then we confirm the price and timeline on WhatsApp before starting. Not sure yet? You can also ask us on WhatsApp first.',
       },
       {
         question: 'How does payment work? Is a deposit available?',
@@ -652,7 +654,7 @@ const strings = {
     'cta.title': 'Have an Idea to Visualize?',
     'cta.desc': 'Tell us what you need, start a project with AKV.',
     'cta.btn1': 'Start Project',
-    'cta.btn2': 'Contact AKV',
+    'cta.btn2': 'Ask on WhatsApp',
     'cta.pegiAlt': 'Pegi holding a megaphone, inviting you to start a project with AKV',
 
     // Footer

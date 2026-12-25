@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import ScrollHint from './ui/ScrollHint.jsx'
@@ -11,8 +11,7 @@ gsap.registerPlugin(ScrollTrigger)
 /**
  * Sekuens brand AKV:
  * - Desktop/Tablet (>= 768px): pinned GSAP ScrollTrigger scrub penuh (tajam tanpa video).
- * - Mobile (< 768px): showcase brand kompak tanpa pin panjang agar pengunjung mobile
- *   langsung meluncur cepat ke Tentang, Layanan, dan Paket Harga.
+ * - Mobile (< 768px): tidak ditampilkan supaya pengunjung cepat sampai ke layanan.
  */
 export default function LogoSequence() {
   const sectionRef = useRef(null)
@@ -92,40 +91,7 @@ export default function LogoSequence() {
     return () => mm.revert()
   }, [isTabletUp])
 
-  if (!isTabletUp) {
-    return (
-      /* Mobile (<768px): showcase brand ringkas tanpa scroll trap */
-      <section
-        aria-label={locale === 'en' ? 'AKV brand highlight' : 'Sorotan brand AKV'}
-        className="relative overflow-hidden bg-gradient-to-b from-akv-light via-akv-pale to-white py-10"
-      >
-        <div className="container-akv relative z-10 flex flex-col items-center text-center">
-          <motion.img
-            src="/assets/logo-akv-sm.webp"
-            alt="Logo AKV, Arah Karya Visual"
-            width="240"
-            height="142"
-            loading="lazy"
-            draggable="false"
-            initial={reduce ? false : { opacity: 0, y: 14, scale: 0.94 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: false, margin: '-30px' }}
-            transition={{ duration: 0.45, ease: [0.22, 0.65, 0.3, 1] }}
-            className="w-40 select-none"
-          />
-          <motion.p
-            initial={reduce ? false : { opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: '-30px' }}
-            transition={{ duration: 0.4, delay: reduce ? 0 : 0.08 }}
-            className="mt-3 text-xs font-extrabold tracking-[0.04em] text-akv-blue"
-          >
-            {locale === 'en' ? 'Direct Your Content, We Handle the Visuals.' : 'Arahkan Konten, Urus Visual.'}
-          </motion.p>
-        </div>
-      </section>
-    )
-  }
+  if (!isTabletUp) return null
 
   return (
       /* Tablet & Desktop (>=768px): sekuens scroll-scrub pinned penuh */

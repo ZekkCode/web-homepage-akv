@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Icon from '../components/ui/Icon.jsx'
 import TurnstileWidget, { isTurnstileClientEnabled } from '../components/TurnstileWidget.jsx'
-import { useLocale, setLocale } from '../data/i18n.js'
+import { useLocale, setLocale, t } from '../data/i18n.js'
 import { useContent, orderWaLink, waLink } from '../data/store.js'
 import { orderAdmin } from '../data/site.js'
 import { bumperPaymentText, describeBumperOrder, estimateBumperPrice, getBumperPackage } from '../data/bumperPackages.js'
@@ -226,7 +226,7 @@ function FormField({ label, required = false, example, errorMsg, children }) {
 }
 
 export default function OrderPage({ defaultService = 'bumper', seoMode = 'universal' }) {
-  useContent()
+  const { pricingPackages } = useContent()
   const locale = useLocale()
   const isEn = locale === 'en'
   const [searchParams] = useSearchParams()
@@ -234,6 +234,8 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
   const initialServiceKey = queryServiceParam
     ? resolveOrderServiceKey(queryServiceParam)
     : resolveOrderServiceKey(defaultService)
+  // Nama paket harga dari beranda (?minat=...), ikut masuk ke brief
+  const packageInterest = (searchParams.get('minat') || '').trim().slice(0, 80)
   const refInspiration = (searchParams.get('ref') || '').trim().slice(0, 140)
   const siteUrl = (import.meta.env.VITE_SITE_URL || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
@@ -330,6 +332,12 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
 
   const activeService = getOrderService(form.service_type)
   const isBumper = activeService.key === 'bumper'
+  // Harga paket yang dipilih dari beranda, supaya form tidak menampilkan harga layanan satuan
+  const packageList = isEn ? t('en', 'pricing.items') : pricingPackages
+  const chosenPackage =
+    packageInterest && Array.isArray(packageList)
+      ? packageList.find((p) => p.name === packageInterest)
+      : null
   const priceEstimate = isBumper ? estimateBumperPrice(form, isEn) : ''
 
   // Link siap kirim per paket: /order-bumper?paket=medium
@@ -374,6 +382,19 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
       }
     })
   }, [refInspiration, isEn])
+
+  useEffect(() => {
+    const note = packageInterest
+      ? `${isEn ? 'Package of interest' : 'Paket yang diminati'}: ${packageInterest}`
+      : ''
+    setForm((prev) => {
+      // Catatan paket dari kunjungan sebelumnya dibuang supaya tidak menempel ke pesanan lain
+      const lines = prev.buyer_questions.split('\n')
+      const rest = lines.filter((line) => !/^(Paket yang diminati|Package of interest): /.test(line))
+      if (!note && rest.length === lines.length) return prev
+      return { ...prev, buyer_questions: [note, rest.join('\n').trim()].filter(Boolean).join('\n') }
+    })
+  }, [packageInterest, isEn])
 
   // Auto-save draft ke sessionStorage
   useEffect(() => {
@@ -851,6 +872,28 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                     : 'Pilih kategori layanan di bawah dan lengkapi 4 kolom wajib (*) untuk langsung mendapat Kode Orderan AKV. Estimasi final dan DP 50% dikonfirmasi transparan lewat WhatsApp.'}
               </p>
 
+              {packageInterest && (
+                <div
+                  data-testid="order-package-interest"
+                  className="mt-5 rounded-2xl bg-akv-light px-4 py-3 text-sm text-akv-navy"
+                >
+                  <p>
+                    <span className="font-extrabold text-akv-royal">
+                      {isEn ? 'Package you chose: ' : 'Paket pilihanmu: '}
+                    </span>
+                    <span className="font-semibold">{packageInterest}</span>
+                    {chosenPackage?.price && (
+                      <span className="font-extrabold">{`, ${chosenPackage.price}`}</span>
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs text-akv-navy/75">
+                    {isEn
+                      ? 'Now pick the main thing you need. The package stays attached to your order.'
+                      : 'Sekarang pilih kebutuhan utamamu. Paketnya tetap ikut tercatat di pesanan.'}
+                  </p>
+                </div>
+              )}
+
               {/* 6-Service Interactive Selector (disembunyikan di halaman khusus bumper) */}
               {!(isBumperSeo && isBumper) && (
               <div className="mt-6">
@@ -913,7 +956,7 @@ export default function OrderPage({ defaultService = 'bumper', seoMode = 'univer
                     {isEn ? 'Starting Rate' : 'Kisaran Awal'}
                   </dt>
                   <dd className="mt-1 text-sm font-extrabold text-akv-royal">
-                    {isEn ? activeService.priceEn : activeService.priceId}
+                    {chosenPackage?.price || (isEn ? activeService.priceEn : activeService.priceId)}
                   </dd>
                 </div>
                 <div>

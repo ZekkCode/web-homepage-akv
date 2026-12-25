@@ -374,6 +374,24 @@ export function PortfolioModal({ item, locale, onClose }) {
               )}
 
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                {(() => {
+                  const inferredKey = inferOrderServiceFromPortfolio(item)
+                  const orderTarget =
+                    inferredKey === 'bumper'
+                      ? `/order-bumper?ref=${encodeURIComponent(item.title)}${locale === 'en' ? '&locale=en' : ''}`
+                      : `/order?service=${inferredKey}&ref=${encodeURIComponent(item.title)}${locale === 'en' ? '&locale=en' : ''}`
+                  return (
+                    <Link
+                      to={orderTarget}
+                      onClick={onClose}
+                      className="btn-primary !py-2.5 !text-sm"
+                    >
+                      <Icon name={inferredKey === 'bumper' ? 'film' : 'file'} size={15} />
+                      {t(locale, 'portfolio.modalOrder')}
+                    </Link>
+                  )
+                })()}
+
                 <a
                   href={waLink(
                     `${waMsgPrefix} "${item.title}" (${item.category}). ${
@@ -382,10 +400,10 @@ export function PortfolioModal({ item, locale, onClose }) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-primary !py-2.5 !text-sm"
+                  className="btn-secondary !py-2.5 !text-sm"
                 >
                   <Icon name="whatsapp" size={16} />
-                  {t(locale, 'portfolio.modalOrder')}
+                  {locale === 'en' ? 'Ask first' : 'Tanya dulu'}
                 </a>
 
                 {caseStudyPath && (
@@ -405,30 +423,6 @@ export function PortfolioModal({ item, locale, onClose }) {
                         : 'Detail Proyek'}
                   </Link>
                 )}
-
-                {(() => {
-                  const inferredKey = inferOrderServiceFromPortfolio(item)
-                  const orderTarget =
-                    inferredKey === 'bumper'
-                      ? `/order-bumper?ref=${encodeURIComponent(item.title)}${locale === 'en' ? '&locale=en' : ''}`
-                      : `/order?service=${inferredKey}&ref=${encodeURIComponent(item.title)}${locale === 'en' ? '&locale=en' : ''}`
-                  return (
-                    <Link
-                      to={orderTarget}
-                      onClick={onClose}
-                      className="btn-secondary !py-2.5 !text-sm"
-                    >
-                      <Icon name={inferredKey === 'bumper' ? 'film' : 'file'} size={15} />
-                      {inferredKey === 'bumper'
-                        ? locale === 'en'
-                          ? 'Order via Bumper Form'
-                          : 'Pesan via Form Bumper'
-                        : locale === 'en'
-                          ? 'Order via Brief Form'
-                          : 'Pesan via Form Order'}
-                    </Link>
-                  )
-                })()}
 
                 {canInlinePlay && (
                   <button

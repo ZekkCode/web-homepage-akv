@@ -47,8 +47,15 @@ export const services = [
   },
   {
     icon: 'video',
-    title: 'Bumper & Editing Video',
-    desc: 'Bumper acara korporat, seminar kampus, reels produk 9:16, dan video profil siap tayang.',
+    title: 'Bumper Acara',
+    desc: 'Video pembuka dan layar panggung untuk seminar kampus, gathering, dan acara korporat.',
+    price: 'Mulai Rp 50rb',
+    duration: '1-3 hari',
+  },
+  {
+    icon: 'film',
+    title: 'Editing Video & Reels',
+    desc: 'Reels produk 9:16, TikTok, dan video profil dengan potongan rapi dan subtitle jelas.',
     price: 'Mulai Rp 30rb',
     duration: '1-3 hari',
   },
@@ -726,7 +733,7 @@ export const faqs = [
   {
     question: 'Bagaimana cara memesan layanan di AKV?',
     answer:
-      'Klik tombol pesan pada layanan atau paket yang kamu butuhkan untuk langsung terhubung ke WhatsApp AKV. Ceritakan kebutuhan singkat, referensi, dan deadline, lalu kami kirimkan estimasi biaya dan jadwal pengerjaan sebelum proyek dimulai.',
+      'Klik tombol pesan pada layanan atau paket yang kamu butuhkan, lalu isi form singkatnya. Kamu langsung mendapat kode order. Setelah itu kami konfirmasi biaya dan jadwal pengerjaan lewat WhatsApp sebelum proyek dimulai. Masih ragu? Tanya dulu lewat WhatsApp juga boleh.',
   },
   {
     question: 'Bagaimana sistem pembayarannya, apakah bisa DP dulu?',
@@ -788,11 +795,10 @@ export const promoPopups = [
     badge_en: 'Video Editing Promo',
     title_id: 'Promo Jasa Editing Video & Reels Mulai 30K',
     title_en: 'Video & Reels Editing Promo Starting From 30K',
-    cta_href:
-      'https://wa.me/62881081772005?text=Halo%20AKV!%20Saya%20mau%20klaim%20promo%20Jasa%20Editing%20Video%20mulai%2030K.',
+    cta_href: '/order?service=video',
     image_url: '/assets/promo-video.webp',
     interval_minutes: 5,
-    open_in_new_tab: true,
+    open_in_new_tab: false,
     sort_order: 2,
     published: true,
   },

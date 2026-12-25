@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { useContent, waLink } from '../data/store.js'
+import { useContent } from '../data/store.js'
+import { withLocale } from '../data/servicePages.js'
 import { useLocale, t } from '../data/i18n.js'
 import Icon from './ui/Icon.jsx'
 
@@ -285,10 +286,10 @@ export default function Hero({ onPhase }) {
 function CtaButtons({ locale }) {
   return (
     <>
-      <a href={waLink(t(locale, 'wa.default'))} target="_blank" rel="noopener noreferrer" className="btn-primary">
+      <Link to={withLocale('/order', locale)} className="btn-primary">
         {t(locale, 'hero.cta1')}
         <Icon name="arrowRight" size={18} />
-      </a>
+      </Link>
       <a href="#paket" className="btn-secondary">
         {t(locale, 'hero.cta2')}
       </a>
