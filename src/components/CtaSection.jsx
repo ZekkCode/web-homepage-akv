@@ -3,10 +3,11 @@ import Reveal from './ui/Reveal.jsx'
 import Icon from './ui/Icon.jsx'
 import EdgeAsset from './ui/EdgeAsset.jsx'
 import { useContent, waLink } from '../data/store.js'
+import { withLocale } from '../data/servicePages.js'
 import { useLocale, t } from '../data/i18n.js'
 
 export default function CtaSection() {
-  const { contact } = useContent()
+  useContent() // re-render saat kontak diubah dari dashboard admin
   const locale = useLocale()
   return (
     <section
@@ -39,26 +40,20 @@ export default function CtaSection() {
                   {t(locale, 'cta.desc')}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
-                  <a
-                    href={waLink(t(locale, 'wa.default'))}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    to={withLocale('/order', locale)}
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-akv-navy shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-akv-light active:translate-y-0 active:scale-[0.98] sm:min-h-[48px] sm:px-7 sm:py-3.5 sm:text-base"
                   >
                     {t(locale, 'cta.btn1')}
                     <Icon name="arrowRight" size={14} />
-                  </a>
-                  <Link
-                    to={locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/20 active:translate-y-0 active:scale-[0.98] sm:min-h-[48px] sm:border-2 sm:px-6 sm:py-3.5 sm:text-base"
-                  >
-                    <Icon name="film" size={15} />
-                    {locale === 'en' ? 'Bumper Order Form' : 'Form Order Bumper'}
                   </Link>
                   <a
-                    href={`mailto:${contact.email}`}
+                    href={waLink(t(locale, 'wa.default'))}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/30 px-4 py-2 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/10 active:translate-y-0 active:scale-[0.98] sm:min-h-[48px] sm:border-2 sm:px-7 sm:py-3.5 sm:text-base"
                   >
+                    <Icon name="whatsapp" size={15} />
                     {t(locale, 'cta.btn2')}
                   </a>
                 </div>

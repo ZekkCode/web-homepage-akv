@@ -3,8 +3,8 @@ import { motion, useReducedMotion } from 'framer-motion'
 import SectionHeading from './ui/SectionHeading.jsx'
 import Icon from './ui/Icon.jsx'
 import EdgeAsset from './ui/EdgeAsset.jsx'
-import { useContent, waLink } from '../data/store.js'
-import { getServicePageSlug } from '../data/servicePages.js'
+import { useContent } from '../data/store.js'
+import { getServiceOrderPath, getServicePageSlug, withLocale } from '../data/servicePages.js'
 import { useLocale, t } from '../data/i18n.js'
 import { useInfiniteHorizontalScroll } from '../hooks/useInfiniteHorizontalScroll.js'
 import useMediaQuery from '../hooks/useMediaQuery.js'
@@ -18,19 +18,9 @@ export default function Services() {
   const services = locale === 'id' ? adminServices : t(locale, 'services.items')
   const tripleServices = [...services, ...services, ...services]
   const scrollRef = useInfiniteHorizontalScroll([services.length])
-  const waPrefix = t(locale, 'services.waPrefix')
   const orderBtn = t(locale, 'services.orderBtn')
-
-  const buildOrderUrl = (service) => {
-    const pricePart = service.price ? ` (${service.price})` : ''
-    const suffix = locale === 'en' ? 'Can we discuss my brief?' : 'Boleh diskusi brief?'
-    return waLink(`${waPrefix} ${service.title}${pricePart}. ${suffix}`)
-  }
-
-  const isBumperService = (service) =>
-    service.icon === 'video' || /bumper/i.test(String(service.title || ''))
+  const orderPath = (service) => withLocale(getServiceOrderPath(service), locale)
   const qSuffix = locale === 'en' ? '?locale=en' : ''
-  const bumperFormPath = `/order-bumper${qSuffix}`
   const serviceDetailPath = (service) => `/layanan/${getServicePageSlug(service)}${qSuffix}`
 
   return (
@@ -81,24 +71,14 @@ export default function Services() {
                 {service.price && (
                   <p className="text-xs font-extrabold tabular-nums text-akv-blue">{service.price}</p>
                 )}
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <a
-                    href={buildOrderUrl(service)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-akv-navy transition-colors hover:text-akv-blue"
+                <div className="mt-2.5">
+                  <Link
+                    to={orderPath(service)}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-akv-navy px-4 text-xs font-bold text-white transition-colors hover:bg-akv-blue"
                   >
                     {orderBtn}
                     <Icon name="arrowRight" size={13} />
-                  </a>
-                  {isBumperService(service) && (
-                    <Link
-                      to={bumperFormPath}
-                      className="inline-flex items-center gap-1 rounded-full bg-akv-light px-2.5 py-0.5 text-[11px] font-extrabold text-akv-blue transition-colors hover:bg-akv-blue hover:text-white"
-                    >
-                      {locale === 'en' ? 'Brief Form' : 'Form Bumper'}
-                    </Link>
-                  )}
+                  </Link>
                 </div>
               </div>
             </motion.li>
@@ -106,7 +86,7 @@ export default function Services() {
         </ul>
         ) : (
         /* Desktop View: Standard Grid */
-        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <ul className="grid grid-cols-2 gap-5 lg:grid-cols-3">
           {services.map((service, i) => (
             <motion.li
               key={service.title}
@@ -147,23 +127,13 @@ export default function Services() {
                   <span />
                 )}
                 <div className="flex items-center gap-2">
-                  {isBumperService(service) && (
-                    <Link
-                      to={bumperFormPath}
-                      className="inline-flex items-center rounded-full border border-akv-blue/25 bg-akv-pale px-2.5 py-1 text-[11px] font-extrabold text-akv-blue transition-colors hover:border-akv-blue hover:bg-akv-blue hover:text-white"
-                    >
-                      {locale === 'en' ? 'Brief Form' : 'Form Bumper'}
-                    </Link>
-                  )}
-                  <a
-                    href={buildOrderUrl(service)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    to={orderPath(service)}
                     className="inline-flex items-center gap-1 text-xs font-extrabold text-akv-navy transition-colors hover:text-akv-blue"
                   >
                     {orderBtn}
                     <Icon name="arrowRight" size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </a>
+                  </Link>
                 </div>
               </div>
             </motion.li>

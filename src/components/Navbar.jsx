@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useContent, waLink } from '../data/store.js'
+import { withLocale } from '../data/servicePages.js'
 import { useLocale, t, setLocale } from '../data/i18n.js'
 import Icon from './ui/Icon.jsx'
 
@@ -86,14 +87,12 @@ export default function Navbar({ visible = true }) {
               <Icon name="clock" size={14} className="text-akv-blue" />
               {locale === 'en' ? 'Track Order' : 'Lacak Order'}
             </Link>
-            <a
-              href={waLink(t(locale, 'wa.default'))}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to={withLocale('/order', locale)}
               className="btn-primary hidden whitespace-nowrap !px-5 !py-2.5 !text-sm lg:inline-flex"
             >
               {t(locale, 'nav.startProject')}
-            </a>
+            </Link>
             {/* Mobile hamburger */}
             <button
               type="button"
@@ -127,14 +126,16 @@ export default function Navbar({ visible = true }) {
                 </li>
               ))}
               <li className="mt-1 grid grid-cols-2 gap-2">
-                <Link
-                  to={locale === 'en' ? '/order-bumper?locale=en' : '/order-bumper'}
+                <a
+                  href={waLink(t(locale, 'wa.default'))}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
                   className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-akv-blue/25 bg-akv-pale px-3 py-2 text-xs font-extrabold text-akv-blue"
                 >
-                  <Icon name="film" size={15} />
-                  {locale === 'en' ? 'Order Bumper' : 'Form Bumper'}
-                </Link>
+                  <Icon name="whatsapp" size={15} />
+                  {locale === 'en' ? 'Ask First' : 'Tanya Dulu'}
+                </a>
                 <Link
                   to={locale === 'en' ? '/lacak-order?locale=en' : '/lacak-order'}
                   onClick={() => setOpen(false)}
@@ -145,15 +146,13 @@ export default function Navbar({ visible = true }) {
                 </Link>
               </li>
               <li className="mt-2">
-                <a
-                  href={waLink(t(locale, 'wa.default'))}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to={withLocale('/order', locale)}
                   onClick={() => setOpen(false)}
                   className="btn-primary w-full"
                 >
                   {t(locale, 'nav.startProject')}
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

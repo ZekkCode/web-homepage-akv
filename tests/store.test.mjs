@@ -36,3 +36,22 @@ test('store: isi CMS dipakai, bukan diam-diam kembali ke teks bawaan', async () 
   assert.deepEqual(content.pricingPackages[0].features, ['Fitur dari admin'])
   assert.equal(content.faqs[0].answer, 'Jawaban dari admin')
 })
+
+test('store: kartu gabungan lama dipecah jadi bumper dan editing video', async () => {
+  const store = await loadStore({
+    services: [
+      { icon: 'palette', title: 'Desain Grafis & Peta 3D', desc: 'a', price: 'Mulai Rp 35rb', duration: '1 hari' },
+      { icon: 'video', title: 'Bumper & Editing Video', desc: 'b', price: 'Mulai Rp 75rb', duration: '1-3 hari' },
+      { icon: 'file', title: 'Dokumen, Laporan & PPT', desc: 'c', price: 'Mulai Rp 50rb', duration: '1-3 hari' },
+    ],
+  })
+  assert.deepEqual(
+    store.getContent().services.map((s) => [s.title, s.price]),
+    [
+      ['Desain Grafis & Peta 3D', 'Mulai Rp 35rb'],
+      ['Bumper Acara', 'Mulai Rp 50rb'],
+      ['Editing Video & Reels', 'Mulai Rp 30rb'],
+      ['Dokumen, Laporan & PPT', 'Mulai Rp 50rb'],
+    ]
+  )
+})

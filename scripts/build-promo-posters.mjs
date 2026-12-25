@@ -586,7 +586,7 @@ const POSTERS = [
       priceNote: '*S&K Berlaku · Revisi Terarah',
       copyText:
         'Editing Reels, TikTok, dan video profil brand dengan potongan rapi, subtitle jelas, dan audio bersih.',
-      ctaHint: 'Order Editing via WA',
+      ctaHint: 'Pesan di Form Order',
       bgVariant: 'video',
     }),
   },

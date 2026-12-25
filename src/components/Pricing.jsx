@@ -3,15 +3,17 @@ import { motion, useReducedMotion } from 'framer-motion'
 import SectionHeading from './ui/SectionHeading.jsx'
 import Icon from './ui/Icon.jsx'
 import { useContent, waLink } from '../data/store.js'
+import { getPackageOrderPath, withLocale } from '../data/servicePages.js'
+import useMediaQuery from '../hooks/useMediaQuery.js'
 import { useLocale, t } from '../data/i18n.js'
 
 export default function Pricing() {
   const { pricingPackages: adminPackages } = useContent()
   const locale = useLocale()
   const reduce = useReducedMotion()
+  const isMobile = useMediaQuery('(max-width: 639px)')
 
   const packages = locale === 'id' ? adminPackages : t(locale, 'pricing.items')
-  const waPrefix = t(locale, 'pricing.waPrefix')
 
   return (
     <section
@@ -29,11 +31,37 @@ export default function Pricing() {
         <div className="grid gap-5 lg:grid-cols-3 lg:items-stretch lg:gap-6">
           {packages.map((pkg, i) => {
             const featured = Boolean(pkg.featured)
-            const suffix =
-              locale === 'en'
-                ? 'Can we discuss my project requirements?'
-                : 'Boleh diskusi kebutuhan proyek saya?'
-            const msg = `${waPrefix} "${pkg.name}" (${pkg.price}). ${suffix}`
+            const details = (
+              <>
+                <p
+                  className={`mt-3 text-sm leading-relaxed ${
+                    featured ? 'text-white/75' : 'text-akv-navy/70'
+                  }`}
+                >
+                  {pkg.desc}
+                </p>
+
+                <ul className="mt-6 flex-1 space-y-2.5 border-t pt-5 text-sm leading-snug border-current/10">
+                  {(pkg.features || []).map((feat, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                          featured
+                            ? 'bg-akv-blue/30 text-akv-sky'
+                            : 'bg-akv-light text-akv-blue'
+                        }`}
+                      >
+                        <Icon name="check" size={12} strokeWidth={2.6} />
+                      </span>
+                      <span className={featured ? 'text-white/85' : 'text-akv-navy/80'}>
+                        {feat}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )
             return (
               <motion.article
                 key={`${pkg.name}-${i}`}
@@ -45,7 +73,7 @@ export default function Pricing() {
                   delay: reduce ? 0 : i * 0.09,
                   ease: [0.22, 0.65, 0.3, 1],
                 }}
-                className={`relative flex flex-col rounded-feature border-2 p-6 transition-all duration-200 sm:p-7 ${
+                className={`relative flex flex-col rounded-feature border-2 p-5 transition-all duration-200 sm:p-7 ${
                   featured
                     ? 'border-akv-blue bg-akv-navy text-white shadow-panel lg:-translate-y-2'
                     : 'border-akv-navy/10 bg-akv-pale/60 text-akv-navy shadow-card hover:border-akv-blue/40 hover:bg-white hover:shadow-card-hover'
@@ -90,39 +118,29 @@ export default function Pricing() {
                   )}
                 </div>
 
-                <p
-                  className={`mt-3 text-sm leading-relaxed ${
-                    featured ? 'text-white/75' : 'text-akv-navy/70'
-                  }`}
-                >
-                  {pkg.desc}
-                </p>
+                {isMobile ? (
+                  <details className="group/isi mt-3">
+                    <summary
+                      className={`flex min-h-[44px] cursor-pointer list-none items-center justify-between text-sm font-bold [&::-webkit-details-marker]:hidden ${
+                        featured ? 'text-white' : 'text-akv-blue'
+                      }`}
+                    >
+                      {locale === 'en' ? "See what's included" : 'Lihat isi paket'}
+                      <Icon
+                        name="chevronDown"
+                        size={16}
+                        className="transition-transform duration-200 group-open/isi:rotate-180"
+                      />
+                    </summary>
+                    {details}
+                  </details>
+                ) : (
+                  details
+                )}
 
-                <ul className="mt-6 flex-1 space-y-2.5 border-t pt-5 text-sm leading-snug border-current/10">
-                  {(pkg.features || []).map((feat, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                          featured
-                            ? 'bg-akv-blue/30 text-akv-sky'
-                            : 'bg-akv-light text-akv-blue'
-                        }`}
-                      >
-                        <Icon name="check" size={12} strokeWidth={2.6} />
-                      </span>
-                      <span className={featured ? 'text-white/85' : 'text-akv-navy/80'}>
-                        {feat}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <a
-                  href={waLink(msg)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${
+                <Link
+                  to={withLocale(getPackageOrderPath(pkg), locale)}
+                  className={`mt-3 inline-flex min-h-[48px] sm:mt-7 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${
                     featured
                       ? 'bg-akv-blue text-white shadow-card hover:bg-white hover:text-akv-navy'
                       : 'bg-akv-navy text-white shadow-card hover:bg-akv-blue'
@@ -130,7 +148,7 @@ export default function Pricing() {
                 >
                   {pkg.ctaLabel || (locale === 'en' ? 'Choose Package' : 'Pilih Paket')}
                   <Icon name="arrowRight" size={16} />
-                </a>
+                </Link>
               </motion.article>
             )
           })}
