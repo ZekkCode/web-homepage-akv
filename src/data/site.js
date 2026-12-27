@@ -765,7 +765,7 @@ export const faqs = [
 export const teamMembers = [
   {
     name: 'Zakaria Mujur Prasetyo',
-    role: 'Owner · Visual Designer',
+    role: 'Visual Designer',
     url: 'https://zakariamp.id',
   },
   {

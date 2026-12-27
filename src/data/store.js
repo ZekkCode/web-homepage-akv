@@ -97,6 +97,18 @@ function splitLegacyBumperCard(items) {
   )
 }
 
+/**
+ * Zakaria tidak ingin jabatan pendiri tampil di halaman publik. CMS masih menyimpan peran lama,
+ * jadi hanya nilai lama itu yang diganti; peran lain yang ditulis di admin tetap dipakai.
+ */
+const LEGACY_OWNER_ROLES = new Set(['Owner & Founder · Visual Designer', 'Owner · Visual Designer'])
+
+function normalizeTeam(items) {
+  return items.map((m) =>
+    LEGACY_OWNER_ROLES.has(String(m?.role || '').trim()) ? { ...m, role: 'Visual Designer' } : m
+  )
+}
+
 function mergeServiceDefaults(items) {
   if (isLegacyDefaultServices(items)) return defaultServices.map((s) => ({ ...s }))
   return splitLegacyBumperCard(items).map((item, idx) => {
@@ -312,6 +324,10 @@ function loadLocal() {
       testimonials: Array.isArray(saved.testimonials)
         ? mergeTestimonialDefaults(saved.testimonials)
         : base.testimonials,
+      teamMembers:
+        Array.isArray(saved.teamMembers) && saved.teamMembers.length > 0
+          ? normalizeTeam(saved.teamMembers)
+          : base.teamMembers,
       pricingPackages:
         Array.isArray(saved.pricingPackages) && saved.pricingPackages.length > 0
           ? normalizePackages(saved.pricingPackages)
@@ -455,7 +471,7 @@ export async function hydrate() {
     changed = true
   }
   if (teamMembers) {
-    next.teamMembers = teamMembers
+    next.teamMembers = normalizeTeam(teamMembers)
     changed = true
   }
   if (pricingPackages) {

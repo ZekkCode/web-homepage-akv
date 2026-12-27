@@ -55,3 +55,16 @@ test('store: kartu gabungan lama dipecah jadi bumper dan editing video', async (
     ]
   )
 })
+
+test('store: peran lama yang menyebut pemilik atau pendiri tidak tampil, peran lain tetap', async () => {
+  const store = await loadStore({
+    teamMembers: [
+      { id: 1, name: 'Zakaria Mujur Prasetyo', role: 'Owner & Founder · Visual Designer', url: '' },
+      { id: 2, name: 'Lia Nur Khasanah', role: 'Co-Founder · Creative Director', url: '' },
+    ],
+  })
+  assert.deepEqual(
+    store.getContent().teamMembers.map((m) => m.role),
+    ['Visual Designer', 'Co-Founder · Creative Director']
+  )
+})
