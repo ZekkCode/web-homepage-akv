@@ -1,6 +1,6 @@
 # AKV - Arah Karya Visual · Landing & Admin Platform
 
-Website resmi **AKV (Arah Karya Visual)** di **[karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id)** — studio jasa kreatif Indonesia oleh **Zakaria Mujur Prasetyo** (Visual Designer) dan **Lia Nur Khasanah** (Co-Founder · Creative Director).
+Website resmi **AKV (Arah Karya Visual)** di **[karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id)** — studio jasa kreatif Indonesia oleh **Zakaria Mujur Prasetyo** (Visual Designer) dan **Lia Nur Khasanah** (Creative Director).
 
 **Tagline:** Arahkan Konten, Urus Visual. · EST 2023
 
