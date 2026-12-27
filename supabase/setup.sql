@@ -1083,7 +1083,7 @@ on conflict (id) do nothing;
 
 insert into public.team_members (id, name, role, url) values
   (1, 'Zakaria Mujur Prasetyo', 'Visual Designer',                'https://zakariamp.id'),
-  (2, 'Lia Nur Khasanah',       'Co-Founder · Creative Director', 'https://lianurkhasanah.my.id')
+  (2, 'Lia Nur Khasanah',       'Creative Director', 'https://lianurkhasanah.my.id')
 on conflict (id) do nothing;
 
 insert into public.promo_popups (id, badge_id, badge_en, title_id, title_en, cta_href, image_url, interval_minutes, open_in_new_tab, sort_order, published) values

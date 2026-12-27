@@ -98,15 +98,21 @@ function splitLegacyBumperCard(items) {
 }
 
 /**
- * Zakaria tidak ingin jabatan pendiri tampil di halaman publik. CMS masih menyimpan peran lama,
+ * Jabatan pendiri tidak ditampilkan di halaman publik. CMS masih menyimpan peran lama,
  * jadi hanya nilai lama itu yang diganti; peran lain yang ditulis di admin tetap dipakai.
  */
-const LEGACY_OWNER_ROLES = new Set(['Owner & Founder · Visual Designer', 'Owner · Visual Designer'])
+const LEGACY_ROLES = new Map([
+  ['Owner & Founder · Visual Designer', 'Visual Designer'],
+  ['Owner · Visual Designer', 'Visual Designer'],
+  ['Co-Founder · Creative Director', 'Creative Director'],
+  ['Co-Founder & Creative Director', 'Creative Director'],
+])
 
 function normalizeTeam(items) {
-  return items.map((m) =>
-    LEGACY_OWNER_ROLES.has(String(m?.role || '').trim()) ? { ...m, role: 'Visual Designer' } : m
-  )
+  return items.map((m) => {
+    const role = LEGACY_ROLES.get(String(m?.role || '').trim())
+    return role ? { ...m, role } : m
+  })
 }
 
 function mergeServiceDefaults(items) {

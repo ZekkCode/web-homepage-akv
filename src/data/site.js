@@ -770,7 +770,7 @@ export const teamMembers = [
   },
   {
     name: 'Lia Nur Khasanah',
-    role: 'Co-Founder · Creative Director',
+    role: 'Creative Director',
     url: 'https://lianurkhasanah.my.id',
   },
 ]
