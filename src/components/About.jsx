@@ -55,11 +55,11 @@ export default function About() {
               </p>
             </Reveal>
 
-            {/* Founder credits - inline after copy */}
+            {/* Team credits - inline after copy */}
             <Reveal delay={0.26}>
               <div className="mt-5 sm:mt-7">
                 <p className="text-xs font-bold text-akv-navy/55 mb-2.5">
-                  {locale === 'id' ? 'Pendiri & Tim Kreatif' : 'Founders & Creative Team'}
+                  {locale === 'id' ? 'Tim Kreatif' : 'Creative Team'}
                 </p>
                 <ul className="flex flex-wrap gap-x-5 gap-y-3 sm:gap-x-7">
                   {teamMembers.map((member) => {

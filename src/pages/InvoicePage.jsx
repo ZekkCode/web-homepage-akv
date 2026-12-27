@@ -696,7 +696,7 @@ export default function InvoicePage() {
                       Zakaria Mujur Prasetyo
                     </p>
                     <p className="text-xs font-semibold text-akv-navy/65">
-                      Owner · AKV (Arah Karya Visual)
+                      {isEn ? 'Manager' : 'Pengelola'} · AKV (Arah Karya Visual)
                     </p>
                   </div>
                 </div>

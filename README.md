@@ -1,6 +1,6 @@
 # AKV - Arah Karya Visual · Landing & Admin Platform
 
-Website resmi **AKV (Arah Karya Visual)** di **[karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id)** — studio jasa kreatif Indonesia oleh **Zakaria Mujur Prasetyo** (Owner · Visual Designer) dan **Lia Nur Khasanah** (Co-Founder · Creative Director).
+Website resmi **AKV (Arah Karya Visual)** di **[karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id)** — studio jasa kreatif Indonesia oleh **Zakaria Mujur Prasetyo** (Visual Designer) dan **Lia Nur Khasanah** (Co-Founder · Creative Director).
 
 **Tagline:** Arahkan Konten, Urus Visual. · EST 2023
 
@@ -19,7 +19,7 @@ Butuh CV ATS atau surat lamaran? Pakai [Arahin Karier](https://karier.arahin.biz
 
 ## English Summary
 
-Arah Karya Visual (AKV) is an Indonesian creative studio founded in 2023 by [Zakaria Mujur Prasetyo](https://www.zakariamp.my.id) and Lia Nur Khasanah. This repository contains its official website, live at [karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id). The platform presents the studio's portfolio, services, and pricing to prospective clients, with a Supabase-powered admin CMS for managing content. It is built with React, Supabase, and Tailwind CSS.
+Arah Karya Visual (AKV) is an Indonesian creative studio, active since 2023, managed by [Zakaria Mujur Prasetyo](https://www.zakariamp.my.id) and Lia Nur Khasanah. This repository contains its official website, live at [karyavisual.arahin.biz.id](https://karyavisual.arahin.biz.id). The platform presents the studio's portfolio, services, and pricing to prospective clients, with a Supabase-powered admin CMS for managing content. It is built with React, Supabase, and Tailwind CSS.
 
 ## Fitur Utama
 

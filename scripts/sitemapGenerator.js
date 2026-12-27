@@ -244,7 +244,7 @@ export function generateLlmsTxt(baseUrl = 'https://karyavisual.arahin.biz.id') {
 
   return `# AKV - Arah Karya Visual
 
-> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan ${portfolioItems.length}+ karya di portofolio untuk klien korporat, kampus, dan UMKM. Didirikan oleh Zakaria Mujur Prasetyo (Owner & Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
+> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan ${portfolioItems.length}+ karya di portofolio untuk klien korporat, kampus, dan UMKM. Dikelola oleh Zakaria Mujur Prasetyo (Visual Designer) dan Lia Nur Khasanah (Co-Founder & Creative Director). Slogan: "Arahkan Konten, Urus Visual."
 
 ## Halaman Utama
 - [Beranda AKV](${cleanBase}/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
