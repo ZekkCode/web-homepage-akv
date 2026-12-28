@@ -363,7 +363,7 @@ export default function PortfolioPage() {
             className="mx-auto mt-6 grid max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
           >
             {[
-              { value: '33+', label: isEn ? 'Portfolio Works' : 'Karya di Portofolio' },
+              { value: '44+', label: isEn ? 'Portfolio Works' : 'Karya di Portofolio' },
               { value: isEn ? 'Since 2023' : 'Sejak 2023', label: isEn ? 'Active Studio' : 'Studio Aktif' },
               { value: isEn ? '6 Categories' : '6 Kategori', label: isEn ? 'Full Creative Scope' : 'Layanan Kreatif' },
               { value: `${caseStudyCount} ${isEn ? 'Featured' : 'Unggulan'}`, label: isEn ? 'Case Studies' : 'Studi Kasus' },

@@ -16,6 +16,7 @@ import {
   normalizeDeliverables,
 } from '../data/caseStudies.js'
 import { inferOrderServiceFromPortfolio } from '../data/orderServices.js'
+import { featuredPortfolio, featuredVideos, sortByPicks } from '../data/featured.js'
 
 const CATEGORY_EN_MAP = {
   'Video & Bumper': 'Video & Bumper',
@@ -129,14 +130,14 @@ export function useLocalizedPortfolio(locale) {
   })
 }
 
-export function PortfolioModal({ item, locale, onClose }) {
+export function PortfolioModal({ item, locale, onClose, autoPlay = false }) {
   const reduce = useReducedMotion()
   const isEn = locale === 'en'
-  const [embedActive, setEmbedActive] = useState(false)
+  const [embedActive, setEmbedActive] = useState(autoPlay)
   const [activeTab, setActiveTab] = useState('overview')
 
   useEffect(() => {
-    setEmbedActive(false)
+    setEmbedActive(autoPlay)
     setActiveTab('overview')
     if (!item) return
     const onKey = (e) => {
@@ -144,7 +145,7 @@ export function PortfolioModal({ item, locale, onClose }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [item, onClose])
+  }, [item, onClose, autoPlay])
 
   const waMsgPrefix = t(locale, 'portfolio.waMsg')
   const proof = item ? parseProofMedia(item.proofUrl) : null
@@ -174,7 +175,7 @@ export function PortfolioModal({ item, locale, onClose }) {
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 12 }}
             transition={{ duration: 0.22, ease: [0.22, 0.65, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-feature border-2 border-akv-navy/15 bg-white shadow-panel"
+            className={`relative max-h-[90vh] w-full ${embedActive && canInlinePlay ? 'max-w-3xl' : 'max-w-xl'} overflow-y-auto rounded-feature border-2 border-akv-navy/15 bg-white shadow-panel`}
           >
             <button
               type="button"
@@ -494,7 +495,7 @@ export default function Portfolio({ onModalChange }) {
       : portfolioItems.filter((item) => item.category === active)
 
   const MAX_VISIBLE = 12
-  const visibleItems = items.slice(0, MAX_VISIBLE)
+  const visibleItems = sortByPicks(items, [...featuredPortfolio, ...featuredVideos]).slice(0, MAX_VISIBLE)
   const tripleItems = [...visibleItems, ...visibleItems, ...visibleItems]
   const scrollRef = useInfiniteHorizontalScroll([active, visibleItems.length])
   const portfolioRoute = locale === 'en' ? '/portofolio?locale=en' : '/portofolio'

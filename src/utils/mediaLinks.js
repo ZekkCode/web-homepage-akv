@@ -1,6 +1,7 @@
 /**
  * Parser tautan bukti karya eksternal & video langsung:
  * - Video langsung (.mp4 / .webm / .mov / .m4v, mis. Cloudflare R2 CDN) -> native HTML5 <video>
+ * - Video di situs sendiri (/assets/video/<nama>.mp4) -> native HTML5 <video>
  * - YouTube (watch, youtu.be, shorts, embed) -> lazy youtube-nocookie iframe + open link
  * - Google Drive file (/file/d/<id> atau ?id=<id>) -> lazy Drive preview iframe + open link
  * - Google Drive folder (/drive/folders/<id>) -> open folder link
@@ -10,6 +11,10 @@
 export function parseProofMedia(rawUrl) {
   const url = String(rawUrl || '').trim()
   if (!url) return null
+
+  if (/^\/assets\/video\/[\w-]+\.(mp4|webm)$/i.test(url)) {
+    return { provider: 'video-file', label: 'Video Preview', id: null, videoUrl: url, embedUrl: null, openUrl: url }
+  }
 
   let parsed
   try {

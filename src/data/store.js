@@ -143,8 +143,28 @@ const FOLDER_BY_CATEGORY = {
   'Dokumen & PPT': 'Dokumen, Buku & Riset',
 }
 
+/**
+ * CMS masih berisi 33 karya bawaan lama tanpa suntingan, jadi daftar bawaan terbaru (dengan video) dipakai.
+ * Begitu ada judul, deskripsi, gambar, atau tautan yang diubah di admin, isi CMS yang dipakai.
+ */
+function isUntouched33Seed(items) {
+  return (
+    items.length === 33 &&
+    items.every((it) => {
+      const seed = defaultPortfolio.find((d) => d.id === it?.id)
+      return (
+        seed &&
+        !String(it.proof_url ?? it.proofUrl ?? '').trim() &&
+        it.title === seed.title &&
+        it.image === seed.image &&
+        (it.description ?? '') === seed.description
+      )
+    })
+  )
+}
+
 function hasCustomPortfolioData(items) {
-  if (!hasRealPortfolioMedia(items)) return false
+  if (!hasRealPortfolioMedia(items) || isUntouched33Seed(items)) return false
   const isUntouchedBundledSeed =
     items.every(
       (it) =>

@@ -8,6 +8,7 @@ import Pricing from '../components/Pricing.jsx'
 import Portfolio from '../components/Portfolio.jsx'
 import Process from '../components/Process.jsx'
 import WhyAkv from '../components/WhyAkv.jsx'
+import VideoProof from '../components/VideoProof.jsx'
 import Testimonials from '../components/Testimonials.jsx'
 import Faq from '../components/Faq.jsx'
 import CtaSection from '../components/CtaSection.jsx'
@@ -39,6 +40,7 @@ export default function LandingBelowFold({ onModalChange }) {
       <Portfolio onModalChange={onModalChange} />
       <Process />
       <WhyAkv />
+      <VideoProof onModalChange={onModalChange} />
       {showTestimonials && <Testimonials />}
       <Faq />
       <CtaSection />

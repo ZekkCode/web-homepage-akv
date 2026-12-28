@@ -244,7 +244,7 @@ export default function ServiceLandingPage() {
                 </a>
                 <Link to={`/portofolio${qSuffix}`} className="btn-secondary !py-3 !text-sm">
                   <Icon name="layers" size={16} className="text-akv-blue" />
-                  {isEn ? 'Browse All 33+ Works' : 'Lihat 33+ Portofolio'}
+                  {isEn ? 'Browse All 44+ Works' : 'Lihat 44+ Portofolio'}
                 </Link>
               </>
             )}
@@ -323,7 +323,7 @@ export default function ServiceLandingPage() {
                 to={`/portofolio${qSuffix}`}
                 className="inline-flex items-center gap-1 text-sm font-extrabold text-akv-blue hover:underline"
               >
-                {isEn ? 'See full 33+ archive' : 'Lihat seluruh 33+ karya'}
+                {isEn ? 'See full 44+ archive' : 'Lihat seluruh 44+ karya'}
                 <Icon name="arrowRight" size={14} />
               </Link>
             </div>
