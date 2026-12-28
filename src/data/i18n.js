@@ -64,7 +64,7 @@ const strings = {
   id: {
     // SEO
     'seo.title': 'Jasa Desain Grafis, Bumper Video & Website | AKV Visual',
-    'seo.description': 'Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, dokumen, dan website mulai Rp 30rb. Cek 33+ portofolio.',
+    'seo.description': 'Studio kreatif AKV (Arah Karya Visual): jasa desain grafis, bumper acara, editing video, dokumen, dan website mulai Rp 30rb. Cek 44+ portofolio.',
 
     // Navbar
     'nav.startProject': 'Mulai Proyek',
@@ -252,6 +252,17 @@ const strings = {
       { id: 31, title: 'CV Kreatif Dua Kolom Modern', category: 'Dokumen & PPT', folder: 'CV ATS & Kreatif' },
       { id: 32, title: 'CV ATS Bahasa Indonesia Fresh Graduate', category: 'Dokumen & PPT', folder: 'CV ATS & Kreatif' },
       { id: 33, title: 'CV ATS English International Format', category: 'Dokumen & PPT', folder: 'CV ATS & Kreatif' },
+      { id: 34, title: 'Bumper Showcase Mudipat Kelas 3B Baghdad', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 35, title: 'Bumper Showcase Mudipat Kelas 5D Moscow', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 36, title: 'Bumper Banten Phoria 2.0 FKIP Untirta', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 37, title: 'Bumper Natal PERMATA GBKP Runggun Sidikalang', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 38, title: 'Bumper HUT Satpam ke-46 PT Smelting', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 39, title: 'Bumper PORSENI 2026 SMK Pelayaran Lintas Nusantara', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 40, title: 'Video Teks Natal Immanuel', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 41, title: 'Bumper New Year Celebration 2027 BNI', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 42, title: 'Bumper CARDION 2027 The Lost Ocean Expedition', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 43, title: 'Bumper Suksesi 2027 Mahasiswa Kimia Undiksha', category: 'Video & Bumper', folder: 'Video & Bumper' },
+      { id: 44, title: 'Bumper Pemilihan Duta Kampus Darmajaya 2027', category: 'Video & Bumper', folder: 'Video & Bumper' },
     ],
 
     // Process
@@ -276,6 +287,13 @@ const strings = {
       { icon: 'chat', title: 'Progres Terpantau', desc: 'Update pengerjaan dikirim lewat WhatsApp dan order bumper bisa dilacak langsung pakai kode order.' },
       { icon: 'zap', title: 'Jadwal Disepakati', desc: 'Estimasi tanggal selesai kami kunci sejak DP masuk dan dijaga sampai file master diterima.' },
     ],
+
+    // Bukti karya video
+    'videoProof.eyebrow': 'Bukti Karya',
+    'videoProof.title': 'Tonton Langsung Hasil Bumpernya',
+    'videoProof.desc': 'Bumper dan video pesanan klien AKV. Klik salah satu untuk memutarnya.',
+    'videoProof.playAria': 'Putar video',
+    'videoProof.showAll': 'Lihat Semua Video',
 
     // Testimonials
     'testimonials.eyebrow': 'Testimoni',
@@ -336,7 +354,7 @@ const strings = {
   en: {
     // SEO
     'seo.title': 'Graphic Design, Event Bumper Video & Web Studio | AKV',
-    'seo.description': 'AKV (Arah Karya Visual) creative studio: graphic design, event bumpers, video editing, documents, and websites from IDR 30k. Browse 33+ deliverables.',
+    'seo.description': 'AKV (Arah Karya Visual) creative studio: graphic design, event bumpers, video editing, documents, and websites from IDR 30k. Browse 44+ deliverables.',
 
     // Navbar
     'nav.startProject': 'Start Project',
@@ -574,6 +592,17 @@ const strings = {
       { id: 31, title: 'Modern Two-Column Creative CV', category: 'Documents & Decks', folder: 'ATS & Creative CVs', description: 'Two-column visual CV for creative and digital applicants separating profile, skills, and work history.' },
       { id: 32, title: 'Fresh Graduate Indonesian ATS CV', category: 'Documents & Decks', folder: 'ATS & Creative CVs', description: 'One-page Indonesian ATS CV organizing campus leadership, creative workshops, and project outputs.' },
       { id: 33, title: 'International Format English ATS CV', category: 'Documents & Decks', folder: 'ATS & Creative CVs', description: 'One-page English ATS resume written with strong action verbs and clean international formatting.' },
+      { id: 34, title: 'Mudipat Showcase Bumper, Class 3B Baghdad', category: 'Video & Bumper', folder: 'Video & Bumper', description: '30-second opener for the Mudipat class 3B Baghdad showcase and art performance, with an open-book scene, illustrated children, and a countdown.' },
+      { id: 35, title: 'Mudipat Showcase Bumper, Class 5D Moscow', category: 'Video & Bumper', folder: 'Video & Bumper', description: '30-second 4K opener for the Mudipat class 5D Moscow showcase, set on an Indian-style stage with red drapes, golden arches, and 3D titles.' },
+      { id: 36, title: 'Banten Phoria 2.0 Bumper (FKIP Untirta)', category: 'Video & Bumper', folder: 'Video & Bumper', description: '4K opener for the Banten Phoria 2.0 cultural event at FKIP Untirta, built with wayang figures, gunungan, and blue cloud ornaments.' },
+      { id: 37, title: 'PERMATA GBKP Sidikalang Christmas Bumper', category: 'Video & Bumper', folder: 'Video & Bumper', description: '75-second Christmas celebration opener on the Don\'t Skip theme, telling the story of Luke 2:51-52 in red scenes and gold type.' },
+      { id: 38, title: 'PT Smelting 46th Security Anniversary Bumper', category: 'Video & Bumper', folder: 'Video & Bumper', description: 'Fast-paced opener for the 46th security anniversary (Tanggapversary) at PT Smelting, introducing each competition and the event theme.' },
+      { id: 39, title: 'PORSENI 2026 Bumper (SMK Pelayaran Lintas Nusantara)', category: 'Video & Bumper', folder: 'Video & Bumper', description: '20-second carnival-style opener for PORSENI 2026 at SMK Pelayaran Lintas Nusantara Barru, featuring 17 competitions and a team parade.' },
+      { id: 40, title: 'Immanuel Christmas Text Video', category: 'Video & Bumper', folder: 'Video & Bumper', description: '1 minute 44 second text video for a Christmas service, with gold typography following the nativity narration.' },
+      { id: 41, title: 'BNI New Year Celebration 2027 Bumper', category: 'Video & Bumper', folder: 'Video & Bumper', description: '45-second Nusantara-themed opener for the BNI Cluster HR Muhammad New Year Celebration 2027, with traditional houses, fireworks, and 15 outlet reveals.' },
+      { id: 42, title: 'CARDION 2027 The Lost Ocean Expedition Bumper', category: 'Video & Bumper', folder: 'Video & Bumper', description: '4K 60 fps opening animation for CARDION 2027 with an ocean expedition theme, from an old map and compass to two mascots unrolling the title scroll.' },
+      { id: 43, title: 'Undiksha Chemistry Students 2027 Election Bumper', category: 'Video & Bumper', folder: 'Video & Bumper', description: 'Opener for the 2027 student election campaign of Undiksha chemistry students, with Balinese gates, frangipani, and a soft blue backdrop.' },
+      { id: 44, title: 'Darmajaya Campus Ambassador 2027 Bumper', category: 'Video & Bumper', folder: 'Video & Bumper', description: '4K opener for the Darmajaya Campus Ambassador 2027 selection on the Emerge to Inspire theme, with wayang figures, gunungan, and a blue stage.' },
     ],
 
     // Process
@@ -598,6 +627,13 @@ const strings = {
       { icon: 'chat', title: 'Tracked Progress', desc: 'You get updates on WhatsApp and can track bumper orders live using your order code.' },
       { icon: 'zap', title: 'Agreed Deadlines', desc: 'We lock the delivery date once your deposit arrives and stick to it.' },
     ],
+
+    // Bukti karya video
+    'videoProof.eyebrow': 'Proof of Work',
+    'videoProof.title': 'Watch the Finished Bumpers',
+    'videoProof.desc': 'Bumpers and videos ordered by AKV clients. Pick one to play it.',
+    'videoProof.playAria': 'Play video',
+    'videoProof.showAll': 'See All Videos',
 
     // Testimonials
     'testimonials.eyebrow': 'Testimonials',

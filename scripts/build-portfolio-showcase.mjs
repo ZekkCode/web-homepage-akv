@@ -307,7 +307,7 @@ try {
 
   // Bumper Korporat PT Smelting x PT Kussan (2026)
   const smeltingFrame = extractVideoFrame(
-    path.join(SRC_ROOT, '2026\\joki-desain\\Bumper-PT_SmeltingGresik\\AKV_PT_SMELTING_KUSSAN_BUMPER_2026_PROJECT\\AKV_PT_SMELTING_KUSSAN_BUMPER_2026\\renders\\16x9\\HOLDING_SCREEN_LOOP_16x9_30S.mp4'),
+    path.join(SRC_ROOT, '2026\\joki-desain\\joki-bumper\\Bumper-PT_SmeltingGresik\\AKV_PT_SMELTING_KUSSAN_BUMPER_2026_PROJECT\\FINAL\\HOLDING_SCREEN_LOOP_16x9_30S.mp4'),
     0.4,
     path.join(TMP_DIR, 'smelting.png')
   )

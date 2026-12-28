@@ -1,10 +1,10 @@
 # AKV - Arah Karya Visual
 
-> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan 33+ karya di portofolio untuk klien korporat, kampus, dan UMKM. Dikelola oleh Zakaria Mujur Prasetyo (Visual Designer) dan Lia Nur Khasanah (Creative Director). Slogan: "Arahkan Konten, Urus Visual."
+> Studio jasa kreatif Indonesia sejak 2023 di Mojokerto, Jawa Timur dengan 44+ karya di portofolio untuk klien korporat, kampus, dan UMKM. Dikelola oleh Zakaria Mujur Prasetyo (Visual Designer) dan Lia Nur Khasanah (Creative Director). Slogan: "Arahkan Konten, Urus Visual."
 
 ## Halaman Utama
 - [Beranda AKV](https://karyavisual.arahin.biz.id/): Ringkasan layanan kreatif, paket harga, 12 portofolio pilihan, proses kerja, dan FAQ.
-- [Katalog 33+ Portofolio AKV (2024-2026)](https://karyavisual.arahin.biz.id/portofolio): Arsip lengkap karya desain, bumper acara, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, buku riset, dan CV ATS.
+- [Katalog 44+ Portofolio AKV (2024-2026)](https://karyavisual.arahin.biz.id/portofolio): Arsip lengkap karya desain, bumper acara, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, buku riset, dan CV ATS.
 - [Pusat Panduan & Artikel AKV](https://karyavisual.arahin.biz.id/panduan): Kumpulan checklist teknis dan panduan produksi bumper acara, CV ATS, file cetak CMYK, Reels 9:16, logo vektor, dan persiapan website.
 - [Form Order Semua Layanan AKV](https://karyavisual.arahin.biz.id/order): Formulir brief terpadu untuk 6 layanan AKV (Bumper Acara, Video Reels, Desain Grafis, Logo Branding, Dokumen & PPT, Website & UI/UX) dengan kode lacak otomatis.
 - [Form Order Desain Bumper Acara](https://karyavisual.arahin.biz.id/order-bumper): Formulir brief khusus bumper LED 16:9 & Reels 9:16, paket Basic, Medium, dan Premium mulai Rp 50rb, dengan kode lacak otomatis.

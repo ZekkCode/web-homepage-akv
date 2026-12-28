@@ -99,7 +99,7 @@ export default function About() {
               >
                 {[
                   {
-                    value: '33+',
+                    value: '44+',
                     label: locale === 'en' ? 'Portfolio Works' : 'Karya di Portofolio',
                   },
                   {

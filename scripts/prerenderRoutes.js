@@ -10,6 +10,7 @@ import {
 import { SERVICE_PAGES } from '../src/data/servicePages.js'
 import { defaultArticles } from '../src/data/articles.js'
 import { FLAGSHIP_CASE_STUDIES, getPortfolioSlug } from '../src/data/caseStudies.js'
+import { featuredPortfolio, sortByPicks } from '../src/data/featured.js'
 import { BUMPER_ADDONS, BUMPER_PACKAGES, BUMPER_TERMS_ID, formatPackagePrice } from '../src/data/bumperPackages.js'
 import { ORDER_SERVICES } from '../src/data/orderServices.js'
 
@@ -91,7 +92,7 @@ function buildHomeShell() {
   const packageList = pricingPackages
     .map((p) => `<li><h3>${escHtml(p.name)} - ${escHtml(p.price)}</h3><p>${escHtml(p.desc)}</p></li>`)
     .join('')
-  const featuredPortfolio = portfolioItems
+  const featuredItems = sortByPicks(portfolioItems, featuredPortfolio)
     .slice(0, 12)
     .map(
       (it) =>
@@ -133,7 +134,7 @@ function buildHomeShell() {
     <h2>Paket Harga Transparan</h2>
     <ul>${packageList}</ul>
     <h2>Portofolio Pilihan AKV</h2>
-    <ul>${featuredPortfolio}</ul>
+    <ul>${featuredItems}</ul>
     <p><a href="/portofolio">Jelajahi seluruh ${portfolioItems.length} karya portofolio AKV</a></p>
     <h2>Pertanyaan yang Sering Ditanyakan</h2>
     ${faqList}
@@ -303,7 +304,7 @@ function buildGuidesIndexShell() {
   <h1>Panduan Praktis Desain, Bumper Acara, Video &amp; CV ATS</h1>
   <p>Kumpulan panduan teknis langsung dari tim studio AKV (Arah Karya Visual): ukuran LED bumper panggung 16:9, struktur CV ATS lolos HRD, checklist file cetak CMYK, struktur Reels 9:16, logo vektor SVG/PDF, dan persiapan website UMKM.</p>
   <ul>${listHtml}</ul>
-  <p><a href="/order-bumper">Isi Form Order Bumper</a> · <a href="/portofolio">Lihat 33+ Portofolio</a> · <a href="/">Beranda AKV</a></p>
+  <p><a href="/order-bumper">Isi Form Order Bumper</a> · <a href="/portofolio">Lihat 44+ Portofolio</a> · <a href="/">Beranda AKV</a></p>
 </main>`
 }
 
@@ -367,9 +368,9 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
         '@type': 'CollectionPage',
         '@id': `${cleanBase}/portofolio#webpage`,
         url: `${cleanBase}/portofolio`,
-        name: 'Portofolio Desain, Bumper Video & Web (33+ Karya) | AKV',
+        name: 'Portofolio Desain, Bumper Video & Web (44+ Karya) | AKV',
         description:
-          'Jelajahi 33+ karya AKV (2024-2026) dalam View Folder & View List: bumper acara 16:9, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, dan CV ATS.',
+          'Jelajahi 44+ karya AKV (2024-2026) dalam View Folder & View List: bumper acara 16:9, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, dan CV ATS.',
         inLanguage: 'id-ID',
         isPartOf: { '@id': `${cleanBase}/#website` },
         breadcrumb: { '@id': `${cleanBase}/portofolio#breadcrumb` },
@@ -681,9 +682,9 @@ export function writePrerenderedRoutes(distDir, baseUrl = 'https://karyavisual.a
   const routes = [
     {
       file: 'portofolio.html',
-      title: 'Portofolio Desain, Bumper Video & Web (33+ Karya) | AKV',
+      title: 'Portofolio Desain, Bumper Video & Web (44+ Karya) | AKV',
       description:
-        'Jelajahi 33+ karya AKV (2024-2026) dalam View Folder & View List: bumper acara 16:9, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, dan CV ATS.',
+        'Jelajahi 44+ karya AKV (2024-2026) dalam View Folder & View List: bumper acara 16:9, animasi AI, logo, poster, peta 3D, UI/UX, dokumen CSR, dan CV ATS.',
       canonical: `${cleanBase}/portofolio`,
       jsonLd: portfolioJsonLd,
       body: buildPortfolioShell(),

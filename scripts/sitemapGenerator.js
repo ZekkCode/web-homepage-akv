@@ -4,6 +4,7 @@ import { contact, portfolioItems, pricingPackages } from '../src/data/site.js'
 import { SERVICE_PAGES } from '../src/data/servicePages.js'
 import { defaultArticles } from '../src/data/articles.js'
 import { FLAGSHIP_CASE_STUDIES, getPortfolioSlug } from '../src/data/caseStudies.js'
+import { featuredPortfolio, sortByPicks } from '../src/data/featured.js'
 
 function xmlEscape(str = '') {
   return String(str)
@@ -103,13 +104,13 @@ function renderImagesXml(images) {
 /**
  * Sitemap Gambar (Google Image Indexing) dipetakan akurat per halaman:
  * - `/` memuat aset brand, maskot Pegi, poster promo, dan 12 portofolio pilihan
- * - `/portofolio` memuat seluruh 33 karya portofolio AKV
+ * - `/portofolio` memuat seluruh karya portofolio AKV
  * - `/layanan/:slug` memuat gambar karya spesifik masing-masing layanan
  */
 export function generateImagesSitemap(baseUrl = 'https://karyavisual.arahin.biz.id') {
   const cleanBase = (baseUrl || 'https://karyavisual.arahin.biz.id').replace(/\/$/, '')
 
-  const validPortfolio = portfolioItems
+  const validPortfolio = sortByPicks(portfolioItems, featuredPortfolio)
     .filter((item) => item.image && item.image.startsWith('/assets/portfolio/'))
     .map((item) => ({
       folder: item.folder,
